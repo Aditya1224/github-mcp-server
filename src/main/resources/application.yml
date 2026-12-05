@@ -1,0 +1,24 @@
+
+spring:
+  application:
+    name: github-mcp-server
+
+  main:
+    web-application-type: none
+    banner-mode: off
+
+  ai:
+    mcp:
+      server:
+        name: github-mcp-server
+        version: 0.0.1
+        type: SYNC
+        stdio: true
+        annotation-scanner:
+          enabled: true
+
+logging:
+  pattern:
+    console: ""
+  file:
+    name: logs/github-mcp-server.log
