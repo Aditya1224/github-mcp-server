@@ -17,8 +17,13 @@ spring:
         annotation-scanner:
           enabled: true
 
+github:
+  api:
+    base-url: https://api.github.com
+    token: ${GITHUB_TOKEN}
+    connect-timeout: 10s
+    read-timeout: 20s
+
 logging:
-  pattern:
-    console: ""
   file:
     name: logs/github-mcp-server.log

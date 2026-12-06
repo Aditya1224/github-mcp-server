@@ -1,25 +1,24 @@
+
 package com.aditya.github.mcp.tools;
 
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
+import com.aditya.github.mcp.config.GitHubApiClient;
 
 @Component
 public class RepositoryTools {
 
-    private final HttpClient httpClient;
+    private final GitHubApiClient gitHubApiClient;
 
-    public RepositoryTools() {
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .build();
+    public RepositoryTools(GitHubApiClient gitHubApiClient) {
+        this.gitHubApiClient = gitHubApiClient;
     }
+
+    // =========================================================
+    // 1. LIST REPOSITORIES
+    // =========================================================
 
     @McpTool(
         name = "list_repositories",
@@ -32,62 +31,25 @@ public class RepositoryTools {
             ) String owner) {
 
         if (owner == null || owner.isBlank()) {
-            throw new IllegalArgumentException("GitHub owner is required");
+            throw new IllegalArgumentException(
+                    "GitHub owner is required");
         }
 
         owner = owner.trim();
 
         if (!owner.matches("[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")) {
-            throw new IllegalArgumentException("Invalid GitHub owner name");
+            throw new IllegalArgumentException(
+                    "Invalid GitHub owner name");
         }
 
-        try {
-            String url = "https://api.github.com/users/"
-                    + owner + "/repos?type=public&per_page=100";
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .timeout(Duration.ofSeconds(20))
-                    .header("Accept", "application/vnd.github+json")
-                    .header("X-GitHub-Api-Version", "2022-11-28")
-                    .header("User-Agent", "github-mcp-server")
-                    .GET()
-                    .build();
-
-            HttpResponse<String> response = httpClient.send(
-                    request,
-                    HttpResponse.BodyHandlers.ofString()
-            );
-
-            if (response.statusCode() == 200) {
-                return response.body();
-            }
-
-            if (response.statusCode() == 404) {
-                throw new IllegalArgumentException(
-                        "GitHub owner not found: " + owner);
-            }
-
-            throw new IllegalStateException(
-                    "GitHub API request failed with HTTP status: "
-                            + response.statusCode());
-
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(
-                    "GitHub API request interrupted");
-
-        } catch (Exception ex) {
-            if (ex instanceof IllegalArgumentException
-                    || ex instanceof IllegalStateException) {
-                throw (RuntimeException) ex;
-            }
-
-            throw new IllegalStateException(
-                    "Unable to retrieve GitHub repositories");
-        }
+        return gitHubApiClient.get(
+                "/users/" + owner + "/repos?type=public&per_page=100"
+        );
     }
 
+    // =========================================================
+    // 2. GET REPOSITORY DETAILS
+    // =========================================================
 
     @McpTool(
         name = "get_repository",
@@ -119,53 +81,14 @@ public class RepositoryTools {
                     "Invalid owner or repository name");
         }
 
-        try {
-            String url = "https://api.github.com/repos/"
-                    + owner + "/" + repo;
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .timeout(Duration.ofSeconds(20))
-                    .header("Accept", "application/vnd.github+json")
-                    .header("X-GitHub-Api-Version", "2022-11-28")
-                    .header("User-Agent", "github-mcp-server")
-                    .GET()
-                    .build();
-
-            HttpResponse<String> response = httpClient.send(
-                    request,
-                    HttpResponse.BodyHandlers.ofString()
-            );
-
-            if (response.statusCode() == 200) {
-                return response.body();
-            }
-
-            if (response.statusCode() == 404) {
-                throw new IllegalArgumentException(
-                        "Repository not found");
-            }
-
-            throw new IllegalStateException(
-                    "GitHub API request failed with HTTP status: "
-                            + response.statusCode());
-
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(
-                    "GitHub API request interrupted");
-
-        } catch (Exception ex) {
-            if (ex instanceof IllegalArgumentException
-                    || ex instanceof IllegalStateException) {
-                throw (RuntimeException) ex;
-            }
-
-            throw new IllegalStateException(
-                    "Unable to retrieve GitHub repository");
-        }
+        return gitHubApiClient.get(
+                "/repos/" + owner + "/" + repo
+        );
     }
 
+    // =========================================================
+    // 3. LIST ISSUES
+    // =========================================================
 
     @McpTool(
         name = "list_issues",
@@ -215,56 +138,16 @@ public class RepositoryTools {
                     "State must be open, closed, or all");
         }
 
-        try {
-            String url = "https://api.github.com/repos/"
-                    + owner + "/" + repo
-                    + "/issues?state=" + state
-                    + "&per_page=100";
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .timeout(Duration.ofSeconds(20))
-                    .header("Accept", "application/vnd.github+json")
-                    .header("X-GitHub-Api-Version", "2022-11-28")
-                    .header("User-Agent", "github-mcp-server")
-                    .GET()
-                    .build();
-
-            HttpResponse<String> response = httpClient.send(
-                    request,
-                    HttpResponse.BodyHandlers.ofString()
-            );
-
-            if (response.statusCode() == 200) {
-                return response.body();
-            }
-
-            if (response.statusCode() == 404) {
-                throw new IllegalArgumentException(
-                        "Repository not found");
-            }
-
-            throw new IllegalStateException(
-                    "GitHub API request failed with HTTP status: "
-                            + response.statusCode());
-
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(
-                    "GitHub API request interrupted");
-
-        } catch (Exception ex) {
-            if (ex instanceof IllegalArgumentException
-                    || ex instanceof IllegalStateException) {
-                throw (RuntimeException) ex;
-            }
-
-            throw new IllegalStateException(
-                    "Unable to retrieve GitHub issues");
-        }
+        return gitHubApiClient.get(
+                "/repos/" + owner + "/" + repo
+                        + "/issues?state=" + state + "&per_page=100"
+        );
     }
 
-    
+    // =========================================================
+    // 4. GET ISSUE DETAILS
+    // =========================================================
+
     @McpTool(
         name = "get_issue",
         description = "Get details of a specific GitHub issue"
@@ -305,53 +188,9 @@ public class RepositoryTools {
                     "Issue number must be positive");
         }
 
-        try {
-            String url = "https://api.github.com/repos/"
-                    + owner + "/" + repo
-                    + "/issues/" + issueNumber;
-
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .timeout(Duration.ofSeconds(20))
-                    .header("Accept", "application/vnd.github+json")
-                    .header("X-GitHub-Api-Version", "2022-11-28")
-                    .header("User-Agent", "github-mcp-server")
-                    .GET()
-                    .build();
-
-            HttpResponse<String> response = httpClient.send(
-                    request,
-                    HttpResponse.BodyHandlers.ofString()
-            );
-
-            if (response.statusCode() == 200) {
-                return response.body();
-            }
-
-            if (response.statusCode() == 404) {
-                throw new IllegalArgumentException(
-                        "Issue or repository not found");
-            }
-
-            throw new IllegalStateException(
-                    "GitHub API request failed with HTTP status: "
-                            + response.statusCode());
-
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(
-                    "GitHub API request interrupted");
-
-        } catch (Exception ex) {
-            if (ex instanceof IllegalArgumentException
-                    || ex instanceof IllegalStateException) {
-                throw (RuntimeException) ex;
-            }
-
-            throw new IllegalStateException(
-                    "Unable to retrieve GitHub issue");
-        }
+        return gitHubApiClient.get(
+                "/repos/" + owner + "/" + repo
+                        + "/issues/" + issueNumber
+        );
     }
-
-
 }
