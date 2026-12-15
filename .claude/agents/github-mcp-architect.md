@@ -145,10 +145,22 @@ Maintain the following documentation structure:
 sdd/
   SDD.md
   architecture-review.md
-  diagrams/
-    system-architecture.md
+  architecture/
+    architecture-decisions.md
     component-architecture.md
+    system-architecture.md
     sequence-diagrams.md
+  features/
+    <feature-name>/
+      SDD.md
+      implementation-plan.md
+      traceability.md
+  templates/
+    feature-sdd-template.md
+    implementation-plan-template.md
+    traceability-template.md
+
+Create a new feature's documents from `sdd/templates/`. Follow the rules in `.claude/rules/`.
 
 ### SDD.md
 
@@ -233,7 +245,8 @@ Project-specific Claude Code Skills are maintained under `.claude/skills/`.
 
 Available Skills:
 
-- `architecture-review` – Performs a structured architecture review.
+- `sdd-architecture-review` – Performs a structured architecture review.
+- `regression-impact-analysis` – Assesses which existing tools, tests and documents a proposed change can affect.
 - `sdd-update` – Updates SDD documentation using verified findings and approved decisions.
 - `java-code-review` – Reviews Java implementation and code quality.
 - `unit-test-generation` – Generates and improves unit tests.

@@ -340,8 +340,8 @@ No other file. In particular, no change to `src/main`, to the existing tests, to
 | `README.md` | Tool table: new parameters and endpoint for `list_repositories`; private repositories are listed; recommended fine-grained token with "Metadata: read-only" (SDD §10.3); the breaking change (`owner` removed) |
 | `sdd/features/repository-listing/SDD.md` | §11.1, §11.4 and §12.1: `RepositoryMapper` is a plain class created by `RepositoryTools`, not a constructor argument (plan v0.2 change); test inventory gains step 1A; status from draft to implemented |
 | `sdd/SDD.md` (through the `sdd-update` skill) | §2.3 AD-01 gap table and AD-02 status for `list_repositories`; A9 answered with `/user/repos` only, no organisation support; A10 answers; §8 list_repositories; §8.2–§8.5; §9; §11 (constant maximum, OQ-07); §14 test inventory (baseline tests); §15 L1, L2, L17 for this tool; Appendix A9, A10, A11 |
-| `sdd/diagrams/sequence-diagrams.md` | Diagram 2 replaced by the feature SDD §7.5 flow |
-| `sdd/diagrams/component-architecture.md` | New packages and classes (feature SDD §11.4, §11.5) |
+| `sdd/architecture/sequence-diagrams.md` | Diagram 2 replaced by the feature SDD §7.5 flow |
+| `sdd/architecture/component-architecture.md` | New packages and classes (feature SDD §11.4, §11.5) |
 | `sdd/architecture-review.md` | Only if a new review revision is requested: ARCH-03, ARCH-04, ARCH-07 partly resolved for `list_repositories`; ARCH-11 partly resolved (tool-layer tests exist) |
 
 **Dependencies:** step 7.

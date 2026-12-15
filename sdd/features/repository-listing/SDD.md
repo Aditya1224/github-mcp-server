@@ -9,7 +9,7 @@
 | Document date | 2026-12-15 |
 | Status | **Implemented and verified**, not yet committed: branch `feature/task002-list-repositories` (from `3bd69ab`), working tree. Deviations from v0.1 and the verification evidence are in §17. |
 | Parent documents | [SDD.md](../../SDD.md) v1.1 · [Architecture review](../../architecture-review.md) rev. 2 |
-| Diagrams referenced | [Sequence diagrams](../../diagrams/sequence-diagrams.md) · [Component architecture](../../diagrams/component-architecture.md) |
+| Diagrams referenced | [Sequence diagrams](../../architecture/sequence-diagrams.md) · [Component architecture](../../architecture/component-architecture.md) |
 | Companion | [Implementation plan](implementation-plan.md) |
 
 ### Change history
@@ -376,7 +376,7 @@ sequenceDiagram
     end
 ```
 
-This is the `list_repositories` instance of the generic AD-02 diagram in [sequence-diagrams.md §5](../../diagrams/sequence-diagrams.md#5-client-controlled-pagination-ad-02-general-form). Since v1.0 it is also diagram 2 of that file, as implemented.
+This is the `list_repositories` instance of the generic AD-02 diagram in [sequence-diagrams.md §5](../../architecture/sequence-diagrams.md#5-client-controlled-pagination-ad-02-general-form). Since v1.0 it is also diagram 2 of that file, as implemented.
 
 ---
 

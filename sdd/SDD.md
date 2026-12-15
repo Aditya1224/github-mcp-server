@@ -8,7 +8,7 @@
 | Document version | 1.2 |
 | Document date | 2026-12-15 |
 | Related documents | [Architecture review](architecture-review.md) (finding IDs `ARCH-nn`) · Feature SDD [TASK-002 repository listing](features/repository-listing/SDD.md) and its [implementation plan](features/repository-listing/implementation-plan.md) |
-| Diagrams | [System architecture](diagrams/system-architecture.md) · [Component architecture](diagrams/component-architecture.md) · [Sequence diagrams](diagrams/sequence-diagrams.md) |
+| Diagrams | [Architecture decisions](architecture/architecture-decisions.md) · [System architecture](architecture/system-architecture.md) · [Component architecture](architecture/component-architecture.md) · [Sequence diagrams](architecture/sequence-diagrams.md) |
 
 ### Change history
 | Version | Date | Change |
@@ -164,7 +164,7 @@ Key architectural facts:
 - **Direction:** the server only reads from GitHub (HTTP `GET`). It never writes to GitHub.
 - **[Verified] Advertised capabilities.** The `initialize` response advertises `tools`, `resources`, `prompts`, `completions` and `logging`. Only tools are actually provided (§8.6).
 
-See [diagrams/system-architecture.md](diagrams/system-architecture.md) for the context, deployment and layer views.
+See [architecture/system-architecture.md](architecture/system-architecture.md) for the context, deployment and layer views.
 
 ---
 
@@ -183,7 +183,7 @@ See [diagrams/system-architecture.md](diagrams/system-architecture.md) for the c
 
 The startup log confirms registration: `McpServerAutoConfiguration : Registered tools: 4`.
 
-See [diagrams/component-architecture.md](diagrams/component-architecture.md) for the component and class diagrams.
+See [architecture/component-architecture.md](architecture/component-architecture.md) for the component and class diagrams.
 
 ### 5.1 Design patterns in use
 | Pattern | Where |
@@ -580,7 +580,7 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
 | Repository visibility | `/user/repos?visibility=…&affiliation=owner` lists the token owner's own public and private repositories. `/repos/...` endpoints return whatever the token can see. |
 | Retries / backoff | Not implemented. Rate limits are detected and reported, but not retried. |
 | Conditional requests (ETag) | Not implemented |
-| Rate-limit detection | Implemented (uncommitted, but included in the built JAR): see section 13 and [sequence-diagrams.md §4](diagrams/sequence-diagrams.md#4-rate-limit-decision-githubapiclient) |
+| Rate-limit detection | Implemented (uncommitted, but included in the built JAR): see section 13 and [sequence-diagrams.md §4](architecture/sequence-diagrams.md#4-rate-limit-decision-githubapiclient) |
 | URL encoding | Not applied. Input checks limit values to safe characters, which stops path and query injection for the current tools. `list_repositories` puts only allow-listed values and validated integers in the URL. |
 
 ---
@@ -663,7 +663,7 @@ Spring AI 2.0.0 does **not** move console output away from stdout in STDIO mode.
    3. A thrown exception becomes a tool result with `isError: true`.
 8. The process runs until the client closes it.
 
-See [sequence-diagrams.md](diagrams/sequence-diagrams.md) for startup, success and error sequences.
+See [sequence-diagrams.md](architecture/sequence-diagrams.md) for startup, success and error sequences.
 
 ---
 
