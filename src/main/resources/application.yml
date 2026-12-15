@@ -24,6 +24,9 @@ github:
     token: ${GITHUB_TOKEN:}
     connect-timeout: 10s
     read-timeout: 20s
+    # Bounded retry of 502, 503, 504 and connection failures (TASK-006). 1 turns retry off.
+    max-attempts: 3
+    retry-backoff: 500ms
 
 logging:
   file:
