@@ -21,7 +21,7 @@ Analyse the following where relevant:
 
 - Existing `sdd/SDD.md`
 - Existing `sdd/architecture-review.md`
-- Architecture diagrams under `sdd/diagrams/`
+- Architecture diagrams under `sdd/architecture/`
 - Actual Java source code
 - Maven configuration
 - Application configuration

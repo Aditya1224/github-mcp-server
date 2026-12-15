@@ -27,6 +27,10 @@ public class GitHubApiClient {
     }
 
     public String get(String endpoint) {
+        return getResponse(endpoint).body();
+    }
+
+    public GitHubResponse getResponse(String endpoint) {
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -47,7 +51,7 @@ public class GitHubApiClient {
             int statusCode = response.statusCode();
 
             if (statusCode == 200) {
-                return response.body();
+                return new GitHubResponse(statusCode, response.body(), response.headers());
             }
 
             if (statusCode == 401) {

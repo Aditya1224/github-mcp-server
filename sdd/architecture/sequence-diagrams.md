@@ -2,7 +2,7 @@
 
 Part of the [Software Design Document](../SDD.md).
 
-Diagrams 1–4 show **current behaviour**. Steps marked [Verified] were observed in the runtime probe (SDD §14.3). Diagram 5 is **[Proposed]**: it shows the target design from decision AD-02 and is not implemented.
+Diagrams 1–4 show **current behaviour**, including the TASK-002 `list_repositories` (diagram 2). Steps marked [Verified] were observed at runtime (SDD §14.3). Diagram 5 shows decision AD-02 in general form: **implemented** for `list_repositories` (diagram 2), **[Proposed]** for `list_issues`.
 
 ## 1. Application startup
 
@@ -29,10 +29,10 @@ sequenceDiagram
     C->>S: initialize request
     S-->>C: [Verified] server info and capabilities
     C->>S: tools/list
-    S-->>C: [Verified] 4 tools with schemas, all annotated destructiveHint true
+    S-->>C: [Verified] 4 tools with schemas, list_repositories readOnlyHint true, the other three destructiveHint true
 ```
 
-## 2. Tool call, success path (list_repositories)
+## 2. Tool call, success path (list_repositories, TASK-002)
 
 ```mermaid
 sequenceDiagram
@@ -43,19 +43,37 @@ sequenceDiagram
     participant A as GitHubApiClient
     participant G as GitHub REST API
 
-    C->>S: tools/call list_repositories with owner
-    S->>S: check arguments against JSON schema
-    S->>T: listRepositories(owner)
-    T->>T: reject blank owner, trim, check regex
-    T->>A: get("/users/{owner}/repos?type=public&per_page=100")
-    A->>G: GET with Accept, Authorization Bearer, X-GitHub-Api-Version, User-Agent
-    G-->>A: 200 OK, JSON array, public repositories only, first page
-    A-->>T: raw response body as String, headers dropped
-    T-->>S: raw JSON String
-    S-->>C: tool result with JSON text, about 450 KB for 75 repositories
+    C->>S: tools/call list_repositories {visibility, page, perPage}, all optional
+    S->>S: check arguments against JSON schema (types)
+    S->>T: listRepositories(visibility, page, perPage)
+    T->>T: RepositoryVisibility.parse, then PageRequest.of (defaults all, 1, 30, maximum 35)
+    alt invalid input
+        T-->>S: IllegalArgumentException with fixed message, no GitHub call
+        S-->>C: result isError true
+    else valid input
+        T->>A: getResponse("/user/repos?visibility=v&affiliation=owner&sort=full_name&direction=asc&per_page=n&page=p")
+        A->>G: GET with Accept, Authorization Bearer, X-GitHub-Api-Version, User-Agent
+        alt 200
+            G-->>A: JSON array of owned repositories, optional Link header
+            A-->>T: GitHubResponse(200, body, headers)
+            T->>T: RepositoryMapper.toSummaries(body), 8 fields per item
+            T->>T: LinkHeader.hasNext(headers) gives hasNextPage
+            T->>T: RepositoryMapper.toJson(RepositoryPage)
+            T-->>S: JSON string {items, pagination, filter}
+            S-->>C: [Verified] tool result, 2.9 KB for 11 repositories
+        else non-200 or transport failure
+            A-->>T: exception from the existing mapping (diagram 3)
+            S-->>C: result isError true
+        end
+    end
+    opt hasNextPage is true and more data is needed
+        C->>S: tools/call list_repositories with page + 1
+    end
 ```
 
-The other three tools follow the same path with a different endpoint:
+Before TASK-002 this tool called `get("/users/{owner}/repos?type=public&per_page=100")` and returned GitHub's raw array (about 450 KB for 75 repositories).
+
+The other three tools still take the simple path: `get(endpoint)` returns the raw body as a `String`, which the tool returns unchanged. Their endpoints:
 
 | Tool | Endpoint built by `RepositoryTools` |
 |---|---|
@@ -83,7 +101,7 @@ sequenceDiagram
         alt invalid input
             T-->>S: throw IllegalArgumentException
         else input valid
-            T->>A: get(endpoint)
+            T->>A: get(endpoint) or getResponse(endpoint)
             alt network failure
                 A-->>T: IOException wrapped in IllegalStateException
             else thread interrupted
@@ -127,9 +145,9 @@ flowchart TD
     E -->|no| I["Message: wait at least 60 seconds"]
 ```
 
-## 5. [Proposed] Client-controlled pagination (AD-02)
+## 5. Client-controlled pagination (AD-02), general form
 
-**Not implemented.** This shows the target behaviour of decision AD-02 (SDD §2.3). Parameter names, defaults and the maximum value are still open (SDD Appendix A, A10).
+**Implemented for `list_repositories`** (diagram 2, TASK-002), with `page` default 1, `perPage` default 30 and maximum 35, larger values rejected (SDD Appendix A, A10). **[Proposed] for `list_issues`**, which is the instance shown below; it would reuse the `pagination` package.
 
 ```mermaid
 sequenceDiagram
@@ -142,12 +160,12 @@ sequenceDiagram
 
     C->>S: tools/call list_issues with owner, repo, page, perPage
     S->>T: invoke tool
-    T->>T: apply defaults, enforce server maximum on perPage
-    T->>A: get endpoint with page and per_page
+    T->>T: PageRequest.of(page, perPage): defaults, reject above the maximum
+    T->>A: getResponse(endpoint with page and per_page)
     A->>G: GET
     G-->>A: 200 OK, JSON array, Link header
-    A-->>T: body and headers
-    T->>T: map to compact records, read rel="next" from Link header
+    A-->>T: GitHubResponse(body, headers)
+    T->>T: map to compact records, LinkHeader.hasNext(headers)
     T-->>S: items plus page info, hasNextPage true or false
     S-->>C: tool result
     opt hasNextPage is true and more data is needed
