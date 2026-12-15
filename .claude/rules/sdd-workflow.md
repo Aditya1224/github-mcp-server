@@ -29,8 +29,11 @@ Feature SDDs of TASK-002 to TASK-011 are legacy records with a section map (stan
 7. **Verification.** Automated tests, then manual live checks where the tier needs them. Record dated evidence in the Feature SDD §13. Status `Implemented`.
 8. **System documentation.** Update `specs/architecture/SDD.md`, diagrams and ADRs to describe the system as it now is (standard §2.2). Change `[Proposed]` to `[Implemented]` or `[Verified]`. Update finding status in `specs/reviews/architecture-review.md` only.
 9. **Gate B: pull request to `develop`.** The description contains `Closes #<issue>`. The CI check `test` must pass. Branch protection requires one approving review, which a sole maintainer cannot give, so the owner's approval is recorded as a PR comment (§4) and the owner merges with `gh pr merge --admin` only when `test` is green. Add the PR link to the Feature SDD.
-10. **Gate C: release to `main`.** Open a PR from `develop` to `main` listing `Closes #<issue>` for every task it brings; merge when CI is green. GitHub closes issues only on a merge into `main`.
-11. **Branch cleanup.** After the release, delete the task branch, locally and on GitHub, **only after asking the owner**.
+10. **Gate C: release to `main`.** After the owner approves the release (and, usually in the same answer, the deletion of the released task branches):
+    1. Create `release/<YYYY-MM-DD>` from the latest `develop`. On it, append to the Approvals log (§1.2) of each released Feature SDD a gate C row and, where approved, a branch-deletion row, with the date and the owner's words. This branch may only append those rows (standard §5.3); it is the one exception to step 2.
+    2. Open its PR to `develop`; merge it with the admin override once CI `test` is green, under the same gate C approval.
+    3. Open a PR from `develop` to `main` listing `Closes #<issue>` for every task it brings; merge when CI is green. GitHub closes issues only on a merge into `main`.
+11. **Branch cleanup.** After the release, delete the task branches and the release-record branch, locally and on GitHub, **only as the owner approved**.
 
 ## 3. Tiers
 
@@ -53,8 +56,8 @@ When in doubt, choose the higher tier.
 | Requirement change | Any work outside the approved requirements (§6) | Scope-change log and approvals log |
 | Deviation | The approved design cannot be followed | Deviation table and approvals log |
 | B: merge to `develop` | CI green | PR comment quoting the owner's approval with its date, posted only after the owner approves in the session; approvals log |
-| C: release to `main` | CI green | Approvals log |
-| Always | Deleting branches or files; changing `pom.xml`, `application.yml` or CI; anything outward-facing | Approvals log |
+| C: release to `main` | CI green | Approvals log of each released Feature SDD, written on the release-record branch (§2 step 10) |
+| Always | Deleting branches or files; changing `pom.xml`, `application.yml` or CI; anything outward-facing | Approvals log (task branches deleted after a release: see §2 step 10) |
 
 No approval is needed for each plan step or each commit inside an approved plan.
 
