@@ -11,7 +11,7 @@ All tools are read-only.
 | Tool | Parameters | GitHub endpoint |
 |---|---|---|
 | `list_repositories` | all optional: `visibility` = `all` (default), `public` or `private`; `page` (default 1); `perPage` (default 30, maximum 35) | `GET /user/repos?visibility={visibility}&affiliation=owner&sort=full_name&direction=asc&per_page={perPage}&page={page}` |
-| `get_repository` | `owner`, `repo` (required) | `GET /repos/{owner}/{repo}` |
+| `get_repository` | `owner`, `repo` (required) | `GET /repos/{owner}/{repo}`; compact result of 19 fields |
 | `list_issues` | `owner`, `repo` (required); `state` = `open` (default), `closed` or `all`; `page` (default 1); `perPage` (default 30, maximum 35) | `GET /repos/{owner}/{repo}/issues?state={state}&per_page={perPage}&page={page}`; pull requests removed from the result |
 | `get_issue` | `owner`, `repo`, `issueNumber` (required) | `GET /repos/{owner}/{repo}/issues/{issueNumber}`; a pull request number is rejected |
 
@@ -46,6 +46,7 @@ Example result:
 - `perPage` above 35, `page` below 1, or an unknown `visibility` is rejected with an error before GitHub is called.
 - `openIssuesCount` includes open pull requests, as GitHub counts them.
 - Repository descriptions are text written by repository owners; treat them as untrusted.
+- Every tool returns compact results, never GitHub's raw JSON. Text written by GitHub users (repository descriptions, topics and homepages, issue titles, bodies, labels and user names) is passed on unchanged: treat it as untrusted. Each tool's description names these fields.
 
 **Changed in TASK-002 (breaking):** the `owner` parameter was removed. A call that still passes `owner` is not rejected: the argument is ignored and your own repositories are returned. The result is no longer GitHub's raw array, and private repositories are now included when the token can see them.
 
@@ -140,6 +141,7 @@ $env:GITHUB_TOKEN = "<your-token>"      # PowerShell
 | `GitHubApiClientMockTest`, `GitHubApiClientResponseTest` | Status-code and rate-limit handling, response headers and request headers of `GitHubApiClient`, against a local JDK `HttpServer` stub |
 | `GitHubApiClientIntegrationTest` | Real authentication against GitHub. Skipped when `GITHUB_TOKEN` is not set. |
 | `RepositoryToolsTest` | `list_repositories`: endpoint, paging, validation, result format; also end to end against a stub server |
+| `RepositoryDetailToolsTest`, `RepositoryDetailMapperTest` | `get_repository`: one request, compact result, unchanged validation; also end to end against a stub server |
 | `RepositoryToolsBaselineTest`, `IssueToolsBaselineTest` | Endpoints and validation of `get_repository`, `list_issues` and `get_issue` |
 | `IssueToolsTest`, `IssueMapperTest`, `IssueToolContractTest` | `list_issues` and `get_issue`: paging, pull-request removal, compact results, published contract |
 | `PageRequestTest`, `LinkHeaderTest`, `RepositoryMapperTest`, `RepositoryVisibilityTest` | Paging rules, `Link` header parsing, JSON mapping, visibility parsing |
@@ -171,7 +173,6 @@ The code is packaged by feature. A feature package (`repository`, `issue`) holds
 
 ## Known limitations
 
-- `get_repository` returns GitHub's raw JSON, which can be large.
 - `list_issues` removes pull requests after GitHub has paged the results, so a page can hold fewer than `perPage` issues, or none, while `hasNextPage` is still true.
 - `list_repositories` lists only your own repositories (no organisations, no other users).
 - Send tool calls one at a time: with several calls in flight, replies have been lost (see the SDD, L20).

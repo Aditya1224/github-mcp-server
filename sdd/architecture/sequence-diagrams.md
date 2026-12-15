@@ -73,7 +73,7 @@ sequenceDiagram
 
 Before TASK-002 this tool called `get("/users/{owner}/repos?type=public&per_page=100")` and returned GitHub's raw array (about 450 KB for 75 repositories).
 
-`get_repository` still takes the simple path: `get(endpoint)` returns the raw body, which the tool returns unchanged. `get_issue` (TASK-007) also calls `get` and maps the body with `IssueMapper.toDetail`, rejecting a pull request; `list_issues` follows diagram 5. Endpoints:
+`get_repository` (TASK-008) calls `get(endpoint)` and maps the body with `RepositoryMapper.toDetail`; no tool returns the raw body. `get_issue` (TASK-007) also calls `get` and maps the body with `IssueMapper.toDetail`, rejecting a pull request; `list_issues` follows diagram 5. Endpoints:
 
 | Tool | Endpoint built by `RepositoryTools` (`get_repository`) or `IssueTools` (issue tools) |
 |---|---|

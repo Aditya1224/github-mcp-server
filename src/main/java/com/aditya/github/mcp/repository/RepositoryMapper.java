@@ -104,6 +104,75 @@ final class RepositoryMapper {
         return jsonMapper.writeValueAsString(root);
     }
 
+    /**
+     * Maps a JSON object from {@code GET /repos/{owner}/{repo}} to a detail record (TASK-008).
+     *
+     * @throws IllegalStateException with a fixed message if the body is not a JSON object
+     */
+    RepositoryDetail toDetail(String json) {
+        if (json == null) {
+            throw unexpectedResponse();
+        }
+        JsonNode root;
+        try {
+            root = jsonMapper.readTree(json);
+        } catch (JacksonException ex) {
+            throw unexpectedResponse();
+        }
+        if (root == null || !root.isObject()) {
+            throw unexpectedResponse();
+        }
+        List<String> topics = new ArrayList<>();
+        JsonNode topicArray = root.get("topics");
+        if (topicArray != null && topicArray.isArray()) {
+            for (JsonNode topic : topicArray.values()) {
+                if (topic.isString()) {
+                    topics.add(topic.stringValue());
+                }
+            }
+        }
+        return new RepositoryDetail(
+                toSummary(root),
+                nestedText(root, "owner", "login"),
+                text(root, "language"),
+                topics,
+                text(root, "homepage"),
+                nestedText(root, "license", "spdx_id"),
+                bool(root, "fork"),
+                bool(root, "archived"),
+                integer(root, "stargazers_count"),
+                integer(root, "forks_count"),
+                text(root, "created_at"),
+                text(root, "pushed_at"));
+    }
+
+    /** Serialises one repository to the {@code get_repository} result (TASK-008 feature SDD §5.2), fields in fixed order. */
+    String toJson(RepositoryDetail detail) {
+        ObjectNode root = jsonMapper.createObjectNode();
+        RepositorySummary summary = detail.summary();
+        putText(root, "name", summary.name());
+        putText(root, "fullName", summary.fullName());
+        putText(root, "description", summary.description());
+        putText(root, "visibility", summary.visibility());
+        putText(root, "htmlUrl", summary.htmlUrl());
+        putText(root, "defaultBranch", summary.defaultBranch());
+        root.put("openIssuesCount", summary.openIssuesCount());
+        putText(root, "updatedAt", summary.updatedAt());
+        putText(root, "owner", detail.owner());
+        putText(root, "language", detail.language());
+        ArrayNode topics = root.putArray("topics");
+        detail.topics().forEach(topics::add);
+        putText(root, "homepage", detail.homepage());
+        putText(root, "license", detail.license());
+        root.put("fork", detail.fork());
+        root.put("archived", detail.archived());
+        root.put("stargazersCount", detail.stargazersCount());
+        root.put("forksCount", detail.forksCount());
+        putText(root, "createdAt", detail.createdAt());
+        putText(root, "pushedAt", detail.pushedAt());
+        return jsonMapper.writeValueAsString(root);
+    }
+
     private static void putText(ObjectNode node, String field, String value) {
         if (value == null) {
             node.putNull(field);
@@ -134,6 +203,18 @@ final class RepositoryMapper {
     private static int integer(JsonNode node, String field) {
         JsonNode value = node.get(field);
         return value != null && value.isIntegralNumber() && value.canConvertToInt() ? value.intValue() : 0;
+    }
+
+    /** String field of a nested object; {@code null} if the object is missing or not an object (TASK-008). */
+    private static String nestedText(JsonNode node, String object, String field) {
+        JsonNode nested = node.get(object);
+        return nested != null && nested.isObject() ? text(nested, field) : null;
+    }
+
+    /** Boolean value of a field; {@code false} if it is missing, JSON null or not a boolean (TASK-008). */
+    private static boolean bool(JsonNode node, String field) {
+        JsonNode value = node.get(field);
+        return value != null && value.isBoolean() && value.booleanValue();
     }
 
     private static IllegalStateException unexpectedResponse() {

@@ -36,7 +36,12 @@ import com.aditya.github.mcp.github.GitHubApiClient;
  */
 class RepositoryToolsBaselineTest {
 
-    private static final String RESPONSE = "{\"marker\":\"baseline\"}";
+    // TASK-008: get_repository parses the body, so the stub returns a synthetic repository instead of a marker.
+    private static final String RESPONSE = "{\"name\":\"r\",\"full_name\":\"o/r\",\"visibility\":\"public\"}";
+    private static final String COMPACT_REPOSITORY = "{\"name\":\"r\",\"fullName\":\"o/r\",\"description\":null,"
+            + "\"visibility\":\"public\",\"htmlUrl\":null,\"defaultBranch\":null,\"openIssuesCount\":0,\"updatedAt\":null,"
+            + "\"owner\":null,\"language\":null,\"topics\":[],\"homepage\":null,\"license\":null,\"fork\":false,"
+            + "\"archived\":false,\"stargazersCount\":0,\"forksCount\":0,\"createdAt\":null,\"pushedAt\":null}";
 
     private static final String OWNER_39 = "a".repeat(39);
     private static final String OWNER_40 = "a".repeat(40);
@@ -70,11 +75,11 @@ class RepositoryToolsBaselineTest {
     class GetRepository {
 
         @Test
-        @DisplayName("B-GR-01 endpoint /repos/{owner}/{repo}, response passed through")
+        @DisplayName("B-GR-01 endpoint /repos/{owner}/{repo}, compact result (TASK-008)")
         void endpointAndPassThrough() {
             String result = tools.getRepository("o", "r");
 
-            assertEquals(RESPONSE, result);
+            assertEquals(COMPACT_REPOSITORY, result);
             assertSingleCall("/repos/o/r");
         }
 

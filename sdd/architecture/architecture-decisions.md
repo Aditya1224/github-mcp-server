@@ -11,7 +11,7 @@ Register of accepted architectural decisions for the GitHub MCP Server. Each ent
 
 | ID | Title | Status | Date | Implemented by | Findings addressed |
 |---|---|---|---|---|---|
-| AD-01 | Repository access scope | Accepted | 2026-12-13 | TASK-002 (`list_repositories`), TASK-007 (`list_issues`, `get_issue`) | ARCH-07 |
+| AD-01 | Repository access scope | Accepted | 2026-12-13 | TASK-002 (`list_repositories`), TASK-007 (`list_issues`, `get_issue`), TASK-008 (`get_repository`) | ARCH-07 |
 | AD-02 | Client-controlled pagination with a server-enforced maximum | Accepted | 2026-12-13 | TASK-002 (`list_repositories`), TASK-007 (`list_issues`) | ARCH-03, ARCH-04 |
 
 ## AD-01: Repository access scope
@@ -19,7 +19,7 @@ Register of accepted architectural decisions for the GitHub MCP Server. Each ent
 - **Decision:** Tools may access public and private repositories available to the configured token. Tool descriptions must state this accurately.
 - **Implemented:** `list_repositories` uses `GET /user/repos?affiliation=owner`: the token owner's own repositories only, which is narrower than AD-01 allows. Each result includes `visibility`.
 - **Implemented (TASK-007):** `list_issues` and `get_issue` say "that the configured token can read, public or private".
-- **Open:** the description of `get_repository` still says "public" (ARCH-07, TASK-008).
+- **Implemented (TASK-008):** `get_repository` says "that the configured token can read, public or private"; its result includes `visibility`. All four tools now follow AD-01.
 
 ## AD-02: Pagination
 
