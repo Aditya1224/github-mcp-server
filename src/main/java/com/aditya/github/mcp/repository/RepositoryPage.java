@@ -13,7 +13,7 @@ import com.aditya.github.mcp.pagination.PageInfo;
  * @param pagination page metadata, including {@code hasNextPage}
  * @param filter     the filter that was applied, after defaults
  */
-public record RepositoryPage(List<RepositorySummary> items, PageInfo pagination, Filter filter) {
+record RepositoryPage(List<RepositorySummary> items, PageInfo pagination, Filter filter) {
 
     public RepositoryPage {
         items = items == null ? List.of() : List.copyOf(items);

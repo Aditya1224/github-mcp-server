@@ -20,7 +20,7 @@ import tools.jackson.databind.node.ObjectNode;
  * <p>The body is read as a JSON tree and only allow-listed fields are copied, so new or
  * unknown GitHub fields can never fail a call.
  */
-public final class RepositoryMapper {
+final class RepositoryMapper {
 
     static final String UNEXPECTED_RESPONSE = "Unexpected response from GitHub API.";
 
