@@ -5,8 +5,8 @@
 | Document Title | TASK-013: Record release and branch-deletion approvals in the Feature SDD |
 | Document Type | Feature SDD |
 | Document ID | SDD-TASK-013 |
-| Version | 0.1 |
-| Status | In Review |
+| Version | 1.0 |
+| Status | Approved |
 | Created Date | 2026-12-16 |
 | Last Updated | 2026-12-16 |
 | Author/Owner | Aditya1224 |
@@ -21,13 +21,14 @@
 ### 1.1 Open questions
 | ID | Question | Proposed answer | Decision (owner, date) |
 |---|---|---|---|
-| Q1 | How do gate C and branch-deletion rows reach the Feature SDD, given that it is already merged into `develop` when they are approved? | **Option A (recommended):** a short release-record branch `release/<YYYY-MM-DD>` from `develop` appends the rows to each released task's Approvals log; its PR to `develop` is merged under the same gate C approval once CI passes; then the release PR `develop` → `main` is opened. One rule for every release, including releases of several tasks. Cost: one extra small PR and CI run per release. **Option B:** the owner may approve gate C and branch deletion together with gate B; the rows are then written on the task branch before its merge. No extra PR, but it covers only single-task releases approved in advance, so Option A is still needed otherwise. See §6. | Not yet decided |
-| Q2 | Record TASK-012's release (#38) and branch-deletion approvals in its Approvals log now? | Yes, as the first use of the new rule; the rows quote the owner's selection and link the PR #38 comment | Not yet decided |
+| Q1 | How do gate C and branch-deletion rows reach the Feature SDD, given that it is already merged into `develop` when they are approved? | **Option A (recommended):** a short release-record branch `release/<YYYY-MM-DD>` from `develop` appends the rows to each released task's Approvals log; its PR to `develop` is merged under the same gate C approval once CI passes; then the release PR `develop` → `main` is opened. One rule for every release, including releases of several tasks. Cost: one extra small PR and CI run per release. **Option B:** the owner may approve gate C and branch deletion together with gate B; the rows are then written on the task branch before its merge. No extra PR, but it covers only single-task releases approved in advance, so Option A is still needed otherwise. See §6. | Option A, Aditya1224, 2026-12-16 (selected "Release branch (Recommended)") |
+| Q2 | Record TASK-012's release (#38) and branch-deletion approvals in its Approvals log now? | Yes, as the first use of the new rule; the rows quote the owner's selection and link the PR #38 comment | Yes, Aditya1224, 2026-12-16 (selected "Yes (Recommended)") |
 
 ### 1.2 Approvals log
 | Date | Gate | What was approved | By |
 |---|---|---|---|
 | 2026-12-16 | Start of task | Changing the standard so release approvals can be logged in the task's own Feature SDD. Owner's words: "yes" (to: change the standard to allow one release row after merge). This starts the task (issue #39, branch, this document); it is not design approval (gate A). | Aditya1224 |
+| 2026-12-16 | A: design | This document with Q1 = Option A (release-record branch) and Q2 = yes; implementation of plan steps 1–3 with local commits. Owner's words (selected): "Release branch (Recommended)", "Yes (Recommended)", "Approve". Not approved: push, pull request, merge. | Aditya1224 |
 
 ## 2. Objective
 Every approval of a task is in its Feature SDD's Approvals log (sdd-workflow §5) except two: release to `main` (gate C) and deletion of the task branch, which happen after the task's merge into `develop`. The standard §5.3 then forbids editing the Feature SDD, so TASK-012's gate C approval exists only as a PR comment on #38.
@@ -118,6 +119,8 @@ No effect on the token, inputs or results. `RISK-001`: the new exception could b
 | Date | Step | What changed | Commit | Tests run | Result |
 |---|---|---|---|---|---|
 | 2026-12-16 | 0 | Issue #39 created; branch created from `develop` at `ad34f0b`; this document drafted | see next row | Compliance check (§13); heading comparison with the standard's skeleton | See §13 |
+| 2026-12-16 | 0 | Commit of step 0 | `0e054fa` | — | — |
+| 2026-12-16 | 1 | Gate A recorded (§1.1, §1.2; version 1.0, status Approved). Standard §5.3 (second exception, pointing to sdd-workflow §2 step 10) and §11 Approvals-log row; standard version 1.1. sdd-workflow §2 step 10 (release-record branch `release/<YYYY-MM-DD>`, its PR to `develop`, then the release PR), step 11, §4 gate C and "Always" evidence | see step 2 row | Link check (60 files, 290 links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
 
 ## 13. Verification Evidence
 Not documented — completed in step 3. Compliance of this document at presentation (standard §14):
