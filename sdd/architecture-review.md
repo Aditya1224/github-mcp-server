@@ -3,12 +3,12 @@
 | Item | Value |
 |---|---|
 | Project | `github-mcp-server` 0.0.1 |
-| Review revision | 5 |
-| Review date | 2026-12-15 (revision 1: 2026-12-13) |
+| Review revision | 6 |
+| Review date | 2026-12-16 (revision 1: 2026-12-13) |
 | Companion document | [SDD.md](SDD.md) |
 | Reviewer role | `github-mcp-architect` agent |
 
-This document is the only place where a finding's status is written (`.claude/rules/sdd-workflow.md` §7). Other documents name findings by ID.
+This document is the only place where a finding's status is written (`.claude/rules/sdd-workflow.md` §9). Other documents name findings by ID.
 
 ---
 
@@ -21,6 +21,7 @@ This document is the only place where a finding's status is written (`.claude/ru
 | 3 | 2026-12-15 | Re-checked against TASK-002; statuses then updated by TASK-003 to TASK-008 as each story was merged. |
 | 4 | 2026-12-15 | TASK-009: one current status per finding; resolved findings reduced to one row each (§4.2); the roadmap lists open work only; "Differences from SDD.md" removed (all rows were incorporated into SDD v1.1). Full earlier text is in git history. |
 | 5 | 2026-12-15 | TASK-010: enterprise review of the SDD; 4 new findings (ARCH-26 to ARCH-29); roadmap rows for its [TBD] items. |
+| 6 | 2026-12-16 | TASK-011: one ID per weakness. SDD limitations that duplicated findings were retired (SDD Appendix B.2); new finding ARCH-30 for the verified lost-replies defect; ARCH-10 now records the dot-only repository names; roadmap rows for the governance follow-ups. |
 
 ### Status markers
 
@@ -29,7 +30,7 @@ This document is the only place where a finding's status is written (`.claude/ru
 | **OPEN** | Still present |
 | **PARTLY RESOLVED** | Fixed in part; the status line says what remains |
 | **RESOLVED** | No longer present; listed in §4.2 with the story that resolved it |
-| **PROPOSED** | Number reserved by a story (sdd-workflow §6.5) until the story writes the full finding |
+| **PROPOSED** | Number reserved by a story (sdd-workflow §7.5) until the story writes the full finding |
 
 ---
 
@@ -46,9 +47,9 @@ The three serious MCP-level problems of revision 1 (log lines on stdout, tools a
 | Critical | 0 | — |
 | High | 0 | — |
 | Medium | 3 | ARCH-09, ARCH-10, ARCH-11 |
-| Low | 9 | ARCH-12 to ARCH-16, ARCH-22, ARCH-26 to ARCH-28 |
+| Low | 10 | ARCH-12 to ARCH-16, ARCH-22, ARCH-26 to ARCH-28, ARCH-30 |
 | Informational | 3 | ARCH-18, ARCH-20, ARCH-29 |
-| **Open total** | **15** | Resolved: 14 (§4.2) |
+| **Open total** | **16** | Resolved: 14 (§4.2) |
 
 ### 1.2 Open findings index
 
@@ -69,6 +70,7 @@ The three serious MCP-level problems of revision 1 (log lines on stdout, tools a
 | ARCH-27 | Response bodies read whole with no size cap; `get_issue` body unbounded | Low | `GitHubApiClient`, `get_issue` | P3 | OPEN |
 | ARCH-28 | A call cancelled by the client keeps running | Low | Framework, `GitHubApiClient` | P3 | OPEN |
 | ARCH-29 | No versioning or deprecation rule for tool changes | Informational | Tool contract | P3 | OPEN |
+| ARCH-30 | Replies lost when several calls are in flight | Low | STDIO transport (mcp-core 2.0.0) | P3 | OPEN |
 
 **Priority key.** P1: fix in the next iteration. P2: plan soon. P3: backlog.
 
@@ -138,7 +140,7 @@ Introduce `GitHubApiException(status, githubMessage, documentationUrl, retryAfte
 
 ### ARCH-10: Input validation duplicated, with different rules
 
-**Status: OPEN.** The owner and repository checks are still written out per tool (`RepositoryTools`, `IssueTools`); TASK-007 and TASK-008 kept them unchanged on purpose. Related: SDD L8, L21.
+**Status: OPEN.** The owner and repository checks are still written out per tool (`RepositoryTools`, `IssueTools`); TASK-007 and TASK-008 kept them unchanged on purpose. The repository regex `[A-Za-z0-9._-]{1,100}` also accepts names made only of dots (`.`, `..`), giving paths such as `/repos/o/..` (pinned by `RepositoryToolsBaselineTest`; the GitHub response was not tested).
 
 | Field | Detail |
 |---|---|
@@ -241,7 +243,7 @@ Disable STDIO in the test, for example `@SpringBootTest(properties = "spring.ai.
 
 ### ARCH-14: Only HTTP 200 counts as success; redirects not followed
 
-**Status: OPEN.** Unchanged since revision 1. Related: SDD L10.
+**Status: OPEN.** Unchanged since revision 1.
 
 | Field | Detail |
 |---|---|
@@ -263,7 +265,7 @@ A renamed or transferred repository (GitHub answers 301) fails with "HTTP status
 
 ### ARCH-15: Client class in `config` package, with no abstraction
 
-**Status: PARTLY RESOLVED.** The client, properties and response are in package `github` and the code is packaged by feature, checked by `PackageDependencyTest` (TASK-005). The interface part stays open (SDD L7): no second implementation or decorator is needed yet.
+**Status: PARTLY RESOLVED.** The client, properties and response are in package `github` and the code is packaged by feature, checked by `PackageDependencyTest` (TASK-005). The interface part stays open: no second implementation or decorator is needed yet.
 
 | Field | Detail |
 |---|---|
@@ -326,7 +328,7 @@ Disable unused capabilities through Spring AI server properties *(configuration 
 
 ### ARCH-20: Synchronous, single-client design
 
-**Status: OPEN** (accepted by design for local, single-client use). Related: SDD L3, L5, L20.
+**Status: OPEN** (accepted by design for local, single-client use). Related: ARCH-30.
 
 | Field | Detail |
 |---|---|
@@ -390,6 +392,12 @@ After ARCH-01 has moved console output off stdout, add SLF4J logging in `GitHubA
 
 **Evidence:** The server always reports version `0.0.1`; TASK-002 changed `list_repositories` incompatibly without a version change (SDD §4.7). **Impact:** clients cannot tell when a tool contract changed. **Recommendation** *(process and configuration: needs approval)*: adopt the breaking and additive rules of SDD §4.7, a semantic version in `spring.ai.mcp.server.version`, and a deprecation period.
 
+### ARCH-30: Replies lost when several calls are in flight
+
+**Status: OPEN.** First reported in revision 6 (found during TASK-002). Low · STDIO transport · P3.
+
+**Evidence:** **[Verified]** With several `tools/call` requests sent without waiting for each reply, only one reply arrived and the server logged `RuntimeException: Failed to enqueue message` (`StdioServerTransportProvider`, mcp-core 2.0.0); SDD §6.5 F13. **Impact:** a client that sends parallel tool calls may wait forever for the missing replies. Claude Code sends one call at a time, so the usual client is not affected. **Recommendation** *(investigation)*: find out whether the cause is the probe's client pattern, mcp-core 2.0.0 or configuration (SDD A12); fix it or document the one-call-at-a-time rule as a contract.
+
 ---
 
 ### 4.2 Resolved findings
@@ -432,27 +440,29 @@ One row per finding. The finding's full text, evidence and recommendation are in
 
 ## 6. Recommended roadmap
 
-The only list of future work (`.claude/rules/sdd-workflow.md` §7). Every item needs approval before any change to source, configuration or `pom.xml`.
+The only list of future work (`.claude/rules/sdd-workflow.md` §9). Every item needs approval before any change to source, configuration or `pom.xml`.
 
 | Step | Items | Type of change | Effort |
 |---|---|---|---|
-| 1 | ARCH-10 (SDD L8, L21): one shared owner/repository validator, one owner regex, reject dot-only repository names; declare `list_issues` `state` as a schema enum | Source | S |
-| 2 | ARCH-09, ARCH-14 (SDD L10, L18): GitHub error detail, any 2xx as success, follow redirects | Source | S |
+| 1 | ARCH-10: one shared owner/repository validator, one owner regex, reject dot-only repository names; declare `list_issues` `state` as a schema enum | Source | S |
+| 2 | ARCH-09, ARCH-14: GitHub error detail, any 2xx as success, follow redirects | Source | S |
 | 3 | ARCH-22: request logging to stderr and the log file (needs an approved design) | Source | S |
 | 4 | ARCH-11 remainder, ARCH-12, ARCH-13: coverage tool (needs `pom.xml` approval), duplicate 403 test, account-independent integration test, faster test JVM exit | Tests, build | S |
 | 5 | ARCH-15 interface part, ARCH-16, ARCH-18: housekeeping | Source, `pom.xml`, configuration | S |
 | 6 | ARCH-20: concurrent use and remote deployment, only if the scope changes | Architecture | L |
 | 7 | ARCH-26, ARCH-29: output schemas, error codes (with ARCH-09), versioning and deprecation rule | Source, configuration, process | M |
 | 8 | ARCH-27, ARCH-28: body-size cap, `get_issue` body decision, cancellation | Investigation, source | S |
+| 9 | ARCH-30: find out whether the lost replies come from the client pattern, mcp-core 2.0.0 or configuration; fix or document | Investigation | S |
 
 **Not tied to a finding** (kept here so the roadmap is the only list of future work):
 
 | Item | Addresses | Type of change | Effort |
 |---|---|---|---|
-| Find out whether the lost replies with concurrent requests come from the client pattern, mcp-core 2.0.0 or configuration; fix or document | SDD L20, A12 | Investigation | S |
 | Optional ETag / `If-None-Match` caching to save rate-limit quota | SDD L4 | Source | M |
 | Mark untrusted fields in tool output, beyond the descriptions, and document the risk for client users | SDD L14 | Source, docs | M |
 | New requirements-engineering tools: issue comments, labels, milestones, search, pull request details | Project purpose | New features | M each |
+| Release and CI readiness (governance assessment 2026-12-15): CI also builds the JAR; release version and tags (GOV-09); secret scanning (GOV-10; dependency scanning is in the next row); automated documentation checks for links, stale state and IDs (GOV-11); PR template with the gate-B checklist (GOV-12) | Governance | CI, process | M |
+| Process tooling (governance assessment): slim the `github-mcp-architect` agent and merge the `sdd-architecture-review` skill into it (G7); feature overviews link to this roadmap instead of listing open items (CX-07); optional `SessionStart` hook running the `CLAUDE.md` checks (G9) | Governance | `.claude/`, docs | S |
 | Enterprise operations (SDD [TBD] items): per-session call budget (SDD §6.1), token rotation and leak runbook (§5.4), proxy and custom CA support (§5.4), data-classification policy for AI access (§5.6), dependency scanning and SBOM in CI (§7.3) | SDD §5.4, §5.6, §6.1, §7.3 | Process, source, CI | M |
 
 ---
