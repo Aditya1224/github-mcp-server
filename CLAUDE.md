@@ -6,10 +6,10 @@ Instructions for Claude Code in this repository. This file holds procedure and p
 
 Do this before any other work, even when the request seems unrelated. Never discard, stash, reset or overwrite uncommitted work.
 
-1. **Local state.** Run `git branch --show-current`, `git status`, `git stash list` and `git log --oneline -10`. Note any staged, unstaged or untracked changes.
-2. **Active task.** Take the task number from the branch name (`feature/task<nnn>-…`) and open `sdd/features/*/TASK-<nnn>/SDD.md`. Read its Status, Plan, Open questions, and the last rows of the Progress, Approvals and Scope-change logs. Tasks up to TASK-011 keep progress in `implementation-plan.md` and `traceability.md` instead.
+1. **Local state.** Run `git fetch`, `git branch --show-current`, `git status`, `git stash list` and `git log --oneline -10`. Note any staged, unstaged or untracked changes, and whether the branch exists on `origin` and is ahead of or behind it.
+2. **Active task.** Take the task number from the branch name (`feature/task<nnn>-…`) and open `sdd/features/*/TASK-<nnn>/SDD.md`. Read its Status, Plan, Open questions, and the last rows of the Progress, Approvals and Scope-change logs. Tasks up to TASK-011 have no logs: their plan is in `implementation-plan.md`; commits, dated evidence and deviations are in `traceability.md`; approvals are the dated decisions in the open-questions table and the deviation table.
 3. **GitHub.** `gh issue view <n>` for the task's issue, and `gh pr list --head <branch> --state all` for its PR and CI state.
-4. **Compare.** Every commit on the branch since `develop` must appear in the progress log, and every logged commit must exist in `git log`. Report any difference, and any uncommitted change, before starting.
+4. **Compare.** Every commit in `git log origin/develop..HEAD` must appear in the progress log (old format: the commits list in `traceability.md`), and every logged commit must exist in `git log`. Report any difference, and any uncommitted change, before starting.
 5. **Report, then wait.** In one short paragraph, state where the task stands: the last completed step, failing tests if any, open questions, and the next step. Then wait for the owner's instruction.
 
 On `develop` or `main` with no task branch: report the local state and ask which task to work on.

@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Story SDD | [SDD.md](SDD.md) |
-| Status | Approved |
+| Status | Verified |
 | Version | 0.2 |
 | Date | 2026-12-15 |
 
