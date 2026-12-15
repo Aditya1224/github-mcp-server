@@ -3,9 +3,9 @@
 | Item | Value |
 |---|---|
 | Task | TASK-002 |
-| GitHub issue | [#2](https://github.com/Aditya1224/github-mcp-server/issues/2) (open, status In progress, as of 2026-12-15) |
+| GitHub issue | [#2](https://github.com/Aditya1224/github-mcp-server/issues/2) (current state: see GitHub) |
 | Branch | `feature/task002-list-repositories` |
-| Pull request | [#5](https://github.com/Aditya1224/github-mcp-server/pull/5) to `develop` (open), with `Closes #2`. TASK-002 is not yet merged into `develop` or `main`. Commit `9f26845` merges `origin/feature/task002-list-repositories` (which already contained PR #3, TASK-001) **into** this branch; it is not a merge into `main`. The PR to `develop` must contain `Closes #2`. |
+| Pull request | [#5](https://github.com/Aditya1224/github-mcp-server/pull/5) to `develop` (current state: see GitHub). Commit `9f26845` merges `origin/feature/task002-list-repositories` (which already contained PR #3, TASK-001) **into** the feature branch; it is not a merge into `main`. |
 | Commits | `9e1bc78` TASK-002 feat: list the authenticated user's repositories with pagination. The message has no `#2` because it predates sdd-workflow §4, so GitHub does not link it. History is not rewritten; the PR description links the issue instead. |
 | Status | **Implemented and verified** (feature SDD §17) |
 | Related | [Feature SDD](SDD.md) · [Implementation plan](implementation-plan.md) · [Architecture decisions](../../../architecture/architecture-decisions.md) |
@@ -97,7 +97,7 @@ Automated: `./mvnw test`, 2026-12-15, **234 tests, 0 failures**. Live checks: fe
 
 | Gap | Action |
 |---|---|
-| Issue #2 is not linked to commit `9e1bc78` | Done: [PR #5](https://github.com/Aditya1224/github-mcp-server/pull/5) to `develop` contains `Closes #2` |
+| Issue #2 is not linked to commit `9e1bc78` | Linked through [PR #5](https://github.com/Aditya1224/github-mcp-server/pull/5) |
 | `private` filter not tested against real private data | Re-run AC-03 with a token that can see a private repository |
 | `list_issues` pagination and DTO | [Issue management overview](../../issue-management/SDD.md) |
 | Concurrent `tools/call` requests lose replies (feature SDD §17.2, L20) | Separate follow-up task. Reserve an `ARCH-nn` on `develop` first (sdd-workflow §6.5). |
