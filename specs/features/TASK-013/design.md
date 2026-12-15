@@ -30,6 +30,7 @@
 | 2026-12-16 | Start of task | Changing the standard so release approvals can be logged in the task's own Feature SDD. Owner's words: "yes" (to: change the standard to allow one release row after merge). This starts the task (issue #39, branch, this document); it is not design approval (gate A). | Aditya1224 |
 | 2026-12-16 | A: design | This document with Q1 = Option A (release-record branch) and Q2 = yes; implementation of plan steps 1–3 with local commits. Owner's words (selected): "Release branch (Recommended)", "Yes (Recommended)", "Approve". Not approved: push, pull request, merge. | Aditya1224 |
 | 2026-12-16 | Outward-facing | Push of this branch to `origin` and a pull request to `develop` ("Closes #39"). Owner's words: "yes" (to: push the branch and open the pull request to `develop`). Not approved: merge. | Aditya1224 |
+| 2026-12-16 | B: merge to `develop` | Merge of [#40](https://github.com/Aditya1224/github-mcp-server/pull/40) into `develop` after CI `test` passes on its head commit. Owner's words: "yes" (to: merge PR #40 into `develop`). | Aditya1224 |
 
 ## 2. Objective
 Every approval of a task is in its Feature SDD's Approvals log (sdd-workflow §5) except two: release to `main` (gate C) and deletion of the task branch, which happen after the task's merge into `develop`. The standard §5.3 then forbids editing the Feature SDD, so TASK-012's gate C approval exists only as a PR comment on #38.
@@ -136,6 +137,7 @@ All checks run on 2026-12-16 on branch `feature/task013-release-approval-record`
 | 2026-12-16 | AC-002, TC-001 | Pass | sdd-workflow §2 step 10.1–10.3 (release-record branch, its PR to `develop`, release PR), step 11, §4 gate C and "Always" rows |
 | 2026-12-16 | AC-003, TC-002 | Pass | `git diff develop` of TASK-012: 2 lines added in §1.2, 0 removed |
 | 2026-12-16 | AC-004, TC-003, TC-004 | Pass | Link check: 60 files, 290 links, 0 broken. `git diff develop --stat`: only `.claude/rules/sdd-workflow.md`, `specs/standards/`, `specs/features/TASK-012/`, `specs/features/TASK-013/`. `./mvnw test` without `GITHUB_TOKEN` after every step (§12.2). |
+| 2026-12-16 | NFR-001 | Pass | CI check `test` on [#40](https://github.com/Aditya1224/github-mcp-server/pull/40): [run 49642296778](https://github.com/Aditya1224/github-mcp-server/actions/runs/49642296778) |
 
 Not yet observed: a release carried out by the new route; the first one will be the release of this task.
 
