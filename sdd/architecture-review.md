@@ -28,6 +28,7 @@ This document is the only place where a finding's status is written (`.claude/ru
 | **OPEN** | Still present |
 | **PARTLY RESOLVED** | Fixed in part; the status line says what remains |
 | **RESOLVED** | No longer present; listed in §4.2 with the story that resolved it |
+| **PROPOSED** | Number reserved by a story (sdd-workflow §6.5); the story writes the full finding |
 
 ---
 
@@ -63,6 +64,10 @@ The three serious MCP-level problems of revision 1 (log lines on stdout, tools a
 | ARCH-18 | Server advertises capabilities it does not provide | Informational | MCP auto-configuration | P3 | OPEN |
 | ARCH-20 | Synchronous, single-client design | Informational | Architecture | — | OPEN |
 | ARCH-22 | No application-level logging or diagnostics | Low | All `src/main` classes | P2 | OPEN |
+| ARCH-26 | No output schema or error codes in tool results | — | MCP tools | — | PROPOSED (TASK-010) |
+| ARCH-27 | Response bodies read whole with no size cap; `get_issue` body unbounded | — | `GitHubApiClient`, `get_issue` | — | PROPOSED (TASK-010) |
+| ARCH-28 | A call cancelled by the client keeps running | — | Framework, `GitHubApiClient` | — | PROPOSED (TASK-010) |
+| ARCH-29 | No versioning or deprecation rule for tool changes | — | Tool contract | — | PROPOSED (TASK-010) |
 
 **Priority key.** P1: fix in the next iteration. P2: plan soon. P3: backlog.
 
