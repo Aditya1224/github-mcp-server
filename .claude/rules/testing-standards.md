@@ -39,7 +39,7 @@
 
 ## 5. Live verification
 
-- Live checks against `api.github.com` are manual, read-only, and recorded in the feature SDD's implementation record with counts only, not repository content.
+- Live checks against `api.github.com` are manual, read-only, and recorded in the story's `traceability.md` ("Verification evidence") with counts only, not repository content. Test-suite counts are not recorded (sdd-workflow §7).
 - `GitHubApiClientIntegrationTest` is the only automated test that calls GitHub. Do not add more without approval (ARCH-12).
 
 ## 6. Running tests

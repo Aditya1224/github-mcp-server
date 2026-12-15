@@ -21,6 +21,8 @@
 ### How to read this document
 Status labels: **[Implemented]**, **[Verified]**, **[Limitation]**, **[Proposed]** (see `.claude/rules/sdd-workflow.md`).
 
+<!-- This document holds design only: problem, scope, requirements, decisions, contracts, risks, test design, acceptance criteria and open questions. Verification evidence, commits and deviations go in traceability.md. Never record current git, PR or issue state, or test-suite counts (sdd-workflow §7). -->
+
 ---
 
 ## 1. Objective and scope
@@ -117,11 +119,5 @@ See [Traceability](traceability-template.md).
 |---|---|---|---|
 ### 16.2 Assumptions
 
-## 17. Implementation record
-<!-- Filled in after implementation. -->
-### 17.1 Deviations from the design
-| ID | Design | Implemented | Reason and approval |
-|---|---|---|---|
-### 17.2 Files
-### 17.3 Verification evidence
-### 17.4 Other observations
+## 17. Implementation
+See [Traceability](traceability-template.md): verification evidence, commits and deviations. This document is not changed after approval except to record decisions, approved deviations (by ID) and `[Proposed]` → `[Implemented]` / `[Verified]`.
