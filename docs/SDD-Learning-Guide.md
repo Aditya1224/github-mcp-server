@@ -77,7 +77,7 @@ An SDD rarely stands alone. Here is what usually surrounds it, and where each fi
 |---|---|---|---|
 | `sdd/SDD.md` | The system design document | The single source of truth for how the server works | Everyone |
 | `sdd/architecture-review.md` | Architecture review | The list of findings (`ARCH-nn`), each with its **only** status (open, resolved…), and the roadmap of future work | Architects, the board |
-| `sdd/architecture/architecture-decisions.md` | Decision register (ADRs) | One line per decision (`AD-nn`) with a link to the full record in `SDD.md` §8 | Anyone asking "why is it like this?" |
+| `sdd/architecture/architecture-decisions.md` | Decision register (ADRs) | The only full record of each decision (`AD-nn`): context, decision, rationale, consequences | Anyone asking "why is it like this?" |
 | `sdd/architecture/system-architecture.md`, `component-architecture.md`, `sequence-diagrams.md` | Mermaid diagrams | Pictures of context, components and message flows, kept as text so they can be reviewed like code | Developers, reviewers |
 | `src/test/resources/contract/tools-list.json` | MCP schema snapshot | The exact tool list that clients see (names, parameters, annotations). A test fails if any of it changes by accident | Developers, client teams |
 | `sdd/features/<feature>/TASK-nnn/` | Story folder | `SDD.md` (design of one change), `implementation-plan.md` (ordered steps), `traceability.md` (issue → code → tests, evidence, deviations) | The story's author and reviewer |
@@ -244,11 +244,10 @@ An **ADR** records one important decision with its reasons, so nobody has to gue
 
 | Subsection | (a) What it means | (b) Why architects care | (c) Our server |
 |---|---|---|---|
-| 8.1 ADR index | A list of all decisions with status and date | Quick overview of what is settled | AD-01, AD-02, both Accepted on 2026-12-13 |
-| 8.2, 8.3 Each ADR | The full record | Keeps the *why*, not only the *what* | AD-01: tools may read public and private repositories the token can see. AD-02: client-controlled pages, max 35, larger requests rejected |
-| 8.4 Design trade-offs | Choices not (yet) registered as ADRs, with alternatives and costs | Shows the options that were rejected | STDIO vs HTTP, `SYNC` vs async, JDK client vs SDK, no caching, and more |
+| 8.1 ADR index | One line per decision, with status, findings addressed and a link to its full record in the decision register | Quick overview of what is settled; the full record exists once | AD-01: tools may read public and private repositories the token can see. AD-02: client-controlled pages, max 35, larger requests rejected. Both Accepted on 2026-12-13 |
+| 8.2 Design trade-offs | Choices not (yet) registered as ADRs, with alternatives and costs | Shows the options that were rejected | STDIO vs HTTP, `SYNC` vs async, JDK client vs SDK, no caching, and more |
 
-**The fields of an ADR:**
+**The fields of an ADR** (in the decision register):
 
 | Field | Plain meaning | AD-02 example |
 |---|---|---|

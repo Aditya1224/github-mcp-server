@@ -30,6 +30,7 @@
 | Date | Step | Result |
 |---|---|---|
 | 2026-12-16 | 1 | Links resolve (28); `./mvnw test` passed |
+| 2026-12-16 | 2 | Decision text in one document only (Rationale rows: SDD.md 0, register 2); links resolve; `./mvnw test` passed |
 
 ## 4. Deviations
 | ID | Summary | Approved |

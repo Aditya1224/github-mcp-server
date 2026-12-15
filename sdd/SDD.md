@@ -15,6 +15,7 @@ Section numbers in rows before 3.0 refer to the layout of that version; Appendix
 
 | Version | Date | Change |
 |---|---|---|
+| 3.1 | 2026-12-16 | TASK-011: §8 reduced to the ADR index; full decision records only in the decision register. Trade-offs renumbered §8.4 → §8.2. |
 | 3.0 | 2026-12-15 | TASK-010: restructured to the ARB layout (executive summary, system context with diagrams, component design, contracts, security, resiliency, observability and SLOs, ADRs, risks). New: executive summary and ARB assessment (§1.3–§1.4), context, deployment, layer and sequence diagrams (§2.1–§2.4), ADR index (§8.1), SLO table (§7.3), risk register (§9.1), section map (Appendix B). No design change. |
 | 1.0 | 2026-12-13 | First version, based on reading the source code |
 | 1.1 | 2026-12-13 | Added runtime-verified behaviour from the architecture review; resolved open questions A2–A4; added architectural decisions AD-01 (repository access) and AD-02 (pagination); added status labels |
@@ -63,7 +64,7 @@ The application is a Spring Boot command-line process with no web server. It exp
 | Execution model | Spring AI MCP server in `SYNC` mode; blocking JDK `HttpClient` | §6.1 |
 | Tools | Four read-only tools: `list_repositories`, `get_repository`, `list_issues`, `get_issue` | §4.2 |
 | Integration | GitHub REST API, HTTPS `GET` only, API version `2022-11-28` | §4.8 |
-| Identity and access | One `GITHUB_TOKEN` from the environment; its scopes are the only access control (AD-01) | §5.1, §8.2 |
+| Identity and access | One `GITHUB_TOKEN` from the environment; its scopes are the only access control (AD-01) | §5.1, AD-01 |
 | Data | Stateless: no cache, database or session; compact allow-listed results | §4.7 |
 | Resilience | Bounded retry of 502, 503, 504 and connection failures; rate limits reported, never retried | §6.1 |
 | Observability | Framework logs on stderr and a rolling file; no metrics, traces or audit log | §7 |
@@ -77,8 +78,8 @@ This assessment is drawn from the sections it references. The status of each fin
 | Fitness for scope | Fit for a local, single-user, read-only tool server used by one MCP client. | §2.1, §8 |
 | Strengths | Token never in output; inputs validated before any network call; allow-listed compact results; read-only annotations; stdout kept clean; contract and package rules enforced by tests. | §5.2, §4.7, §7.1, Appendix A |
 | Main risks | Third-party text reaches the model unchanged; quota can be used up by a model loop; replies lost with concurrent calls; response bodies not size-capped; no operational telemetry. | §9.1 |
-| Not ready for | Shared or remote deployment, or multi-user use. This needs a different transport, per-user identity and concurrency (ARCH-20). | §8.4, §9.2 |
-| Decisions requested from the board | Tool versioning and deprecation rule; data-classification policy for AI access to private repositories; token rotation and leak runbook; SLO targets; whether trade-offs in §8.4 need ADRs. | §4.7, §5.4, §5.6, §7.3, §8.4 |
+| Not ready for | Shared or remote deployment, or multi-user use. This needs a different transport, per-user identity and concurrency (ARCH-20). | §8.2, §9.2 |
+| Decisions requested from the board | Tool versioning and deprecation rule; data-classification policy for AI access to private repositories; token rotation and leak runbook; SLO targets; whether trade-offs in §8.2 need ADRs. | §4.7, §5.4, §5.6, §7.3, §8.2 |
 
 ### 1.5 Business and technical objectives
 
@@ -917,56 +918,17 @@ Spring AI 2.0.0 does **not** move console output away from stdout in STDIO mode,
 
 ## 8. Architecture decision records
 
-These decisions were made by the project owner after the architecture review. The full register is [architecture-decisions.md](architecture/architecture-decisions.md).
+These decisions were made by the project owner after the architecture review. The full record of each (context, rationale, consequences, how each tool applies it) is only in the [decision register](architecture/architecture-decisions.md).
 
 ### 8.1 ADR index
-| ID | Title | Status | Date | Implemented in | Findings addressed |
-|---|---|---|---|---|---|
-| AD-01 | Repository access scope | Accepted | 2026-12-13 | TASK-002, TASK-007, TASK-008 | ARCH-07 |
-| AD-02 | Client-controlled pagination with a server-enforced maximum | Accepted | 2026-12-13 | TASK-002, TASK-007 | ARCH-03 |
+| ID | Title | Decision | Status | Findings addressed |
+|---|---|---|---|---|
+| [AD-01](architecture/architecture-decisions.md#ad-01-repository-access-scope) | Repository access scope | Tools may access public and private repositories the configured token can read; descriptions say so | Accepted 2026-12-13 | ARCH-07 |
+| [AD-02](architecture/architecture-decisions.md#ad-02-client-controlled-pagination-with-a-server-enforced-maximum) | Client-controlled pagination with a server-enforced maximum | Optional `page` and `perPage`, maximum 35 enforced by rejection, `hasNextPage` from the `Link` header | Accepted 2026-12-13 | ARCH-03, ARCH-04 |
 
-New decisions take the next free `AD-nn` number, reserved first (sdd-workflow §7.5), and are recorded here and in the [decision register](architecture/architecture-decisions.md).
+New decisions follow the register's "Adding a decision" steps.
 
-### 8.2 AD-01: Repository access scope
-| Field | Value |
-|---|---|
-| Status | **Accepted.** **[Implemented]** for all four tools (TASK-002, TASK-007, TASK-008); `list_repositories` in a narrower form: only repositories the token owner **owns**. |
-| Decision | Tools may access **public and private** repositories available to the configured GitHub token. Tool descriptions must state this accurately. |
-| Context | The original descriptions said "public", while three of the four tools returned private data the token can see (ARCH-07). |
-| Rationale | Requirements work often happens in private repositories. Limiting the server to public data would remove the main use case. Wrong descriptions mislead both the model and the user about what data can be exposed. |
-
-How each tool applies AD-01:
-
-| Tool | Behaviour |
-|---|---|
-| `list_repositories` | `GET /user/repos?…&affiliation=owner`: the token owner's own public and private repositories. Repositories of other users, of organisations, and those where the user is only a collaborator are not listed (decision of TASK-002). |
-| `get_repository`, `list_issues`, `get_issue` | Any repository the token can read; the descriptions say "public or private". |
-
-Consequences:
-- Because private data may be returned, the prompt-injection and data-exposure risks in §5.3 apply to private content as well.
-- Repository results include `visibility`, so users can see when private data is involved.
-- The token's scopes become the only access control. Least-privilege token setup must be documented (§5.1).
-
-### 8.3 AD-02: Pagination
-| Field | Value |
-|---|---|
-| Status | **Accepted.** **[Implemented]** for `list_repositories` (TASK-002) and `list_issues` (TASK-007). |
-| Decision | **Client-controlled pagination with a server-enforced maximum page size.** |
-| Context | The list tools originally fetched one page of up to 100 items and silently dropped the rest (ARCH-03). |
-| Rationale | The client, and through it the model, decides how much data it needs and can fetch more when it does. The server's limit stops any single response from growing without bound, which also limits payload size. |
-
-Behaviour as implemented (decisions of 2026-12-15, TASK-002):
-- Optional `page` (default 1) and `perPage` (default 30) parameters.
-- The server maximum `perPage` is **35**, a constant (`PageRequest.MAX_PER_PAGE`). A larger request is **rejected**, not reduced. 35 was chosen instead of GitHub's limit of 100 so that a full page stays within 100 KB even with escaped or multi-byte descriptions (TASK-002, D-01).
-- Each result tells the client whether **more pages are available** (`hasNextPage`), based on GitHub's `Link: rel="next"` header, so a list is never silently incomplete. **[Verified]** live (TASK-002).
-- `list_issues` (TASK-007) uses the same `PageRequest`, `PageInfo` and `LinkHeader`. Because GitHub counts pull requests in its issue pages and the tool removes them, a page can hold fewer than `perPage` issues, or none, while `hasNextPage` is true; `excludedPullRequests` reports how many were removed.
-
-Consequences:
-- **[Implemented]** `GitHubApiClient.getResponse` returns status, body and response headers (`GitHubResponse`); `get` delegates to it and is unchanged for its callers.
-- **[Implemented]** `list_repositories` returns a structure (items, pagination, filter), not the raw GitHub array.
-- The generic `pagination` package is shared by both list tools.
-
-### 8.4 Design trade-offs (not registered as ADRs)
+### 8.2 Design trade-offs (not registered as ADRs)
 **[TBD]** Whether the board requires any of these choices to be registered as an ADR with a reserved `AD-nn` number.
 
 | Area | Chosen | Alternatives considered | Why | Cost accepted |
@@ -993,7 +955,7 @@ Ratings come from the source named in the last column; "[TBD]" means no rating h
 | ID | Risk | Rating | Mitigation in place | Source |
 |---|---|---|---|---|
 | R-01 | Prompt injection through issue and repository text written by third parties | Medium (residual) | Allow-listed fields; untrusted fields named in every description; read-only tools | §5.6, L14 |
-| R-02 | Private repository data sent to the model provider | [TBD] | Intended under AD-01; token scopes limit reach | §5.6, §8.2 |
+| R-02 | Private repository data sent to the model provider | [TBD] | Intended under AD-01; token scopes limit reach | §5.6, AD-01 |
 | R-03 | Token leak | Low in code | Never output; environment only; HTTPS only | §5.4, §5.6 |
 | R-04 | Hourly quota used up by a model loop | [TBD] | Rate limits reported, not retried; page size capped | §6.1, §5.6 |
 | R-05 | Replies lost when calls overlap | [Verified] defect | Send one call at a time | §6.5 F13, L20 |
@@ -1108,7 +1070,7 @@ These checks are **not automated**. The parts that can run without GitHub are al
 | §1.3 System summary | §1.2 |
 | §1.4 Glossary | §1.6 |
 | §2.1, §2.2 Objectives | §1.5 |
-| §2.3 Architectural decisions (AD-01, AD-02) | §8, §8.2, §8.3 |
+| §2.3 Architectural decisions (AD-01, AD-02) | §8.1 index; full records in the decision register (TASK-011) |
 | §3 Technology stack | §2.6 |
 | §4 System architecture | §2.1 |
 | §5, §5.1, §5.2 Components, patterns, SOLID | §3.1, §3.2, §3.3 |
@@ -1125,7 +1087,7 @@ These checks are **not automated**. The parts that can run without GitHub are al
 | §14.1–§14.6 Testing | Appendix A.1–A.6 |
 | §15 Limitations | §9.2 |
 | §16 Future enhancements | §9.4 |
-| §17 Design trade-offs | §8.4 |
+| §17 Design trade-offs | §8.2 |
 | §18 Non-functional requirements | §7.3 |
 | Appendix A Assumptions | §9.3 |
 
