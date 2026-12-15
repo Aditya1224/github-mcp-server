@@ -200,4 +200,24 @@ All validation tests (B-GR-02 – 08) keep their inputs, messages and "no reques
 | AS-02 | The raw object is several KB, so the compact result is a clear saving | Step 0: same call, size only |
 
 ## 17. Implementation record
-Not started.
+
+### 17.1 Plan step 0 findings (2026-12-15)
+Live, read-only calls to `api.github.com` with the owner's token, 2 requests, field presence, types and sizes only; the downloaded data was deleted afterwards.
+
+| Check | Result |
+|---|---|
+| AS-01 | **Confirmed for presence and type.** `GET /repos/Aditya1224/github-mcp-server`: all 17 top-level source fields of §5.2 are present with the expected types (strings, numbers, booleans; `topics` an array), and `owner.login` is a string. On this repository `topics` is empty and `license`, `description` and `homepage` are `null`, so the element type of `topics` (strings) and the `license.spdx_id` object are taken from GitHub's REST schema; the mapper tolerates other shapes (FR-03) and the synthetic fixture covers both. |
+| AS-02 | **Confirmed.** The raw object is 6,026 bytes with 84 top-level fields, 43 of them `*_url` fields. It contains `permissions`, which the compact result drops. |
+| 404 | `GET /repos/Aditya1224/no-such-repo-task008` returns 404, mapped by `GitHubApiClient` to "GitHub resource not found." (unchanged). |
+
+**Regression impact** (`regression-impact-analysis`): **safe with the listed actions.**
+
+| Element | Kind | Affected tools | Covered by |
+|---|---|---|---|
+| `RepositoryTools.getRepository` result, annotations, description | Tool-local | `get_repository` (intended) | New T-GR, T-CON-03; baseline changes per §14.2 |
+| `RepositoryMapper`: added methods only | Tool-local, shared with `list_repositories` | `list_repositories` must not change | `RepositoryMapperTest`, `RepositoryToolsTest` unchanged; snapshot entry of `list_repositories` unchanged |
+| New `RepositoryDetail` | Tool-local | none other | T-DET; `PackageDependencyTest` |
+| Snapshot file | Test resource | — | Diff must touch only `get_repository` (T-SNAP-03) |
+| Shared code | — | None changed (`GitHubApiClient`, `pagination`, `issue`) | Client and issue tests unchanged |
+
+`RepositoryMapper` is used only by `RepositoryTools` (a Javadoc mention in `IssueMapper` is not a dependency).
