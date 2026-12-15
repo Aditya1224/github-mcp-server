@@ -45,7 +45,9 @@ A new feature gets its own package for its DTOs and mapper (for example `issue`)
 ## 6. STDIO safety and security
 
 - Never write to `System.out` or `System.err` in `src/main`. Standard output is the MCP protocol channel (ARCH-01).
+- Framework logging goes to stderr and the log file through `src/main/resources/logback-spring.xml`. Do not add a stdout appender or a `logging.*` setting that sends logs to stdout. `StdioProtocolChannelTest` fails if any non-JSON-RPC line reaches stdout.
 - Do not add loggers without an approved design.
+- New configuration under `github.api.*` is validated in `GitHubProperties` with Bean Validation and a fixed message. An environment placeholder for a required value has an empty default (`${VAR:}`), so an undefined variable fails validation instead of binding as the literal text `${VAR}`.
 - The GitHub token must never appear in a tool result, exception message or log line.
 - Never hard-code credentials. The token comes from the environment through `GitHubProperties`.
 

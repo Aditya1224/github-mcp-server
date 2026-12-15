@@ -1,0 +1,13 @@
+# Test-only settings. Spring Boot loads classpath:/config/application.yml in
+# addition to the main application.yml and lets it win (TASK-004 AS-03).
+
+github:
+  api:
+    # Synthetic token so Spring context tests start without GITHUB_TOKEN (CI).
+    # The context tests make no GitHub request.
+    token: test-token
+
+logging:
+  file:
+    # Keep test logs inside the build folder (TASK-004 RF-1).
+    name: target/test-logs/github-mcp-server.log

@@ -15,20 +15,20 @@ flowchart LR
     end
     GitHub["GitHub REST API<br/>https://api.github.com"]
     Env[("Environment variable<br/>GITHUB_TOKEN")]
-    Log[("logs/github-mcp-server.log")]
+    Log[("~/.github-mcp-server/logs/<br/>github-mcp-server.log")]
 
     User -->|prompt| Client
     Client -->|"spawns: java -jar"| Proc
-    Client <-->|"JSON-RPC over stdin/stdout"| Server
-    Server -.->|"console log lines, also on stdout (L11)"| Client
+    Client <-->|"JSON-RPC only, over stdin/stdout"| Server
+    Server -.->|"log lines on stderr"| Client
     Server -->|"HTTPS GET, Bearer token"| GitHub
-    Env -.->|"resolved at startup, not checked"| Server
+    Env -.->|"validated at startup"| Server
     Server -.->|"writes log file"| Log
 ```
 
-**[Verified]** Spring Boot's console logging writes to stdout, the same stream that carries the JSON-RPC messages. In the runtime probe, 14 of 20 stdout lines were log lines (SDD §11.1). The dotted "console log lines" edge shows this current behaviour. It is a known limitation, not an intended data flow.
+**[Verified]** Since TASK-004, stdout carries only JSON-RPC messages; console log lines go to stderr and to the log file (SDD §11.1). Before TASK-004, 14 of 20 stdout lines in the review probe were log lines (L11, resolved).
 
-**[Verified]** The server starts even when `GITHUB_TOKEN` is not set (SDD §10.3).
+**[Verified]** Since TASK-004, the server refuses to start when `GITHUB_TOKEN` is not set or the base URL is not HTTPS (SDD §10.3).
 
 ## 2. Deployment view
 
@@ -39,9 +39,9 @@ flowchart TB
         MCPJSON[".mcp.json<br/>command: java -jar target/github-mcp-server-0.0.1.jar<br/>env: GITHUB_TOKEN"]
         ClientProc["MCP client process"]
         ServerProc["github-mcp-server JVM<br/>Java 21, Spring Boot 4.1.2, Spring AI 2.0.0<br/>web-application-type: none"]
-        LogFile[("logs/github-mcp-server.log")]
+        LogFile[("~/.github-mcp-server/logs/github-mcp-server.log<br/>or GITHUB_MCP_LOG_DIR")]
         MCPJSON --> ClientProc
-        ClientProc -->|"stdin/stdout pipes"| ServerProc
+        ClientProc -->|"stdin/stdout pipes (JSON-RPC), stderr (logs)"| ServerProc
         ServerProc --> LogFile
     end
     GH["api.github.com"]
