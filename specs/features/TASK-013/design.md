@@ -121,6 +121,8 @@ No effect on the token, inputs or results. `RISK-001`: the new exception could b
 | 2026-12-16 | 0 | Issue #39 created; branch created from `develop` at `ad34f0b`; this document drafted | see next row | Compliance check (§13); heading comparison with the standard's skeleton | See §13 |
 | 2026-12-16 | 0 | Commit of step 0 | `0e054fa` | — | — |
 | 2026-12-16 | 1 | Gate A recorded (§1.1, §1.2; version 1.0, status Approved). Standard §5.3 (second exception, pointing to sdd-workflow §2 step 10) and §11 Approvals-log row; standard version 1.1. sdd-workflow §2 step 10 (release-record branch `release/<YYYY-MM-DD>`, its PR to `develop`, then the release PR), step 11, §4 gate C and "Always" evidence | see step 2 row | Link check (60 files, 290 links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
+| 2026-12-16 | 1 | Commit of step 1 | `2b8f6cd` | — | — |
+| 2026-12-16 | 2 | TASK-012 §1.2: gate C row (release #38, owner's selection, link to the PR #38 comment) and branch-deletion row appended | see step 3 row | `git diff develop --numstat` (2 added, 0 removed, both in §1.2); link check (290 links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
 
 ## 13. Verification Evidence
 Not documented — completed in step 3. Compliance of this document at presentation (standard §14):
