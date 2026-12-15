@@ -18,9 +18,9 @@ sequenceDiagram
 
     C->>J: spawn "java -jar github-mcp-server-0.0.1.jar" with GITHUB_TOKEN
     J->>J: load application.yml, web-application-type none
-    J-->>C: [Verified] startup log lines on stdout (L11)
+    J-->>C: [Verified] startup log lines on stderr (TASK-004)
     J->>P: bind github.api.* via @ConfigurationPropertiesScan
-    Note over P: [Verified] no check on token, startup succeeds without GITHUB_TOKEN
+    Note over P: [Verified] validated (TASK-004): blank token, non-HTTPS URL or non-positive timeout stops startup
     J->>A: construct with GitHubProperties, build HttpClient with connectTimeout
     J->>T: construct with GitHubApiClient
     S->>T: annotation scanner finds 4 @McpTool methods
@@ -94,7 +94,7 @@ sequenceDiagram
 
     C->>S: tools/call with arguments
     alt arguments fail JSON schema check
-        S-->>C: [Verified] stdout WARN log line from ToolInputValidator
+        S-->>C: [Verified] stderr WARN log line from ToolInputValidator (TASK-004)
         S-->>C: [Verified] result isError true, "Tool (name) input validation failed: ..."
     else arguments pass schema check
         S->>T: invoke tool method

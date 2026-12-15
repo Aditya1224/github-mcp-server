@@ -6,6 +6,8 @@
 - **HTTP-level tests** use a JDK `com.sun.net.httpserver.HttpServer` stub on a random port, as in `GitHubApiClientMockTest` and `GitHubApiClientResponseTest`. No external services.
 - **Tool-level tests** stub `GitHubApiClient` with Mockito (`RepositoryToolsTest`).
 - **Contract tests** read the published tool list through `McpSyncServer.listTools()` (`ToolContractTest`).
+- **Process tests** start the server as a separate JVM and talk MCP over STDIO (`StdioProtocolChannelTest`). They use only the production `application.yml` (`--spring.config.location=classpath:/application.yml`), a synthetic token, a temporary `GITHUB_MCP_LOG_DIR`, and make no GitHub request.
+- **Spring context tests** get their token and log path from `src/test/resources/config/application.yml`, so they run without `GITHUB_TOKEN` and never write logs outside `target/`.
 - Test fixtures under `src/test/resources/github/` contain **synthetic data only**, never copies of real account data.
 
 ## 2. Test IDs

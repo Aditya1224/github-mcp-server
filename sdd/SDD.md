@@ -5,7 +5,7 @@
 | Project | `github-mcp-server` (Maven `com.aditya:github-mcp-server:0.0.1`) |
 | Description in `pom.xml` | GitHub Requirements Engineering MCP Server |
 | Branch analysed | `feature/task002-list-repositories` at `a359e6a` (TASK-002 code committed as `9e1bc78`; not yet merged into `develop`) |
-| Document version | 1.4 |
+| Document version | 1.5 |
 | Document date | 2026-12-15 |
 | Related documents | [Architecture review](architecture-review.md) (finding IDs `ARCH-nn`) · Feature SDD [TASK-002 repository listing](features/repository-listing/TASK-002/SDD.md) and its [implementation plan](features/repository-listing/TASK-002/implementation-plan.md) |
 | Diagrams | [Architecture decisions](architecture/architecture-decisions.md) · [System architecture](architecture/system-architecture.md) · [Component architecture](architecture/component-architecture.md) · [Sequence diagrams](architecture/sequence-diagrams.md) |
@@ -18,6 +18,7 @@
 | 1.2 | 2026-12-15 | TASK-002: `list_repositories` now lists the authenticated user's own repositories through `GET /user/repos`, with visibility filter, pagination (default 30, maximum 35), compact results, and read-only annotations. AD-01 and AD-02 implemented for this tool; A9, A10, A11 resolved. New components, tests (234) and live verification added. New limitations L20–L22; A12 added. |
 | 1.3 | 2026-12-15 | Documentation corrections from the architecture review of the branch: git state (TASK-002 committed as `9e1bc78`, `.mcp.json` and `sdd/` tracked, rate-limit code committed in TASK-001); §10.2 token row relabelled `[Implemented]` with the live part marked separately; A5 closed. No design change. |
 | 1.4 | 2026-12-15 | TASK-003: CI workflow and branch protection (§14.6); `.mcp.json` uses a relative JAR path, L13 resolved; `HELP.md` removed and `.vscode/` untracked. |
+| 1.5 | 2026-12-15 | TASK-004: console logs to stderr and stable log location (§11, L11 resolved); startup validation of `github.api.*` (§7.2, §10.3, L6 resolved); validation starter now used (L12 partly); new process and validation tests (§14.1). |
 
 ### How to read this document
 Every statement about the system has one of four statuses. Where it matters, the status is shown as a label.
@@ -144,7 +145,7 @@ Consequences:
 | Testing | `spring-boot-starter-test` (JUnit 5, Mockito), JDK `com.sun.net.httpserver.HttpServer` | — | `pom.xml`, tests |
 | Build | Maven Wrapper, `spring-boot-maven-plugin` | — | `mvnw`, `pom.xml` |
 | External API | GitHub REST API, version header `2022-11-28` | — | `GitHubApiClient` |
-| Logging | Spring Boot default logging: console (stdout) and file `logs/github-mcp-server.log` | — | `application.yml` |
+| Logging | Logback: console to **stderr**, file `${GITHUB_MCP_LOG_DIR}/github-mcp-server.log` (default `~/.github-mcp-server/logs/`) (TASK-004) | — | `logback-spring.xml`, `application.yml` |
 
 ---
 
@@ -154,14 +155,15 @@ The system is one process with three parties: the **MCP client**, the **MCP serv
 
 ```mermaid
 flowchart LR
-    Client["MCP client"] <-->|"stdin/stdout: JSON-RPC<br/>plus log lines on stdout (L11)"| Server["github-mcp-server<br/>Spring AI MCP, SYNC"]
+    Client["MCP client"] <-->|"stdin/stdout: JSON-RPC only"| Server["github-mcp-server<br/>Spring AI MCP, SYNC"]
+    Server -.->|"stderr: log lines"| Client
     Server -->|"HTTPS GET + Bearer token"| GitHub["api.github.com"]
     Env[("GITHUB_TOKEN")] -.-> Server
 ```
 
 Key architectural facts:
 - **Transport:** STDIO only (`spring.ai.mcp.server.stdio: true`). No HTTP or SSE endpoint is exposed (`spring.main.web-application-type: none`).
-- **[Verified] stdout is shared.** Spring Boot's console log lines go to the same stdout stream as the MCP messages (§11.1, L11).
+- **[Verified] stdout carries only MCP messages** (TASK-004). Console log lines go to stderr; the file log is kept (§11.1). Before TASK-004 they shared stdout with the protocol (L11, resolved).
 - **Execution model:** synchronous (`spring.ai.mcp.server.type: SYNC`). Each tool call blocks while its GitHub request runs.
 - **Statelessness:** the application keeps no state between calls. There is no cache, database or session.
 - **Direction:** the server only reads from GitHub (HTTP `GET`). It never writes to GitHub.
@@ -236,9 +238,11 @@ github-mcp-server/
 │   └── tools/
 │       └── RepositoryTools.java      # 4 @McpTool methods
 ├── src/main/resources/
-│   └── application.yml
-├── src/test/resources/github/
-│   └── user-repos-page.json          # synthetic GitHub fixture (TASK-002)
+│   ├── application.yml
+│   └── logback-spring.xml            # console logs to stderr, file log (TASK-004)
+├── src/test/resources/
+│   ├── config/application.yml        # test token and test log path (TASK-004)
+│   └── github/user-repos-page.json   # synthetic GitHub fixture (TASK-002)
 └── src/test/java/com/aditya/github/mcp/
     ├── GithubMcpServerApplicationTests.java
     ├── ToolContractTest.java          # TASK-002
@@ -269,16 +273,16 @@ github-mcp-server/
 - `main` calls `SpringApplication.run`.
 
 ### 7.2 `GitHubProperties`
-A plain mutable JavaBean bound to the `github.api` prefix.
+A mutable JavaBean bound to the `github.api` prefix and validated when Spring binds it (`@Validated`, TASK-004).
 
-| Field | Type | Default in class | Value in `application.yml` |
-|---|---|---|---|
-| `baseUrl` | `String` | none (`null`) | `https://api.github.com` |
-| `token` | `String` | none (`null`) | `${GITHUB_TOKEN}` |
-| `connectTimeout` | `Duration` | 10 s | `10s` |
-| `readTimeout` | `Duration` | 20 s | `20s` |
+| Field | Type | Default in class | Value in `application.yml` | Constraint (fixed message) |
+|---|---|---|---|---|
+| `baseUrl` | `String` | none (`null`) | `https://api.github.com` | `@NotBlank` ("must be set"), `@Pattern ^https://\S+$` ("must start with https://") |
+| `token` | `String` | none (`null`) | `${GITHUB_TOKEN:}` | `@NotBlank` ("must be set (GITHUB_TOKEN)") |
+| `connectTimeout` | `Duration` | 10 s | `10s` | `@NotNull`, `@DurationMin(nanos = 1)` ("must be positive") |
+| `readTimeout` | `Duration` | 20 s | `20s` | `@NotNull`, `@DurationMin(nanos = 1)` ("must be positive") |
 
-There are no validation annotations. **[Verified]** The application starts normally when `GITHUB_TOKEN` is not defined at all (see §10.3).
+**[Verified]** An invalid value stops startup before the MCP transport starts (§10.3). The empty default in `${GITHUB_TOKEN:}` matters: without it, an undefined variable binds as the literal text `${GITHUB_TOKEN}` and passes `@NotBlank`. Tests that build `GitHubProperties` with `new` (stub-server tests with `http://localhost`) bypass validation on purpose.
 
 ### 7.3 `GitHubApiClient`
 - **Construction:** builds one `HttpClient` with `connectTimeout`. The client is reused for every request, since the bean is a singleton.
@@ -610,7 +614,7 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
 | Token in tool results and errors | **[Implemented]**, checked by tests (TASK-002, T-SEC-01, T-SEC-02): `"test-token"` is absent from `list_repositories` results and from error messages for 401, 403, 404, 422, 429 and 500. **[Verified]** live for the invalid-token (401) message only. |
 
 ### 10.3 Security observations
-1. **[Verified] No fail-fast check on the token.** With `GITHUB_TOKEN` removed from the environment, the server **started normally** (`Started GithubMcpServerApplication in 3.677 seconds`) and answered `initialize`. Nothing checks the token at startup. The failure only appears on the first tool call, as an authentication error from GitHub. The 401 itself was not observed, because the probe made no GitHub calls; it is the expected result based on the code.
+1. **[Verified] Fail-fast check on configuration (TASK-004).** Started without `GITHUB_TOKEN`, the built JAR exits with code 1 after about 3 seconds, writes nothing to stdout, and reports on stderr `APPLICATION FAILED TO START … Property: github.api.token … Reason: must be set (GITHUB_TOKEN)`. A non-HTTPS base URL is rejected the same way, so the token is never sent in clear text (ARCH-25). Messages are fixed and never contain the token (T-CFG-05). Before TASK-004 the server started normally without a token (L6, resolved).
 2. **Raw GitHub payloads are passed straight to the AI client** by `get_repository`, `list_issues` and `get_issue`. Issue bodies and repository descriptions are text written by third parties. They reach the language model unchanged, so they can carry **prompt-injection** content. Under AD-01 this includes private content. `list_repositories` returns only one free-text field, `description`, and its tool description tells the model that descriptions are untrusted.
 3. **Private data access.** All four tools can return private data that the token can see. This is **intended under AD-01**. `list_repositories` says so in its description; the other three descriptions do not yet (§8.2). Since TASK-002, `list_repositories` returns private repository metadata to users whose token can see private repositories, without an opt-in.
 4. **[Verified] Error text includes Java internals.** Tool errors reach the client prefixed with `Error invoking method: <javaMethodName>` and a Windows line ending (`\r\n`). This leaks implementation names. It does not leak secrets.
@@ -627,37 +631,37 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
 |---|---|---|
 | `spring.application.name` | `github-mcp-server` | Application name in logs |
 | `spring.main.web-application-type` | `none` | No embedded web server |
-| `spring.main.banner-mode` | `off` | No banner on stdout |
+| `spring.main.banner-mode` | `off` | No banner |
 | `spring.ai.mcp.server.name` / `version` | `github-mcp-server` / `0.0.1` | Server identity reported to MCP clients (**[Verified]** in the `initialize` response) |
 | `spring.ai.mcp.server.type` | `SYNC` | Synchronous tool execution |
 | `spring.ai.mcp.server.stdio` | `true` | STDIO transport |
 | `spring.ai.mcp.server.annotation-scanner.enabled` | `true` | Finds `@McpTool` beans automatically |
 | `github.api.base-url` | `https://api.github.com` | GitHub endpoint |
-| `github.api.token` | `${GITHUB_TOKEN}` | Token from the environment |
+| `github.api.token` | `${GITHUB_TOKEN:}` | Token from the environment; empty when undefined, which fails validation (§7.2) |
 | `github.api.connect-timeout` / `read-timeout` | `10s` / `20s` | HTTP timeouts |
-| `logging.file.name` | `logs/github-mcp-server.log` | File logging, relative to the working directory, **in addition to** console logging |
+| `logging.file.name` | `${GITHUB_MCP_LOG_DIR:${user.home}/.github-mcp-server/logs}/github-mcp-server.log` | File log, independent of the working directory (TASK-004, ARCH-23) |
+
+`src/main/resources/logback-spring.xml` (TASK-004): Spring Boot's logback defaults and file appender, plus a console appender with `<target>System.err</target>`. No log line is written to stdout.
+
+`src/test/resources/config/application.yml` (tests only): `github.api.token: test-token` so Spring context tests start without `GITHUB_TOKEN` (CI), and `logging.file.name: target/test-logs/github-mcp-server.log` so test runs do not write into the user's home folder. Spring Boot loads `classpath:/config/` in addition to `classpath:/` and lets it win.
 
 Other configuration:
 - **Profiles:** none defined. The log shows `No active profile set, falling back to 1 default profile`.
 - **`.mcp.json`:** registers the server as `github-requirements`. It runs `java -jar` on an **absolute Windows path** to `target/github-mcp-server-0.0.1.jar`, so the project must be built (`mvnw package`) before a client can start it, and the file only works on this machine.
 - **AD-02's maximum page size is a constant**, `PageRequest.MAX_PER_PAGE = 35`, not a `github.api.*` property. Decided in TASK-002 (feature SDD OQ-07); `application.yml` is unchanged.
 
-### 11.1 [Verified] Console logging on the STDIO channel
-`application.yml` adds a file appender but does not turn off or redirect console logging. Spring Boot's console appender writes to **stdout**, which is the MCP channel.
+### 11.1 [Verified] Logging and the STDIO channel
+Spring AI 2.0.0 does **not** move console output away from stdout in STDIO mode, and Spring Boot's own console appender has no output-target setting. Before TASK-004, 14 of 20 stdout lines in the review probe were log lines, some between protocol responses (L11).
 
-Observed in the runtime probe (§14.3):
-- Stdout carried **20 lines**: **14 plain-text log lines** and 6 JSON-RPC messages. Stderr was empty.
-- Log lines appeared during startup **and between protocol responses**. Two `ToolInputValidator` WARN lines were written between the `tools/list` response and the next tool result.
-
-Spring AI 2.0.0 does **not** move console output away from stdout in STDIO mode. The MCP STDIO transport requires stdout to carry only MCP messages. Claude Code works today because it ignores lines it cannot parse; a stricter client may fail (L11, ARCH-01).
+Since TASK-004, `logback-spring.xml` sends console logging to stderr. **[Verified]** with the built JAR (`initialize`, `tools/list`, one rejected `tools/call`): stdout 3 lines, all JSON-RPC; the 14 log lines are on stderr and in the log file. `StdioProtocolChannelTest` checks this on every build by running the server as a separate process (§14.1).
 
 ---
 
 ## 12. Application execution flow
 
 1. The MCP client reads `.mcp.json` and runs `java -jar …/github-mcp-server-0.0.1.jar` with `GITHUB_TOKEN` in the environment.
-2. Spring Boot starts without a web server or banner and loads `application.yml`. **[Verified]** Startup log lines are written to stdout and to the log file. Startup succeeds even without `GITHUB_TOKEN`.
-3. `@ConfigurationPropertiesScan` binds `GitHubProperties`.
+2. Spring Boot starts without a web server or banner and loads `application.yml`. **[Verified]** Startup log lines are written to stderr and to the log file, never to stdout.
+3. `@ConfigurationPropertiesScan` binds and validates `GitHubProperties`. **[Verified]** An invalid or missing setting stops the process here, before the STDIO transport starts (§10.3).
 4. Beans are created: `GitHubApiClient` (which builds the `HttpClient`), then `RepositoryTools`.
 5. The Spring AI annotation scanner finds the 4 `@McpTool` methods. `McpServerAutoConfiguration` logs `Registered tools: 4`, turns on the tools, resources, prompts and completions capabilities, and starts the STDIO transport.
 6. The client sends `initialize`. The server replies with its name, version and capabilities, negotiating the protocol version: `2025-11-25` with Claude Code, `2025-06-18` in the probe. The client then calls `tools/list`.
@@ -688,7 +692,7 @@ See [sequence-diagrams.md](architecture/sequence-diagrams.md) for startup, succe
 Consequences:
 - The exception **type** (`IllegalArgumentException` against `IllegalStateException`) is **not visible** to the client. Only the message text is.
 - The text has the framework prefix `Error invoking method: <javaMethodName>` and a `\r\n` separator (§10.3 item 4).
-- **[Verified]** Schema check failures are also logged at WARN by `i.m.util.ToolInputValidator`. Because of §11.1, that log line appears on stdout.
+- **[Verified]** Schema check failures are also logged at WARN by `i.m.util.ToolInputValidator`. Since TASK-004 that line goes to stderr and the log file (§11.1).
 
 ### 13.2 `GitHubApiClient` status mapping (implemented)
 | Condition | Exception | Message |
@@ -726,6 +730,8 @@ This mapping is checked by unit tests (§14.1). It was not exercised in the runt
 | `GitHubApiClientResponseTest` (TASK-002) | Component test with a local HTTP stub | `getResponse` returns the `Link` header; same status mapping as `get`; `get` equals `getResponse().body()`; request headers (`Authorization`, `Accept`, `X-GitHub-Api-Version`) are sent; no token in errors: **21 tests** | |
 | `PageRequestTest`, `LinkHeaderTest` (TASK-002) | Unit | Defaults, limits and messages; `Link` parsing including malformed values: **25 + 31 tests** | |
 | `RepositoryMapperTest`, `RepositoryVisibilityTest` (TASK-002) | Unit | Field mapping, unknown and missing fields, invalid bodies, golden JSON, size of a full page; visibility parsing including a Turkish default locale: **28 + 21 tests** | Fixture `src/test/resources/github/user-repos-page.json` is synthetic |
+| `StdioProtocolChannelTest` (TASK-004) | Process test | Starts the server as a separate process with only the production `application.yml`, sends `initialize`, `tools/list` and one rejected `tools/call`; asserts every stdout line is JSON-RPC 2.0, logs are on stderr, and the log file is in `GITHUB_MCP_LOG_DIR`, not the working directory: **4 tests** | No network; about 5 s |
+| `GitHubPropertiesValidationTest` (TASK-004) | Spring binding (`ApplicationContextRunner`) | Startup fails for a blank, missing or undefined token, a non-HTTPS or empty base URL, and non-positive timeouts; messages name the property and never contain the token: **17 tests** | |
 
 ### 14.2 Automated test results
 `./mvnw test` with `GITHUB_TOKEN` set, on the TASK-002 working tree (2026-12-15): **234 tests, 0 failures, 0 errors, 0 skipped.** Before TASK-002 the suite had 11 tests; those 11 are unchanged and still pass.
@@ -803,13 +809,13 @@ Each item is grounded in the current code. Items marked **[Verified]** were conf
 | L3 | **Synchronous, one request at a time** (`SYNC` mode, blocking `HttpClient.send`). | Acceptable for one local client. Does not scale to concurrent use. | ARCH-20 |
 | L4 | **No retry, backoff or caching.** | Rate limits and short-lived 5xx errors go straight back to the user. Repeated reads cost API quota. | — |
 | L5 | **STDIO-only, single-tenant deployment.** One process per client, one token per process. | Cannot be shared as a remote service as built | ARCH-20 |
-| L6 | **No startup check on configuration.** **[Verified]** The server starts without `GITHUB_TOKEN`. | A bad or missing token is found only on the first call | ARCH-06 |
+| L6 | ~~**No startup check on configuration.**~~ *Resolved in TASK-004: `GitHubProperties` is validated at startup (§7.2).* | A bad or missing token is found only on the first call | ARCH-06 |
 | L7 | **Concrete-class coupling.** Tools depend on `GitHubApiClient` directly. DTOs exist only for repository listing (TASK-002). | Harder to change the response shape of the other tools; tests must mock a concrete class | ARCH-15 |
 | L8 | **Owner and repository validation written out three times.** The lenient owner regex accepts `-bad-`. (The different, stricter regex left with the old `list_repositories`.) | Risk that the rules drift apart | ARCH-10 |
 | L9 | **No observability.** No logging in project code, no metrics, no request IDs. | Hard to diagnose failures in the field | — |
 | L10 | **Only HTTP 200 counts as success; redirects are not followed.** | Renamed repositories (301) fail | ARCH-14 |
-| L11 | **[Verified] Console logs written to the STDIO protocol channel.** 14 of 20 stdout lines were logs, some between responses. | Breaks the MCP STDIO rule. Clients that do not skip bad lines may fail. | ARCH-01 |
-| L12 | **Unused dependencies** (`spring-boot-starter-validation`, Lombok). | Extra dependencies and confusion about how validation is meant to work | ARCH-16 |
+| L11 | ~~**Console logs written to the STDIO protocol channel.**~~ *Resolved in TASK-004: console logs go to stderr (§11.1), checked by `StdioProtocolChannelTest`.* | Breaks the MCP STDIO rule. Clients that do not skip bad lines may fail. | ARCH-01 |
+| L12 | **Unused dependency:** Lombok. *`spring-boot-starter-validation` is used since TASK-004 (§7.2).* | Extra dependencies and confusion about how validation is meant to work | ARCH-16 |
 | L13 | ~~**Machine-specific `.mcp.json`** (absolute path).~~ *Resolved in TASK-003: relative path `target/github-mcp-server-0.0.1.jar`, which works when Claude Code is started in the project folder.* | Not portable for other developers | ARCH-19 |
 | L14 | **Third-party text reaches the model unchanged**, including private content under AD-01. | Exposure to prompt injection from issue and repository content | ARCH-05 |
 | L15 | **[Verified] Read-only tools advertised as destructive:** `get_repository`, `list_issues`, `get_issue` (`readOnlyHint: false`, `destructiveHint: true`, `idempotentHint: false`, empty `title`). *Resolved for `list_repositories` in TASK-002.* | Clients may ask for unnecessary confirmation and avoid retries; misleading safety metadata | ARCH-02 |
@@ -828,7 +834,7 @@ Each item is grounded in the current code. Items marked **[Verified]** were conf
 > Everything in this section is **[Proposed]** unless marked otherwise. Items 2–5 and 7 were **partly implemented** in TASK-002, for `list_repositories` only; what remains is stated in each item.
 
 ### 16.1 High priority
-1. **STDIO-safe logging:** send console logging to stderr or turn it off, keep the file appender, and add an automated test that every stdout line is a JSON-RPC message. *(L11)*
+1. **STDIO-safe logging:** *Done (TASK-004): console logs to stderr, file log kept, stable log location, automated process test.* *(L11)*
 2. **Response shaping:** *Done for repositories (TASK-002: `RepositorySummary`, `RepositoryMapper`, Jackson 3).* Remaining: `IssueSummary(number, title, state, labels, author, htmlUrl, isPullRequest)` for the issue tools, compact output for `get_repository`, and a filter to exclude pull requests in `list_issues`. *(L2, L19)*
 3. **Pagination as in AD-02:** *Done for `list_repositories` (TASK-002): `page`/`perPage`, constant maximum 35, over-maximum rejected, `hasNextPage` from the `Link` header through `GitHubApiClient.getResponse`.* Remaining: `list_issues`, reusing the `pagination` package. *(L1)*
 4. **Repository access as in AD-01:**
@@ -836,10 +842,10 @@ Each item is grounded in the current code. Items marked **[Verified]** were conf
    - Remaining: correct the descriptions of `get_repository`, `list_issues` and `get_issue` (§8.2).
    - *Done: least-privilege token setup documented in `README.md`.* *(L17)*
 5. **Tool annotations:** *Done for `list_repositories` (TASK-002).* Remaining: declare `readOnlyHint = true`, `destructiveHint = false`, `idempotentHint = true`, `openWorldHint = true` and a readable `title` on the other three `@McpTool`s. *(L15)*
-6. **Fail fast on configuration:** add `@Validated` with `@NotBlank` on `token` and `baseUrl` in `GitHubProperties`. This makes use of the validation starter already declared. *(L6, L12)*
+6. **Fail fast on configuration:** *Done (TASK-004): `@Validated` `GitHubProperties` with token, HTTPS base URL and positive timeouts.* *(L6, L12)*
 7. **Tool and contract tests:**
    - *Done (TASK-002): unit tests for all four `RepositoryTools` methods (validation, endpoint paths), and an in-process contract test of `tools/list` names, schemas and annotations (`ToolContractTest`).*
-   - Remaining: an automated STDIO test for error results, stdout purity (L11) and concurrent requests (L20). *(§14.5)*
+   - *Done (TASK-004): automated STDIO process test for stdout purity and a rejected tool call.* Remaining: concurrent requests (L20). *(§14.5)*
 
 ### 16.2 Medium priority
 8. **Central input validation:** move the owner, repo and issue checks into one `GitHubInputValidator` (or Bean Validation on records), with one owner regex. Declare `state` as an enum in the schema. Use `Locale.ROOT`. *(L8)*
@@ -874,8 +880,8 @@ Each item is grounded in the current code. Items marked **[Verified]** were conf
 |---|---|---|---|
 | A1 | The business objectives in §2.1 come from the project name and the `pom.xml` description. There are no written requirements. | Assumption | Open |
 | A2 | How Spring AI 2.0.0 turns thrown exceptions into MCP responses | Open question | **Resolved (v1.1):** tool result with `isError: true` and the text `Error invoking method: <method>\r\n<message>` (§13.1) |
-| A3 | Startup behaviour when `GITHUB_TOKEN` is completely undefined | Open question | **Resolved (v1.1):** the server starts normally (§10.3) |
-| A4 | Whether Spring AI 2.0.0 STDIO mode sends console logging away from stdout | Open question | **Resolved (v1.1):** it does not; logs appear on stdout (§11.1) |
+| A3 | Startup behaviour when `GITHUB_TOKEN` is completely undefined | Open question | **Resolved (v1.1):** the server starts normally (§10.3); **since TASK-004 it refuses to start** (§10.3) |
+| A4 | Whether Spring AI 2.0.0 STDIO mode sends console logging away from stdout | Open question | **Resolved (v1.1):** it does not; logs appear on stdout (§11.1); **since TASK-004 `logback-spring.xml` sends them to stderr** |
 | A5 | The uncommitted rate-limit code and the untracked mock test are treated as part of the design. | Assumption | **Closed (v1.3):** both are committed (TASK-001). |
 | A6 | The token's type and scopes are not known from the repository. | Unknown | Open. More important under AD-01. The TASK-002 live checks show it is a user token that sees 11 owned repositories and no private ones. |
 | A7 | How the framework handles a missing or non-integer `issueNumber` | Open question (v1.0 §8) | **Resolved (v1.1):** rejected by JSON-schema checking before the method runs (§8, `get_issue`) |
