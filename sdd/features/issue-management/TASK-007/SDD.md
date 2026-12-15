@@ -5,8 +5,8 @@
 | Task | TASK-007 |
 | GitHub issue | [#11](https://github.com/Aditya1224/github-mcp-server/issues/11) |
 | Branch | `feature/task007-issue-tools` |
-| Status | **Approved** (project owner, 2026-12-15) |
-| Document version | 0.2 |
+| Status | **Implemented and verified** (plan steps 0–5 done, 2026-12-15) |
+| Document version | 0.3 |
 | Document date | 2026-12-15 |
 | Parent documents | [SDD.md](../../../SDD.md) · [Architecture review](../../../architecture-review.md) · [Architecture decisions](../../../architecture/architecture-decisions.md) (AD-01, AD-02) |
 | Related | [Implementation plan](implementation-plan.md) · [Traceability](traceability.md) · [Feature overview](../SDD.md) · [TASK-002](../../repository-listing/TASK-002/SDD.md) (the standard to match) |
@@ -16,9 +16,10 @@
 |---|---|---|
 | 0.1 | 2026-12-15 | First draft |
 | 0.2 | 2026-12-15 | Approved. OQ-01 to OQ-05 decided as proposed, including the test changes of §14.2 and a read-only live call in step 0. |
+| 0.3 | 2026-12-15 | Implementation record (§17.2–17.4); statuses updated; test ID refinements RF-1 to RF-3. |
 
 ### How to read this document
-Status labels: **[Implemented]**, **[Verified]**, **[Limitation]**, **[Proposed]** (see `.claude/rules/sdd-workflow.md`). Everything in this document is **[Proposed]** until implemented.
+Status labels: **[Implemented]**, **[Verified]**, **[Limitation]**, **[Proposed]** (see `.claude/rules/sdd-workflow.md`). Since version 0.3, §1.2 S1–S7 and FR-01 to FR-11 are **[Implemented]** (commits in §17.2); FR-01 to FR-04, FR-06, FR-07 and FR-08 are also **[Verified]** by the built JAR and live calls (§17.3).
 
 ---
 
@@ -233,3 +234,52 @@ Live, read-only calls to `api.github.com` on this repository with the owner's to
 | New `issue` types | Tool-local | none other | T-MAP; `PackageDependencyTest` |
 | Snapshot file | Test resource | — | Diff must touch only the two issue tools (T-SNAP-02) |
 | Shared code | — | None changed (`GitHubApiClient`, `pagination`, `repository`) | `RepositoryToolsTest`, `RepositoryToolsBaselineTest`, client tests unchanged |
+
+### 17.2 Plan steps 1–4 (2026-12-15)
+| Step | Commit | Change | Suite |
+|---|---|---|---|
+| 0 | `8cb5ae1` | SDD, plan, traceability; step 0 findings (§17.1) | 312 |
+| 1 | `967ead7` | `IssueMapper`, `IssueSummary`, `IssueDetail`, `IssuePage`; synthetic fixtures `repo-issues-page.json`, `repo-issue.json`; T-MAP-01 – 05 | 342 |
+| 2 | `f8d8668` | `list_issues`: `page`, `perPage`, `getResponse`, compact page, pull requests removed, `Locale.ROOT`; baseline list group and `ToolContractTest` changed per §14.2; new `IssueToolsTest`, `IssueToolContractTest`; snapshot regenerated (only `list_issues`: two new parameters) | 360 |
+| 3 | `883324d` | `get_issue`: compact detail, pull request rejected; baseline stub and B-GI-01 changed per §14.2; T-ISS-10 – 12 | 364 |
+| 4 | `8e33a56` | Titles, annotations, descriptions of §5.1; T-CON-02b, T-CON-02c; snapshot regenerated (only `title`, `description`, `annotations` of the two issue tools) | 368 |
+
+Suite = `./mvnw test` testcases without `GITHUB_TOKEN`, 0 failures, 1 skipped (`GitHubApiClientIntegrationTest`). `GitHubApiClient`, `pagination`, `repository`, `pom.xml` and `application.yml` are unchanged (R-3).
+
+**Notes**
+- The `ToolContractTest` assertions for the issue tools moved in step 2, not step 4, because the new parameters already broke them there. The move itself is the one listed in §14.2; not a deviation.
+- **ARCH-17:** `open`, `closed` and `all` contain no `i`, so the default-locale `toLowerCase()` never produced a wrong value for them. `Locale.ROOT` is applied for correctness and the rule of `coding-standards.md` §5; B-LI-04 and T-ISS-09 run under `tr-TR` to keep it that way.
+
+**Test ID refinements** (no change to the design)
+| ID | Refinement |
+|---|---|
+| RF-1 | T-ISS-08 is an end-to-end test through the real `GitHubApiClient` and a JDK `HttpServer` stub: path, `Authorization` header, `Link` header, token absent from the result. Client-exception propagation stays covered by B-LI-12 and B-GI-09. |
+| RF-2 | `get_issue` tool tests use the additional IDs T-ISS-10 (compact detail, one request), T-ISS-11 (pull request rejected after one request, its title absent), T-ISS-12 (unexpected body; invalid number makes no request). |
+| RF-3 | T-CON-02 is split into T-CON-02a (parameters, `required`, types), T-CON-02b (title and annotations), T-CON-02c (description phrases). |
+
+### 17.3 Plan step 5: verification (2026-12-15)
+| Check | Result |
+|---|---|
+| CI | PR [#23](https://github.com/Aditya1224/github-mcp-server/pull/23): `test` passed (58 s) |
+| Built JAR, STDIO probe | JAR built from `8e33a56` in a separate clone; synthetic token, no GitHub request. Compared with the TASK-006 JAR: `list_repositories` and `get_repository` identical; `list_issues` and `get_issue` changed as intended; the 6 earlier invalid-input errors identical; `page: 0` → "Page must be 1 or greater", `perPage: 36` → "perPage must be between 1 and 35"; every stdout line JSON-RPC. |
+| T-LIVE-01 | Built JAR with the owner's token, this repository, 5 read-only tool calls, counts only; output and logs deleted afterwards. See below. |
+
+| Call | Result |
+|---|---|
+| `list_issues` state all, perPage 35 | 9 issues, `excludedPullRequests` 14, `hasNextPage` false, 3,044 bytes |
+| `list_issues` state all, perPage 5, page 1 | `items: []`, `excludedPullRequests` 5, `hasNextPage` true (FR-04: empty page with a next page) |
+| `list_issues` defaults | 3 open issues, 1 pull request removed, perPage 30 |
+| `get_issue` #1 | 14 fields, 6,269 bytes |
+| `get_issue` #3 (pull request) | "Issue number refers to a pull request." |
+| Token | Absent from stdout, stderr and log file; stdout held only JSON-RPC lines |
+
+The counts match §17.1 (22 items then; PR #23 added one: 9 issues + 14 pull requests).
+
+### 17.4 Acceptance
+| AC | Result | Evidence |
+|---|---|---|
+| AC-01 | Met | T-MAP-02, T-ISS-04 – 06, T-LIVE-01 |
+| AC-02 | Met | T-CON-02b, snapshot |
+| AC-03 | Met | T-CON-02c |
+| AC-04 | Met | §14.2, OQ-05; changes applied exactly as listed (steps 2, 3) |
+| AC-05 | Met | Snapshot diffs (steps 2, 4) touch only the issue tools; JAR probe; `RepositoryToolsTest`, `RepositoryToolsBaselineTest` unchanged and passing |
