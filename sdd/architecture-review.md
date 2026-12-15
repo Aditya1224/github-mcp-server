@@ -403,12 +403,21 @@ The only list of future work (`.claude/rules/sdd-workflow.md` §7). Every item n
 
 | Step | Items | Type of change | Effort |
 |---|---|---|---|
-| 1 | ARCH-10 (SDD L8, L21): one shared owner/repository validator, one owner regex, reject dot-only repository names | Source | S |
+| 1 | ARCH-10 (SDD L8, L21): one shared owner/repository validator, one owner regex, reject dot-only repository names; declare `list_issues` `state` as a schema enum | Source | S |
 | 2 | ARCH-09, ARCH-14 (SDD L10, L18): GitHub error detail, any 2xx as success, follow redirects | Source | S |
 | 3 | ARCH-22: request logging to stderr and the log file (needs an approved design) | Source | S |
 | 4 | ARCH-11 remainder, ARCH-12, ARCH-13: coverage tool (needs `pom.xml` approval), duplicate 403 test, account-independent integration test, faster test JVM exit | Tests, build | S |
 | 5 | ARCH-15 interface part, ARCH-16, ARCH-18: housekeeping | Source, `pom.xml`, configuration | S |
 | 6 | ARCH-20: concurrent use and remote deployment, only if the scope changes | Architecture | L |
+
+**Not tied to a finding** (from SDD v1.9 §16, kept here so the roadmap is the only list of future work):
+
+| Item | Addresses | Type of change | Effort |
+|---|---|---|---|
+| Find out whether the lost replies with concurrent requests come from the client pattern, mcp-core 2.0.0 or configuration; fix or document | SDD L20, A12 | Investigation | S |
+| Optional ETag / `If-None-Match` caching to save rate-limit quota | SDD L4 | Source | M |
+| Mark untrusted fields in tool output, beyond the descriptions, and document the risk for client users | SDD L14 | Source, docs | M |
+| New requirements-engineering tools: issue comments, labels, milestones, search, pull request details | Project purpose | New features | M each |
 
 ---
 
