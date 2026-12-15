@@ -1,5 +1,46 @@
 # Feature SDD: TASK-006, Bounded retry and `Retry-After` parsing
 
+> **Legacy Feature SDD, mapped (TASK-012).** Written before the [SDD documentation standard](../../standards/SDD-DOCUMENTATION-STANDARD.md). Everything below the line is the original record, unchanged except for link targets updated when the files moved. This block adds the standard metadata and maps the document to the 15-section Feature SDD template (standard §11.1); the document is not claimed to comply with that template.
+
+| Field | Value |
+|---|---|
+| Document Title | Feature SDD: TASK-006, Bounded retry and `Retry-After` parsing |
+| Document Type | Feature SDD (legacy, mapped) |
+| Document ID | SDD-TASK-006 |
+| Version | 1.0 (as recorded below) |
+| Status | Implemented — merged into `develop` ([PR #21](https://github.com/Aditya1224/github-mcp-server/pull/21)); the original status line below is kept as recorded: "Implemented and verified (approved by the project owner 2026-12-15)" |
+| Created Date | 2026-12-15 (first commit of the file) |
+| Last Updated | 2026-12-16 (TASK-012: this block and link targets) |
+| Author/Owner | Aditya1224 |
+| Related Issues | [#10](https://github.com/Aditya1224/github-mcp-server/issues/10) |
+| Related ADRs | Not applicable — no ADR named in this document |
+| Tier | Not documented (tiers were introduced by TASK-011) |
+| Branch | `feature/task006-retry-backoff` |
+| Pull Request | [#21](https://github.com/Aditya1224/github-mcp-server/pull/21) |
+
+**Section map to the Feature SDD template**
+
+| Standard section | Where in this record |
+|---|---|
+| 1. Document Control and Metadata | the header table below; §16 Open questions and assumptions |
+| 2. Objective | §1 Objective and scope |
+| 3. Requirements | §3 Functional requirements; §4 Non-functional requirements |
+| 4. Acceptance Criteria | §15 Acceptance criteria |
+| 5. Current State Analysis | §2 Current implementation and limitations |
+| 6. Proposed Design | §6 GitHub API integration; §7 Pagination; §8 Validation |
+| 7. Architecture Impact | §11 Technical component impact; §12 Dependencies and regression risks |
+| 8. API / MCP Contract | §5 MCP tool contracts |
+| 9. Security Impact | §10 Security |
+| 10. Failure Scenarios | §9 Error handling |
+| 11. Testing Strategy | §13 Requirements traceability; §14 Test strategy |
+| 12. Implementation Record | §17 Implementation record; [implementation-plan.md](implementation-plan.md) |
+| 13. Verification Evidence | §17 Implementation record; [traceability.md](traceability.md) |
+| 14. Deviations | §17 Implementation record; [traceability.md](traceability.md) |
+| 15. References | the header table below |
+
+---
+
+
 | Item | Value |
 |---|---|
 | Task | TASK-006 |

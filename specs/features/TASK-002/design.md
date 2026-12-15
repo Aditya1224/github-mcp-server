@@ -1,5 +1,46 @@
 # Feature SDD: TASK-002, Enhance `list_repositories`
 
+> **Legacy Feature SDD, mapped (TASK-012).** Written before the [SDD documentation standard](../../standards/SDD-DOCUMENTATION-STANDARD.md). Everything below the line is the original record, unchanged except for link targets updated when the files moved. This block adds the standard metadata and maps the document to the 15-section Feature SDD template (standard §11.1); the document is not claimed to comply with that template.
+
+| Field | Value |
+|---|---|
+| Document Title | Feature SDD: TASK-002, Enhance `list_repositories` |
+| Document Type | Feature SDD (legacy, mapped) |
+| Document ID | SDD-TASK-002 |
+| Version | 1.1 (as recorded below) |
+| Status | Implemented — merged into `develop` ([PR #5, ##6](https://github.com/Aditya1224/github-mcp-server/pull/6)); the original status line below is kept as recorded: "Implemented and verified. Committed as `9e1bc78` on branch `feature/task002-list-repositories` (from `3bd69ab`); not yet merged into `develop`. Deviations from v0.1 and the verification evidence are in §17." |
+| Created Date | 2026-12-15 (first commit of the file) |
+| Last Updated | 2026-12-16 (TASK-012: this block and link targets) |
+| Author/Owner | Aditya1224 |
+| Related Issues | [#2](https://github.com/Aditya1224/github-mcp-server/issues/2) |
+| Related ADRs | [ADR-001](../../architecture/adr/ADR-001-repository-access-scope.md) (AD-01) · [ADR-002](../../architecture/adr/ADR-002-client-controlled-pagination.md) (AD-02) |
+| Tier | Not documented (tiers were introduced by TASK-011) |
+| Branch | `feature/task002-list-repositories` |
+| Pull Request | [#5](https://github.com/Aditya1224/github-mcp-server/pull/5), [#6](https://github.com/Aditya1224/github-mcp-server/pull/6) |
+
+**Section map to the Feature SDD template**
+
+| Standard section | Where in this record |
+|---|---|
+| 1. Document Control and Metadata | the header table below; §16 Open questions and assumptions |
+| 2. Objective | §1 Objective and scope |
+| 3. Requirements | §3 Functional requirements; §4 Non-functional requirements |
+| 4. Acceptance Criteria | §15 Acceptance criteria |
+| 5. Current State Analysis | §2 Current implementation and limitations |
+| 6. Proposed Design | §7 GitHub REST API integration design; §8 Pagination design; §9 Validation and error handling |
+| 7. Architecture Impact | §11 Technical component impact; §12 Dependencies and regression risks |
+| 8. API / MCP Contract | §5 MCP input contract; §6 MCP response contract |
+| 9. Security Impact | §10 Security considerations |
+| 10. Failure Scenarios | Not present in this document |
+| 11. Testing Strategy | §13 Requirements traceability; §14 Test strategy |
+| 12. Implementation Record | §17 Implementation record; [implementation-plan.md](implementation-plan.md) |
+| 13. Verification Evidence | §17 Implementation record |
+| 14. Deviations | §17 Implementation record |
+| 15. References | the header table below |
+
+---
+
+
 | Item | Value |
 |---|---|
 | Feature | TASK-002: Enhance `list_repositories` (repository listing) |

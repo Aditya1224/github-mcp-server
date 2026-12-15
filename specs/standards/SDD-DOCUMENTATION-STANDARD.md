@@ -473,7 +473,7 @@ Skeleton:
 ```
 
 ### 11.1 Legacy Feature SDDs
-TASK-002 to TASK-011 were written before this standard. Their bodies are unchanged dated records. Each `design.md` begins with the metadata block (§3.1) and a **section map** to the 15 sections above, and has the status line `Legacy, mapped`. Their plans and evidence remain in `implementation-plan.md` and `traceability.md` beside them. They are not claimed to comply with §11.
+TASK-002 to TASK-011 were written before this standard. Their bodies are unchanged dated records. Each `design.md` begins with a note, the metadata block (§3.1, Document Type `Feature SDD (legacy, mapped)`) and a **section map** to the 15 sections above; the original header and body follow unchanged. Their plans and evidence remain in `implementation-plan.md` and `traceability.md` beside them. They are not claimed to comply with §11.
 
 ## 12. ADR template
 

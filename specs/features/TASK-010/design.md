@@ -1,5 +1,46 @@
 # Feature SDD: TASK-010, Enterprise SDD review
 
+> **Legacy Feature SDD, mapped (TASK-012).** Written before the [SDD documentation standard](../../standards/SDD-DOCUMENTATION-STANDARD.md). Everything below the line is the original record, unchanged except for link targets updated when the files moved. This block adds the standard metadata and maps the document to the 15-section Feature SDD template (standard §11.1); the document is not claimed to comply with that template.
+
+| Field | Value |
+|---|---|
+| Document Title | Feature SDD: TASK-010, Enterprise SDD review |
+| Document Type | Feature SDD (legacy, mapped) |
+| Document ID | SDD-TASK-010 |
+| Version | 0.2 (as recorded below) |
+| Status | Implemented — merged into `develop` ([PR #30, ##31](https://github.com/Aditya1224/github-mcp-server/pull/31)); the original status line below is kept as recorded: "Approved" |
+| Created Date | 2026-12-15 (first commit of the file) |
+| Last Updated | 2026-12-16 (TASK-012: this block and link targets) |
+| Author/Owner | Aditya1224 |
+| Related Issues | [#29](https://github.com/Aditya1224/github-mcp-server/issues/29) |
+| Related ADRs | [ADR-001](../../architecture/adr/ADR-001-repository-access-scope.md) (AD-01) · [ADR-002](../../architecture/adr/ADR-002-client-controlled-pagination.md) (AD-02) |
+| Tier | Not documented (tiers were introduced by TASK-011) |
+| Branch | `feature/task010-enterprise-sdd` |
+| Pull Request | [#30](https://github.com/Aditya1224/github-mcp-server/pull/30), [#31](https://github.com/Aditya1224/github-mcp-server/pull/31) |
+
+**Section map to the Feature SDD template**
+
+| Standard section | Where in this record |
+|---|---|
+| 1. Document Control and Metadata | the header table below; §8 Open questions |
+| 2. Objective | §1 Objective and scope |
+| 3. Requirements | §3 Requirements |
+| 4. Acceptance Criteria | §7 Acceptance criteria |
+| 5. Current State Analysis | §2 Current state |
+| 6. Proposed Design | §4 Design |
+| 7. Architecture Impact | Not present in this document |
+| 8. API / MCP Contract | Not present in this document |
+| 9. Security Impact | §5 Risks |
+| 10. Failure Scenarios | Not present in this document |
+| 11. Testing Strategy | §6 Checks |
+| 12. Implementation Record | [implementation-plan.md](implementation-plan.md) |
+| 13. Verification Evidence | [traceability.md](traceability.md) |
+| 14. Deviations | [traceability.md](traceability.md) |
+| 15. References | the header table below |
+
+---
+
+
 | Item | Value |
 |---|---|
 | Task | TASK-010 |

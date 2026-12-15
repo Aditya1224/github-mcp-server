@@ -1,5 +1,46 @@
 # Feature SDD: TASK-009, Lean SDDs without state that goes stale
 
+> **Legacy Feature SDD, mapped (TASK-012).** Written before the [SDD documentation standard](../../standards/SDD-DOCUMENTATION-STANDARD.md). Everything below the line is the original record, unchanged except for link targets updated when the files moved. This block adds the standard metadata and maps the document to the 15-section Feature SDD template (standard §11.1); the document is not claimed to comply with that template.
+
+| Field | Value |
+|---|---|
+| Document Title | Feature SDD: TASK-009, Lean SDDs without state that goes stale |
+| Document Type | Feature SDD (legacy, mapped) |
+| Document ID | SDD-TASK-009 |
+| Version | 0.2 (as recorded below) |
+| Status | Implemented — merged into `develop` ([PR #27](https://github.com/Aditya1224/github-mcp-server/pull/27)); the original status line below is kept as recorded: "Approved (project owner, 2026-12-15)" |
+| Created Date | 2026-12-15 (first commit of the file) |
+| Last Updated | 2026-12-16 (TASK-012: this block and link targets) |
+| Author/Owner | Aditya1224 |
+| Related Issues | [#13](https://github.com/Aditya1224/github-mcp-server/issues/13) |
+| Related ADRs | Not applicable — no ADR named in this document |
+| Tier | Not documented (tiers were introduced by TASK-011) |
+| Branch | `feature/task009-lean-sdds` |
+| Pull Request | [#27](https://github.com/Aditya1224/github-mcp-server/pull/27) |
+
+**Section map to the Feature SDD template**
+
+| Standard section | Where in this record |
+|---|---|
+| 1. Document Control and Metadata | the header table below; §9 Open questions and assumptions |
+| 2. Objective | §1 Objective and scope |
+| 3. Requirements | §3 Functional requirements; §4 Non-functional requirements |
+| 4. Acceptance Criteria | §8 Acceptance criteria |
+| 5. Current State Analysis | §2 Current state and problem |
+| 6. Proposed Design | §5 Design decisions |
+| 7. Architecture Impact | Not present in this document |
+| 8. API / MCP Contract | Not present in this document |
+| 9. Security Impact | §6 Risks |
+| 10. Failure Scenarios | Not present in this document |
+| 11. Testing Strategy | §7 Test strategy |
+| 12. Implementation Record | [implementation-plan.md](implementation-plan.md) |
+| 13. Verification Evidence | [traceability.md](traceability.md) |
+| 14. Deviations | [traceability.md](traceability.md) |
+| 15. References | the header table below |
+
+---
+
+
 | Item | Value |
 |---|---|
 | Task | TASK-009 |

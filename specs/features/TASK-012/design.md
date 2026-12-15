@@ -147,6 +147,8 @@ No effect on the token, input handling or results. The standard and rules state 
 | 2026-12-16 | 3 | System SDD rebuilt by script into the 19 sections; every v3.1 subsection placed (script fails on an unused section); content-line comparison: 14 old lines differ, all intended (metadata block, 3 introductions, glossary ADR entry, ADR index rows); Appendix A section map generated | — | Reference check | **Fail**: the reference-rewrite regex skipped a reference within 12 characters of another (`§5.4, §5.6`), leaving old numbers |
 | 2026-12-16 | 3 | Fix: lookbehind instead of a consumed prefix; SDD rebuilt from the committed file; the two manual corrections re-applied (`Transport` → §9.1; map note for §2.1) | — | Reference check: 157 references in the body resolve to existing sections, 0 unresolved | Pass |
 | 2026-12-16 | 3 | System SDD section references renumbered in the review, three diagrams and three overviews (task-SDD references left unchanged); 1 anchor link remapped | see step 4 row | Link check (59 files, 231 relative links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
+| 2026-12-16 | 3 | Commit of step 3 | `114dfd5` | — | — |
+| 2026-12-16 | 4 | Note, metadata block and section map (generated from each document's own headings) added to the ten legacy `design.md`; status and PRs taken from GitHub and `git log` (all ten merged into `develop`); standard §11.1 wording aligned (legacy marker in Document Type, not Status) | see step 5 row | `git diff --numstat`: 41 lines added, 0 removed per file; link check (278 links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
 
 ## 13. Verification Evidence
 Not documented — completed in step 6.
