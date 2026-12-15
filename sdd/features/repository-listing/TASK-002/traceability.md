@@ -5,7 +5,7 @@
 | Task | TASK-002 |
 | GitHub issue | [#2](https://github.com/Aditya1224/github-mcp-server/issues/2) (open, status In progress, as of 2026-12-15) |
 | Branch | `feature/task002-list-repositories` |
-| Pull request | None yet. TASK-002 exists only on `feature/task002-list-repositories`; it is not merged into `develop` or `main`. Commit `9f26845` merges `origin/feature/task002-list-repositories` (which already contained PR #3, TASK-001) **into** this branch; it is not a merge into `main`. The PR to `develop` must contain `Closes #2`. |
+| Pull request | [#5](https://github.com/Aditya1224/github-mcp-server/pull/5) to `develop` (open), with `Closes #2`. TASK-002 is not yet merged into `develop` or `main`. Commit `9f26845` merges `origin/feature/task002-list-repositories` (which already contained PR #3, TASK-001) **into** this branch; it is not a merge into `main`. The PR to `develop` must contain `Closes #2`. |
 | Commits | `9e1bc78` TASK-002 feat: list the authenticated user's repositories with pagination. The message has no `#2` because it predates sdd-workflow §4, so GitHub does not link it. History is not rewritten; the PR description links the issue instead. |
 | Status | **Implemented and verified** (feature SDD §17) |
 | Related | [Feature SDD](SDD.md) · [Implementation plan](implementation-plan.md) · [Architecture decisions](../../../architecture/architecture-decisions.md) |
@@ -17,7 +17,7 @@
 | Scope: authenticated-user repositories only | FR-01, FR-05 | Met |
 | Scope: public, private and all visibility filters | FR-02, FR-09 | Met (`private` verified only with an empty result: the token sees no private repositories) |
 | Scope: pagination | FR-03, FR-07, FR-08, FR-13 | Met |
-| Scope: maximum page size of 100 | FR-04 | **Changed:** maximum is 35 (deviation D-01, approved 2026-12-15). Issue #2 text still says 100. |
+| Scope: maximum page size of 100 | FR-04 | **Changed:** maximum is 35 (deviation D-01, approved 2026-12-15). Issue #2 text updated to 35 on 2026-12-15. |
 | Scope: structured DTO response | FR-06, FR-07 | Met |
 | Scope: error handling and validation | FR-10, FR-11 | Met |
 | AC: returns only repositories accessible to the authenticated account | FR-01 | Met (narrower: owned only, `affiliation=owner`) |
@@ -97,8 +97,7 @@ Automated: `./mvnw test`, 2026-12-15, **234 tests, 0 failures**. Live checks: fe
 
 | Gap | Action |
 |---|---|
-| Issue #2 is not linked to commit `9e1bc78` or to a PR | Open the PR to `develop` with `Closes #2` in its description |
-| Issue #2 still states a maximum page size of 100 | Update the issue text to 35 (D-01) |
+| Issue #2 is not linked to commit `9e1bc78` | Done: [PR #5](https://github.com/Aditya1224/github-mcp-server/pull/5) to `develop` contains `Closes #2` |
 | `private` filter not tested against real private data | Re-run AC-03 with a token that can see a private repository |
 | `list_issues` pagination and DTO | [Issue management overview](../../issue-management/SDD.md) |
 | Concurrent `tools/call` requests lose replies (feature SDD §17.2, L20) | Separate follow-up task. Reserve an `ARCH-nn` on `develop` first (sdd-workflow §6.5). |
