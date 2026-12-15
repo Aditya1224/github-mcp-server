@@ -14,7 +14,7 @@
 | Related ADRs | Not applicable — process change, no architectural decision |
 | Tier | 3 (process: changes the SDD documentation standard) |
 | Branch | `feature/task013-release-approval-record` |
-| Pull Request | Not applicable — not yet opened |
+| Pull Request | [#40](https://github.com/Aditya1224/github-mcp-server/pull/40) |
 
 ## 1. Document Control and Metadata
 
@@ -167,7 +167,7 @@ Compliance of this document (standard §14), checked at presentation and again a
 |---|---|---|---|
 
 ## 15. References
-- Issue [#39](https://github.com/Aditya1224/github-mcp-server/issues/39)
+- Issue [#39](https://github.com/Aditya1224/github-mcp-server/issues/39); pull request [#40](https://github.com/Aditya1224/github-mcp-server/pull/40)
 - [SDD documentation standard](../../standards/SDD-DOCUMENTATION-STANDARD.md) §5.3, §11
 - Process: `.claude/rules/sdd-workflow.md` §2, §4
 - [TASK-012](../TASK-012/design.md) (the release whose approval this records); release PR [#38](https://github.com/Aditya1224/github-mcp-server/pull/38)
