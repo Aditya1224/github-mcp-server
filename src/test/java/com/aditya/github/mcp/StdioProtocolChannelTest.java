@@ -60,7 +60,7 @@ class StdioProtocolChannelTest {
         ProcessBuilder builder = new ProcessBuilder(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-cp", System.getProperty("java.class.path"),
-                GithubMcpServerApplication.class.getName(),
+                GitHubMcpServerApplication.class.getName(),
                 "--spring.config.location=classpath:/application.yml")
                 .directory(workDir.toFile());
         builder.environment().put("GITHUB_TOKEN", "test-token");
@@ -126,7 +126,7 @@ class StdioProtocolChannelTest {
     @DisplayName("T-STDIO-02 log lines are written to stderr instead")
     void logsGoToStderr() {
         String err = String.join("\n", stderr);
-        assertTrue(err.contains("Started GithubMcpServerApplication"), "startup log line missing from stderr");
+        assertTrue(err.contains("Started GitHubMcpServerApplication"), "startup log line missing from stderr");
         assertTrue(err.contains("get_issue"), "tool input warning missing from stderr");
     }
 
@@ -135,7 +135,7 @@ class StdioProtocolChannelTest {
     void logFileLocation() throws IOException {
         Path logFile = logDir.resolve("github-mcp-server.log");
         assertTrue(Files.isRegularFile(logFile), "log file missing in GITHUB_MCP_LOG_DIR");
-        assertTrue(Files.readString(logFile, StandardCharsets.UTF_8).contains("Started GithubMcpServerApplication"));
+        assertTrue(Files.readString(logFile, StandardCharsets.UTF_8).contains("Started GitHubMcpServerApplication"));
         try (var entries = Files.list(workDir)) {
             assertEquals(0, entries.count(), "files were created in the working directory");
         }

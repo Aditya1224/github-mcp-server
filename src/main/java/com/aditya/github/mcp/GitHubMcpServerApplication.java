@@ -6,9 +6,9 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
-public class GithubMcpServerApplication {
+public class GitHubMcpServerApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(GithubMcpServerApplication.class, args);
+        SpringApplication.run(GitHubMcpServerApplication.class, args);
     }
 }
