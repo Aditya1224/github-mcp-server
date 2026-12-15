@@ -20,7 +20,8 @@ spring:
 github:
   api:
     base-url: https://api.github.com
-    token: ${GITHUB_TOKEN}
+    # Empty default so an undefined GITHUB_TOKEN fails validation at startup (TASK-004 AS-01).
+    token: ${GITHUB_TOKEN:}
     connect-timeout: 10s
     read-timeout: 20s
 
