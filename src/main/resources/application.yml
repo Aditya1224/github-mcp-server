@@ -1,0 +1,29 @@
+
+spring:
+  application:
+    name: github-mcp-server
+
+  main:
+    web-application-type: none
+    banner-mode: off
+
+  ai:
+    mcp:
+      server:
+        name: github-mcp-server
+        version: 0.0.1
+        type: SYNC
+        stdio: true
+        annotation-scanner:
+          enabled: true
+
+github:
+  api:
+    base-url: https://api.github.com
+    token: ${GITHUB_TOKEN}
+    connect-timeout: 10s
+    read-timeout: 20s
+
+logging:
+  file:
+    name: logs/github-mcp-server.log
