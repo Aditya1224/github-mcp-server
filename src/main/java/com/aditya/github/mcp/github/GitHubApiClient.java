@@ -9,6 +9,9 @@ import java.net.http.HttpConnectTimeoutException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -225,7 +228,7 @@ public class GitHubApiClient {
 
         if (!retryAfter.isBlank()) {
 
-            message += "Retry after " + retryAfter + " seconds.";
+            message += retryAfterText(retryAfter.trim());
 
         } else if ("0".equals(remaining) && !reset.isBlank()) {
 
@@ -243,5 +246,23 @@ public class GitHubApiClient {
         }
 
         return new IllegalStateException(message);
+    }
+
+    /**
+     * Text for a {@code Retry-After} value (TASK-006, ARCH-24): whole seconds or an HTTP date.
+     * Anything else gives the default wait. The raw header value is never copied into the text.
+     */
+    static String retryAfterText(String value) {
+
+        if (value.matches("\\d{1,9}")) {
+            return "Retry after " + Long.parseLong(value) + " seconds.";
+        }
+
+        try {
+            Instant instant = ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant();
+            return "Retry after " + instant + " UTC.";
+        } catch (DateTimeParseException ex) {
+            return "Wait at least 60 seconds before retrying.";
+        }
     }
 }
