@@ -122,8 +122,11 @@ public class RepositoryTools {
                     "Invalid owner or repository name");
         }
 
-        return gitHubApiClient.get(
+        String body = gitHubApiClient.get(
                 "/repos/" + owner + "/" + repo
         );
+
+        // TASK-008: compact result (ARCH-04) instead of GitHub's raw object.
+        return repositoryMapper.toJson(repositoryMapper.toDetail(body));
     }
 }
