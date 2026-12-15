@@ -38,6 +38,7 @@ All were answered by the owner's approval of the Phase 1 proposal on 2026-12-16 
 | Date | Gate | What was approved | By |
 |---|---|---|---|
 | 2026-12-16 | A: design | The Phase 1 proposal (inventory, target structure, standard contents, both templates, alignment matrix, enforcement changes, file lists, risks) with every recommendation C1–C9; Phase 2 implementation; creating issue #36 and this branch; local commits per step. Owner's words: "approved". Not approved: push, pull request, merge. | Aditya1224 |
+| 2026-12-16 | Outward-facing | Push of this branch to `origin` and a pull request to `develop` ("Closes #36"). Owner's words: "yes" (to: push the branch and open a pull request to `develop`). Not approved: merge. | Aditya1224 |
 
 ## 2. Objective
 The documentation had no single standard: the Main System SDD, ten task SDDs (four different layouts) and the architect agent each followed their own structure, and a new task SDD template existed beside them. Claude Code had no rule that made it read a template before writing an SDD.
