@@ -14,7 +14,7 @@
 | Related ADRs | [ADR-001](../../architecture/adr/ADR-001-repository-access-scope.md), [ADR-002](../../architecture/adr/ADR-002-client-controlled-pagination.md) (moved, not changed) |
 | Tier | 3 (process, all documentation) |
 | Branch | `feature/task012-sdd-documentation-standard` |
-| Pull Request | Not applicable — not yet opened |
+| Pull Request | [#37](https://github.com/Aditya1224/github-mcp-server/pull/37) |
 
 ## 1. Document Control and Metadata
 
@@ -191,7 +191,7 @@ Not verified: that a **new** Claude Code session applies `sdd-workflow` §11 wit
 |---|---|---|---|
 
 ## 15. References
-- Issue [#36](https://github.com/Aditya1224/github-mcp-server/issues/36)
+- Issue [#36](https://github.com/Aditya1224/github-mcp-server/issues/36); pull request [#37](https://github.com/Aditya1224/github-mcp-server/pull/37)
 - [SDD documentation standard](../../standards/SDD-DOCUMENTATION-STANDARD.md)
 - [Main System SDD](../../architecture/SDD.md)
 - [TASK-011](../TASK-011/design.md) (the governance task this one builds on)
