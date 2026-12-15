@@ -217,3 +217,22 @@ See [Traceability](traceability.md).
 | `public` removed from 4 repository classes | Feature-internal | `list_repositories` | Compile; `RepositoryMapperTest`, `RepositoryVisibilityTest` in the same package |
 
 Risks: tool contract drift (T-SNAP-01), tool order in `tools/list` (not part of the contract; compared per tool), stale names in documents (step 7 `grep`).
+
+### 17.2 Deviations
+None. Notes within the approved scope:
+- Step 3: the split baseline test drops three declarations it no longer uses (`import java.util.Locale`, `MSG_STATE`, `MSG_ISSUE_NUMBER` in `repository/RepositoryToolsBaselineTest`). No assertion, input or expected value changed. Git records the old baseline file as renamed to `issue/IssueToolsBaselineTest` (the larger part); `repository/RepositoryToolsBaselineTest` appears as a new file.
+- Step 4: Windows file names ignore case, so `Github…` → `GitHub…` was moved in two `git mv` steps; git records a rename.
+- Tool order in `tools/list` changed (risk listed in §12): `get_issue, get_repository, list_issues, list_repositories` before, `get_issue, list_issues, get_repository, list_repositories` after. Order is not part of the MCP contract; every tool is identical.
+
+### 17.3 Verification evidence (2026-12-15)
+| Test or check | Result |
+|---|---|
+| T-SNAP-01 | Pass after every step from step 1 on; snapshot generated in step 1 from the unmoved code (4 tools) |
+| T-ARCH-01 | Pass: 5 known packages, no forbidden dependency, no console output |
+| T-ARCH-02 | Pass, done once and not committed: `issue` importing `repository.RepositoryTools`, `pagination` importing `github.GitHubResponse`, and `System.out.println()` in `github` each failed the test with the file named; `System.out` in a comment was ignored |
+| T-REG-01 | Full suite without `GITHUB_TOKEN` after every step: 256 (steps 1–4), **259** (step 5), 0 failures, 1 skipped. CI on the pull request: 259, 0 failures, 1 skipped |
+| T-REG-02 | Rename-aware net diff against `develop` (moved lines cancelled out). `src/main`: only `package`, `import`, class-name and access-modifier lines, plus the new `IssueTools` header (`@Component`, class line, field, constructor). `src/test`: `package`/`import` lines, the type names of OQ-03, the 3 lines in `StdioProtocolChannelTest`, and the class header and shared fixture copied into the second baseline file. No assertion changed. Baseline 16 + 45 = 61 tests. |
+| T-REG-03 | Built JAR of this branch against a JAR built from `develop` (`0f7c96b`), both in separate clones, same STDIO session, synthetic token: all 4 tools in `tools/list` **identical** (compared per tool, keys sorted); 6 invalid-input calls (`list_repositories` ×2, `get_repository` ×2, `list_issues`, `get_issue`) returned **identical** results with `isError: true`; 8 of 8 stdout lines JSON-RPC in both; stderr `Started GitHubMcpServerApplication`; `Start-Class: com.aditya.github.mcp.GitHubMcpServerApplication`; token absent from stdout, stderr and log. No GitHub request. |
+| History | `git log --follow` works for every moved file (git records renames) |
+
+**Regression impact on the full diff:** safe. Production changes are moves, the new `IssueTools` header, one class rename and four modifier narrowings. No change to `GitHubApiClient` code, `pagination`, `pom.xml` or `application.yml`. Every tool's contract and error output is unchanged (T-SNAP-01, T-REG-03).
