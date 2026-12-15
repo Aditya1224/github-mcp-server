@@ -40,7 +40,11 @@ import com.aditya.github.mcp.github.GitHubResponse;
  */
 class IssueToolsBaselineTest {
 
-    private static final String RESPONSE = "{\"marker\":\"baseline\"}";
+    // TASK-007: get_issue parses the body, so the stub returns a synthetic issue instead of a marker.
+    private static final String RESPONSE = "{\"number\":7,\"title\":\"baseline\",\"state\":\"open\"}";
+    private static final String COMPACT_ISSUE = "{\"number\":7,\"title\":\"baseline\",\"state\":\"open\","
+            + "\"author\":null,\"labels\":[],\"comments\":0,\"createdAt\":null,\"updatedAt\":null,\"htmlUrl\":null,"
+            + "\"stateReason\":null,\"closedAt\":null,\"assignees\":[],\"milestone\":null,\"body\":null}";
 
     // TASK-007: list_issues reads headers through getResponse and returns a compact page.
     private static final GitHubResponse EMPTY_LIST =
@@ -249,11 +253,11 @@ class IssueToolsBaselineTest {
     class GetIssue {
 
         @Test
-        @DisplayName("B-GI-01 endpoint /repos/{owner}/{repo}/issues/{n}, response passed through")
+        @DisplayName("B-GI-01 endpoint /repos/{owner}/{repo}/issues/{n}, compact result (TASK-007)")
         void endpointAndPassThrough() {
             String result = tools.getIssue("o", "r", 7);
 
-            assertEquals(RESPONSE, result);
+            assertEquals(COMPACT_ISSUE, result);
             assertSingleCall("/repos/o/r/issues/7");
         }
 

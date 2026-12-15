@@ -200,6 +200,59 @@ class IssueToolsTest {
     }
 
     @Nested
+    @DisplayName("get_issue")
+    class GetIssue {
+
+        @Test
+        @DisplayName("T-ISS-10 one request to /repos/{o}/{r}/issues/{n}; compact detail with all 14 fields")
+        void compactDetail() throws IOException {
+            when(client.get(anyString())).thenReturn(fixture("repo-issue.json"));
+
+            JsonNode result = json(tools.getIssue("o", "r", 12));
+
+            verify(client, times(1)).get("/repos/o/r/issues/12");
+            verifyNoMoreInteractions(client);
+            assertEquals(List.of("number", "title", "state", "author", "labels", "comments", "createdAt",
+                    "updatedAt", "htmlUrl", "stateReason", "closedAt", "assignees", "milestone", "body"),
+                    result.propertyNames().stream().toList());
+            assertEquals("Synthetic milestone", result.get("milestone").stringValue());
+            assertEquals(2, result.get("assignees").size());
+        }
+
+        @Test
+        @DisplayName("T-ISS-11 a pull request number is rejected after one request, without its content")
+        void pullRequestRejected() {
+            when(client.get(anyString())).thenReturn(
+                    "{\"number\":3,\"title\":\"secret pull request title\",\"pull_request\":{\"url\":\"x\"}}");
+
+            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                    () -> tools.getIssue("o", "r", 3));
+
+            assertEquals("Issue number refers to a pull request.", ex.getMessage());
+            verify(client, times(1)).get("/repos/o/r/issues/3");
+        }
+
+        @Test
+        @DisplayName("T-ISS-12 an unexpected body fails with the fixed message")
+        void unexpectedBody() {
+            when(client.get(anyString())).thenReturn("[1,2]");
+
+            IllegalStateException ex = assertThrows(IllegalStateException.class,
+                    () -> tools.getIssue("o", "r", 1));
+
+            assertEquals("Unexpected response from GitHub API.", ex.getMessage());
+        }
+
+        @Test
+        @DisplayName("T-ISS-12 an invalid issue number is still rejected before any request")
+        void invalidNumberRejected() {
+            assertEquals("Issue number must be positive", assertThrows(IllegalArgumentException.class,
+                    () -> tools.getIssue("o", "r", 0)).getMessage());
+            verifyNoInteractions(client);
+        }
+    }
+
+    @Nested
     @DisplayName("list_issues end to end through GitHubApiClient and a stub server")
     class EndToEnd {
 

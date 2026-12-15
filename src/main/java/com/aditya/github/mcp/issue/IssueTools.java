@@ -148,9 +148,12 @@ public class IssueTools {
                     "Issue number must be positive");
         }
 
-        return gitHubApiClient.get(
+        String body = gitHubApiClient.get(
                 "/repos/" + owner + "/" + repo
                         + "/issues/" + issueNumber
         );
+
+        // TASK-007: compact result (ARCH-04); a pull request number is rejected (ARCH-08, OQ-03).
+        return issueMapper.toJson(issueMapper.toDetail(body));
     }
 }
