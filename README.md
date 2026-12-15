@@ -15,7 +15,7 @@ All tools are read-only.
 | `list_issues` | `owner`, `repo` (required); `state` = `open` (default), `closed` or `all` | `GET /repos/{owner}/{repo}/issues?state={state}&per_page=100` |
 | `get_issue` | `owner`, `repo`, `issueNumber` (required) | `GET /repos/{owner}/{repo}/issues/{issueNumber}` |
 
-GitHub errors are turned into clear messages: authentication failure (401), missing permissions (403), not found (404), and primary or secondary rate limits (403/429, with the retry time when GitHub gives one).
+GitHub errors are turned into clear messages: authentication failure (401), missing permissions (403), not found (404), and primary or secondary rate limits (403/429, with the retry time when GitHub gives one). Short outages (HTTP 502, 503, 504 or a refused connection) are retried a few times before an error is returned; rate limits are reported, never retried.
 
 ### `list_repositories`
 
@@ -91,6 +91,8 @@ Settings live in `src/main/resources/application.yml`:
 | `github.api.token` | `${GITHUB_TOKEN:}` | Token, read from the `GITHUB_TOKEN` environment variable | Required |
 | `github.api.connect-timeout` | `10s` | HTTP connect timeout | Must be positive |
 | `github.api.read-timeout` | `20s` | HTTP read timeout | Must be positive |
+| `github.api.max-attempts` | `3` | Attempts for a request that fails temporarily (HTTP 502, 503, 504 or a connection failure). `1` turns retry off | 1 to 5 |
+| `github.api.retry-backoff` | `500ms` | First wait before a retry; doubles each time, up to 4×, with random jitter | 0 to 5 seconds |
 
 The server checks these settings when it starts and **refuses to start** if one is invalid. The reason appears on standard error and in the log, for example `Property: github.api.token, Reason: must be set (GITHUB_TOKEN)`. The token itself is never printed.
 
@@ -142,6 +144,7 @@ $env:GITHUB_TOKEN = "<your-token>"      # PowerShell
 | `PageRequestTest`, `LinkHeaderTest`, `RepositoryMapperTest`, `RepositoryVisibilityTest` | Paging rules, `Link` header parsing, JSON mapping, visibility parsing |
 | `StdioProtocolChannelTest` | Starts the server as a separate process and checks that standard output carries only JSON-RPC, logs go to standard error, and the log file location |
 | `GitHubPropertiesValidationTest` | Startup checks of `github.api.*`; the token never appears in a failure |
+| `GitHubApiClientBaselineTest`, `GitHubApiClientRetryTest`, `GitHubApiClientRetryAfterTest`, `GitHubPropertiesRetrySettingsTest` | Which failures are retried and how often, wait limits, `Retry-After` messages, and the retry settings |
 | `ToolSnapshotTest` | Everything MCP clients see in `tools/list` matches `src/test/resources/contract/tools-list.json` |
 | `PackageDependencyTest` | Package rules (below) and no console output in production code |
 

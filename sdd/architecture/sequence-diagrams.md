@@ -102,14 +102,19 @@ sequenceDiagram
             T-->>S: throw IllegalArgumentException
         else input valid
             T->>A: get(endpoint) or getResponse(endpoint)
-            alt network failure
+            loop up to max-attempts (TASK-006)
+                A->>G: GET endpoint
+                G-->>A: HTTP status, or connection failure
+                opt 502, 503, 504 or connection failure, and attempts left
+                    A->>A: wait half to all of min(backoff x 2^(n-1), 4 x backoff)
+                end
+            end
+            alt connection failure, read timeout or other I/O error
                 A-->>T: IOException wrapped in IllegalStateException
-            else thread interrupted
+            else thread interrupted (during send or wait)
                 A->>A: restore interrupt flag
                 A-->>T: IllegalStateException
-            else response received
-                A->>G: GET endpoint
-                G-->>A: HTTP status
+            else response received (last attempt, or a status that is not retried)
                 alt 200
                     A-->>T: body
                 else 401
@@ -138,7 +143,10 @@ flowchart TD
     A["Status is 403 or 429"] --> B{"isRateLimitExceeded?<br/>status 429, or<br/>X-RateLimit-Remaining = 0, or<br/>Retry-After present, or<br/>body has 'secondary rate limit' or 'abuse detection'"}
     B -->|no| F["IllegalStateException:<br/>access forbidden, check token permissions"]
     B -->|yes| C{"Retry-After present?"}
-    C -->|yes| D["Message: retry after N seconds"]
+    C -->|yes| P{"Value (TASK-006)"}
+    P -->|"1-9 digits"| D["Message: retry after N seconds"]
+    P -->|"RFC 1123 date"| Q["Message: retry after instant in UTC"]
+    P -->|"anything else"| I
     C -->|no| E{"Remaining = 0 and<br/>X-RateLimit-Reset present?"}
     E -->|yes, numeric| G["Message: retry after reset time in UTC"]
     E -->|yes, not numeric| H["Message: reset header is invalid"]
