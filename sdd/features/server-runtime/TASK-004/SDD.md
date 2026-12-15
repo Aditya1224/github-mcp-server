@@ -202,3 +202,19 @@ See [Traceability](traceability.md).
 | RF-2 | `logback-spring.xml` defines `LOG_FILE` with a default (`${java.io.tmpdir}/github-mcp-server.log`) before including `file-appender.xml`, as Spring Boot's `base.xml` does | Avoids a file named `LOG_FILE_IS_UNDEFINED` if `logging.file.name` is ever empty |
 | RF-3 | The T-STDIO / T-LOG process runs with `--spring.config.location=classpath:/application.yml`, `GITHUB_TOKEN=test-token` and `GITHUB_MCP_LOG_DIR=<temporary folder>` | The child process inherits the test classpath; without this it would test the test log path instead of the production default |
 | RF-4 | Timeouts use Hibernate Validator `@DurationMin(nanos = 1)` with `@NotNull` | Jakarta Validation has no positive-duration constraint |
+
+### 17.2 Deviations from the design
+None. T-STDIO-01 also sends one `tools/call` that fails the framework's schema check, because the warning logged for exactly that call appeared on stdout between two replies before this story. No GitHub request is made.
+
+### 17.3 Verification evidence (2026-12-15)
+
+| Test | Result | Evidence |
+|---|---|---|
+| T-REG-01 | Pass | `./mvnw -B test` without `GITHUB_TOKEN` after each step: 234 → 238 → **255 tests, 0 failures, 1 skipped** (integration test). No existing test modified; no change to tools, `GitHubApiClient`, `pagination`, `repository` or `pom.xml`. |
+| T-STDIO-01, T-STDIO-02, T-LOG-01 | Pass | `StdioProtocolChannelTest` (4 tests). **Negative check:** with `logback-spring.xml` removed, T-STDIO-01 failed on a log line in stdout and T-STDIO-02 failed on the missing startup line; the file was restored (not committed). |
+| T-CFG-01 to T-CFG-05 | Pass | `GitHubPropertiesValidationTest` (17 tests) |
+| AC-01, AC-02, AC-06 | Pass, **[Verified]** | Built JAR over STDIO (`initialize`, `tools/list`, `get_issue` with `issueNumber: "abc"`): **new JAR** stdout 3 lines, all JSON-RPC; 14 log lines on stderr and in `GITHUB_MCP_LOG_DIR`; nothing written to the working directory. **Previous JAR** (TASK-003 build), same input: stdout 17 lines, of which 14 log lines; stderr empty; `logs/` created in the working directory. |
+| AC-03 | Pass, **[Verified]** | Built JAR started without `GITHUB_TOKEN`: exit code 1 after about 3 s, stdout empty, stderr `APPLICATION FAILED TO START … Property: github.api.token … Reason: must be set (GITHUB_TOKEN)`. Log written to the default `~/.github-mcp-server/logs/github-mcp-server.log`. |
+| AC-05 | Pass, **[Verified]** | `tools/list` response of the new and the previous JAR byte-for-byte identical; `get_issue` schema error still returned as `isError: true`. |
+
+The JAR for these checks was built in a separate clone, so the JAR used by the running MCP client was not replaced.
