@@ -1,6 +1,6 @@
 # Traceability: TASK-nnn, <Feature title>
 
-<!-- TEMPLATE. Copy to sdd/features/<feature>/ and rename (feature-sdd-template.md -> SDD.md, implementation-plan-template.md -> implementation-plan.md, traceability-template.md -> traceability.md). Then fix the links: change "../" to "../../" and drop "-template" from the three sibling file names (feature-sdd-template.md -> SDD.md). Delete this comment. -->
+<!-- TEMPLATE. Copy to sdd/features/<feature>/TASK-nnn/ and rename (feature-sdd-template.md -> SDD.md, implementation-plan-template.md -> implementation-plan.md, traceability-template.md -> traceability.md). Then fix the links: change "../" to "../../../" and drop "-template" from the three sibling file names (feature-sdd-template.md -> SDD.md). Delete this comment. -->
 
 | Item | Value |
 |---|---|

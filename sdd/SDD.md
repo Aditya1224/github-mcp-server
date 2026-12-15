@@ -7,7 +7,7 @@
 | Branch analysed | `feature/task002-list-repositories` (working tree: commit `3bd69ab` plus the uncommitted TASK-002 changes) |
 | Document version | 1.2 |
 | Document date | 2026-12-15 |
-| Related documents | [Architecture review](architecture-review.md) (finding IDs `ARCH-nn`) · Feature SDD [TASK-002 repository listing](features/repository-listing/SDD.md) and its [implementation plan](features/repository-listing/implementation-plan.md) |
+| Related documents | [Architecture review](architecture-review.md) (finding IDs `ARCH-nn`) · Feature SDD [TASK-002 repository listing](features/repository-listing/TASK-002/SDD.md) and its [implementation plan](features/repository-listing/TASK-002/implementation-plan.md) |
 | Diagrams | [Architecture decisions](architecture/architecture-decisions.md) · [System architecture](architecture/system-architecture.md) · [Component architecture](architecture/component-architecture.md) · [Sequence diagrams](architecture/sequence-diagrams.md) |
 
 ### Change history
@@ -327,7 +327,7 @@ Shared behaviour of all four tools:
 - **Authentication:** every request sends the configured token.
 - **Visibility:** under AD-01, tools may return private data the token can see. See the per-tool notes below and §2.3 for where the current code and descriptions differ.
 
-The design rationale for `list_repositories` is in the [TASK-002 feature SDD](features/repository-listing/SDD.md).
+The design rationale for `list_repositories` is in the [TASK-002 feature SDD](features/repository-listing/TASK-002/SDD.md).
 
 ### Tool: list_repositories
 

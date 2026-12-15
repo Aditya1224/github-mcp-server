@@ -8,7 +8,7 @@
 | Pull request | None. The branch was merged into `main` locally (`9f26845`) without a PR, so issue #2 is not linked and was not closed automatically. |
 | Commits | `9e1bc78` TASK-002 feat: list the authenticated user's repositories with pagination |
 | Status | **Implemented and verified** (feature SDD §17) |
-| Related | [Feature SDD](SDD.md) · [Implementation plan](implementation-plan.md) · [Architecture decisions](../../architecture/architecture-decisions.md) |
+| Related | [Feature SDD](SDD.md) · [Implementation plan](implementation-plan.md) · [Architecture decisions](../../../architecture/architecture-decisions.md) |
 
 ## 1. Issue #2 to requirements
 
@@ -100,5 +100,5 @@ Automated: `./mvnw test`, 2026-12-15, **234 tests, 0 failures**. Live checks: fe
 | Issue #2 is not linked to commit `9e1bc78` or to a PR | Comment on #2 with the commit, or close it with a reference to the commit |
 | Issue #2 still states a maximum page size of 100 | Update the issue text to 35 (D-01) |
 | `private` filter not tested against real private data | Re-run AC-03 with a token that can see a private repository |
-| `list_issues` pagination and DTO | [Issue management traceability](../issue-management/traceability.md) |
+| `list_issues` pagination and DTO | [Issue management overview](../../issue-management/SDD.md) |
 | Concurrent `tools/call` requests lose replies (feature SDD §17.2) | Separate follow-up task |

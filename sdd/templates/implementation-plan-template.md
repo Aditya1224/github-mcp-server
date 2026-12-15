@@ -1,6 +1,6 @@
 # Implementation Plan: TASK-nnn, <Feature title>
 
-<!-- TEMPLATE. Copy to sdd/features/<feature>/ and rename (feature-sdd-template.md -> SDD.md, implementation-plan-template.md -> implementation-plan.md, traceability-template.md -> traceability.md). Then fix the links: change "../" to "../../" and drop "-template" from the three sibling file names (feature-sdd-template.md -> SDD.md). Delete this comment. -->
+<!-- TEMPLATE. Copy to sdd/features/<feature>/TASK-nnn/ and rename (feature-sdd-template.md -> SDD.md, implementation-plan-template.md -> implementation-plan.md, traceability-template.md -> traceability.md). Then fix the links: change "../" to "../../../" and drop "-template" from the three sibling file names (feature-sdd-template.md -> SDD.md). Delete this comment. -->
 
 | Item | Value |
 |---|---|
@@ -36,7 +36,7 @@ Check `git status` before starting. Do not overwrite uncommitted work.
 | Files changed | |
 | Tests added | |
 | Test result | `N tests, 0 failures` |
-| Deviations | none / D-nn |
+| Deviations | none / D-<task>-nn |
 
 ### R-6. Commits
 One commit per step, message `TASK-nnn #<issue> <type>: <summary>`, only after approval.

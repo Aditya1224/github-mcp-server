@@ -11,7 +11,7 @@
 ## 2. Test IDs
 
 - Each test that covers a feature requirement carries a test ID in its display name or comment, using the prefixes from the feature SDD (for example `T-TOOL-01`, `T-PAGE-04`, `T-LINK-02`).
-- Every test ID appears in the feature's `traceability.md`.
+- Every test ID appears in the story's `traceability.md` (`sdd/features/<feature>/TASK-nnn/traceability.md`).
 - Every functional requirement (FR) has at least one automated test (NFR-09 of TASK-002).
 
 ## 3. Required coverage for a new or changed tool

@@ -152,15 +152,17 @@ sdd/
     sequence-diagrams.md
   features/
     <feature-name>/
-      SDD.md
-      implementation-plan.md
-      traceability.md
+      SDD.md                     (feature overview, shared)
+      TASK-nnn/                  (one folder per user story)
+        SDD.md
+        implementation-plan.md
+        traceability.md
   templates/
     feature-sdd-template.md
     implementation-plan-template.md
     traceability-template.md
 
-Create a new feature's documents from `sdd/templates/`. Follow the rules in `.claude/rules/`.
+Create a new story's documents from `sdd/templates/` in its own `TASK-nnn/` folder. A story edits only its own folder until its documentation step (`.claude/rules/sdd-workflow.md` §6). Follow the rules in `.claude/rules/`.
 
 ### SDD.md
 

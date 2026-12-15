@@ -32,8 +32,8 @@ Approved deviations from a feature design. They are recorded in the feature SDD 
 
 | ID | Feature | Summary | Record |
 |---|---|---|---|
-| D-01 | TASK-002 | Maximum `perPage` 35 instead of 100 | [Feature SDD §17.1](../features/repository-listing/SDD.md#171-deviations-from-the-v01-design) |
-| D-02 | TASK-002 | `RepositoryMapper` created inside `RepositoryTools`; constructor unchanged | [Feature SDD §17.1](../features/repository-listing/SDD.md#171-deviations-from-the-v01-design) |
+| D-01 | TASK-002 | Maximum `perPage` 35 instead of 100 | [Feature SDD §17.1](../features/repository-listing/TASK-002/SDD.md#171-deviations-from-the-v01-design) |
+| D-02 | TASK-002 | `RepositoryMapper` created inside `RepositoryTools`; constructor unchanged | [Feature SDD §17.1](../features/repository-listing/TASK-002/SDD.md#171-deviations-from-the-v01-design) |
 
 ## Adding a decision
 

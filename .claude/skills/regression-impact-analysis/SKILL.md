@@ -18,7 +18,7 @@ For a given change (a feature SDD, an implementation-plan step, a diff or a bran
 - The change: feature SDD and plan step, or `git diff <base>...HEAD`
 - `sdd/SDD.md` (§7 class responsibilities, §8 tool specifications)
 - `sdd/architecture/component-architecture.md`
-- The feature's `traceability.md`
+- The story's `traceability.md` (`sdd/features/<feature>/TASK-nnn/`)
 - Existing tests under `src/test`
 
 ## 4. Steps
