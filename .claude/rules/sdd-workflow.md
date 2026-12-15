@@ -26,9 +26,9 @@ Every change to the server follows Software Design Document (SDD) driven develop
 6. **Approval.** The owner approves the SDD and plan. Status `Approved`.
 7. **Implementation.** One plan step at a time. After every step, report the change and run `./mvnw test` (see `testing-standards.md`).
 8. **Verification.** Automated tests, then manual live checks. Record the evidence in the feature SDD's implementation record.
-9. **Traceability.** Fill in `traceability.md`: every requirement maps to code, tests and acceptance criteria.
+9. **Traceability.** Fill in `traceability.md`: every requirement maps to code, tests and acceptance criteria. Record only facts that do not change: issue and PR **links**, IDs and commit hashes. Do **not** record GitHub state (open, merged, closed, merge commit); the links show it. `traceability.md` is complete when the story's PR is approved and is **not edited after the merge**. Housekeeping PRs are not recorded in it.
 10. **Documentation.** Update `sdd/SDD.md`, diagrams and the decision register (separate approval). Change `[Proposed]` to `[Implemented]` or `[Verified]`.
-11. **Pull request.** The PR description contains `Closes #<issue>` so GitHub links and closes the issue on merge.
+11. **Pull request.** The PR description contains `Closes #<issue>` so GitHub links the issue. GitHub closes it automatically only when the change is merged into the default branch (`main`); after a merge into `develop`, close the issue by hand with a comment linking the PR.
 
 ## 3. Status labels
 
