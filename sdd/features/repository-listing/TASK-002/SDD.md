@@ -5,10 +5,10 @@
 | Feature | TASK-002: Enhance `list_repositories` (repository listing) |
 | Project | `github-mcp-server` (Maven `com.aditya:github-mcp-server:0.0.1`) |
 | Baseline analysed | Branch `feature/task001-project-setup`, commit `3bd69ab`; working tree clean except the untracked `sdd/features/` |
-| Document version | 1.0 |
+| Document version | 1.1 |
 | Document date | 2026-12-15 |
-| Status | **Implemented and verified**, not yet committed: branch `feature/task002-list-repositories` (from `3bd69ab`), working tree. Deviations from v0.1 and the verification evidence are in §17. |
-| Parent documents | [SDD.md](../../../SDD.md) v1.1 · [Architecture review](../../../architecture-review.md) rev. 2 |
+| Status | **Implemented and verified.** Committed as `9e1bc78` on branch `feature/task002-list-repositories` (from `3bd69ab`); not yet merged into `develop`. Deviations from v0.1 and the verification evidence are in §17. |
+| Parent documents | [SDD.md](../../../SDD.md) v1.3 · [Architecture review](../../../architecture-review.md) rev. 3 |
 | Diagrams referenced | [Sequence diagrams](../../../architecture/sequence-diagrams.md) · [Component architecture](../../../architecture/component-architecture.md) |
 | Companion | [Implementation plan](implementation-plan.md) |
 
@@ -17,6 +17,7 @@
 |---|---|---|
 | 0.1 | 2026-12-15 | Draft for approval |
 | 1.0 | 2026-12-15 | Implemented. Open questions decided (§16.1). Maximum page size changed from 100 to **35** by the project owner (§17.1, D-01). `RepositoryMapper` created inside `RepositoryTools` instead of injected (D-02). Implementation record added (§17). |
+| 1.1 | 2026-12-15 | Documentation corrections from the architecture review of the branch: commit state (`9e1bc78`); `[Proposed]` section labels changed to `[Implemented]`; `[Verified]` defined as in sdd-workflow §3; T-TOOL-07a/b and T-TOOL-08/08b defined in §14.3; §17.4 row for `GithubMcpServerApplicationTests` corrected. No design change. |
 
 ### How to read this document
 This document uses the labels of the parent SDD:
@@ -24,7 +25,7 @@ This document uses the labels of the parent SDD:
 | Label | Meaning |
 |---|---|
 | **[Implemented]** | Exists in the source code or configuration today |
-| **[Verified]** | Observed at runtime or read in a built artefact |
+| **[Verified]** | Observed by running the built JAR or by live calls (sdd-workflow §3). Unit tests and code reading alone give **[Implemented]**. |
 | **[Limitation]** | A known weakness of the current implementation |
 | **[Proposed]** | Design for this feature. Not implemented. |
 
@@ -34,7 +35,7 @@ It adds one more:
 |---|---|
 | **[Decision needed]** | A design choice this document proposes but that needs the project owner's approval. Each one is listed in §16. |
 
-**Since v1.0:** the design in §5–§11 is implemented as written, except where §17.1 records a deviation. Sections still carry their original **[Proposed]** labels from v0.1 so that the design can be compared with the implementation; §17 is the authority on what was built. Every **[Decision needed]** item was decided on 2026-12-15 (§16.1).
+**Since v1.1:** the design in §5–§11 is implemented as written, except where §17.1 records a deviation. Sections that were **[Proposed]** in v0.1 are now labelled **[Implemented]**; runtime evidence for them is in §17.4. §17 is the authority on what was built. Every **[Decision needed]** item was decided on 2026-12-15 (§16.1).
 
 References such as "SDD §8" point to the parent SDD. `ARCH-nn` points to a finding in the architecture review. `AD-01` and `AD-02` are the accepted architectural decisions in SDD §2.3.
 
@@ -156,7 +157,7 @@ These remain and are listed so that nobody assumes they are fixed: L11 / ARCH-01
 
 ## 5. MCP input contract
 
-### 5.1 Tool declaration [Proposed]
+### 5.1 Tool declaration [Implemented]
 | Attribute | Value |
 |---|---|
 | `name` | `list_repositories` (unchanged) |
@@ -166,7 +167,7 @@ These remain and are listed so that nobody assumes they are fixed: L11 / ARCH-01
 
 **[Verified]** Spring AI 2.0.0 supports these attributes. `javap` on `spring-ai-mcp-annotations-2.0.0.jar` shows `@McpTool` with `name`, `description`, `title`, `annotations` (type `@McpTool.McpAnnotations` with `title`, `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`), `generateOutputSchema` and `metaProvider`. This answers parent SDD open question **A11** and review **Q1** (first half).
 
-### 5.2 Parameters [Proposed]
+### 5.2 Parameters [Implemented]
 | Parameter | JSON type | Java type | Required | Default | Allowed values | Description (as declared) |
 |---|---|---|---|---|---|---|
 | `visibility` | string | `String` | no | `all` | `public`, `private`, `all` (case-insensitive) | Repository visibility filter: public, private, or all. Default all. |
@@ -178,7 +179,7 @@ Notes:
 - `@McpToolParam` in Spring AI 2.0.0 has only `required` and `description` **[Verified]**. The schema therefore cannot declare `enum`, `minimum` or `maximum`. The allowed values are stated in the descriptions and enforced in code (§9).
 - **The `owner` parameter is removed.** This is a breaking change to the tool contract (§12.2, R1). **[Verified]** (plan step 0 and step 7): the framework silently ignores an unknown `owner` argument; `{"owner":"octocat"}` returns the same result as `{}`.
 
-### 5.3 Expected schema in `tools/list` [Proposed]
+### 5.3 Expected schema in `tools/list` [Implemented]
 ```json
 {
   "name": "list_repositories",
@@ -209,7 +210,7 @@ The exact form of an empty `required` list (empty array or absent) depends on th
 
 ## 6. MCP response contract
 
-### 6.1 Envelope [Proposed]
+### 6.1 Envelope [Implemented]
 The tool returns one JSON object, serialised to a string by project code (§11.2). Field order is fixed.
 
 | Field | Type | Meaning |
@@ -224,7 +225,7 @@ The tool returns one JSON object, serialised to a string by project code (§11.2
 
 There is deliberately **no total count**: `/user/repos` does not return one, and computing it would need extra requests (NFR-03).
 
-### 6.2 `RepositorySummary` [Proposed]
+### 6.2 `RepositorySummary` [Implemented]
 The field list is the one proposed in ARCH-04. It is a superset of the list in SDD §16.1 item 2, which resolves the difference between the two documents.
 
 | Field | Type | GitHub source field | Notes |
@@ -294,7 +295,7 @@ The prefix `Error invoking method: listRepositories` and the `\r\n` come from Sp
 
 ## 7. GitHub REST API integration design
 
-### 7.1 Endpoint [Proposed]
+### 7.1 Endpoint [Implemented]
 ```text
 GET /user/repos?visibility={visibility}&affiliation=owner&sort=full_name&direction=asc&per_page={perPage}&page={page}
 ```
@@ -326,7 +327,7 @@ All values in the query string come from fixed allow-lists or validated integers
 
 **[Verified]** The existing live integration test calls `GET /user` with the configured token (`GitHubApiClientIntegrationTest.java` line 31), so the project already uses a user token.
 
-### 7.4 Changes to `GitHubApiClient` [Proposed]
+### 7.4 Changes to `GitHubApiClient` [Implemented]
 The tool needs the `Link` response header, which `get()` drops today (SDD §7.3, ARCH-03). The change is **additive**, so `list_issues`, `get_repository` and `get_issue` are not affected:
 
 | Member | Change |
@@ -337,7 +338,7 @@ The tool needs the `Link` response header, which `get()` drops today (SDD §7.3,
 
 Status mapping, headers sent, timeouts and rate-limit handling are not changed (SDD §13.2). The token is still only used in the `Authorization` request header; `GitHubResponse` carries **response** headers only.
 
-### 7.5 Sequence [Proposed]
+### 7.5 Sequence [Implemented]
 ```mermaid
 sequenceDiagram
     autonumber
@@ -385,7 +386,7 @@ This is the `list_repositories` instance of the generic AD-02 diagram in [sequen
 ### 8.1 Model
 Client-controlled, page-number based, as decided in AD-02. The server never fetches more than one page per call (NFR-03). The client asks for the next page while `hasNextPage` is `true`.
 
-### 8.2 Rules [Proposed]
+### 8.2 Rules [Implemented]
 | Rule | Value |
 |---|---|
 | `page` default | `1` |
@@ -450,7 +451,7 @@ Handled by the existing `GitHubApiClient` mapping (SDD §13.2), unchanged. Expec
 
 `404` is not expected for `/user/repos`. If it occurs, the existing message applies.
 
-### 9.3 Response-parsing errors [Proposed]
+### 9.3 Response-parsing errors [Implemented]
 | Condition | Handling |
 |---|---|
 | Body is not valid JSON, or not a JSON array | `IllegalStateException`: `Unexpected response from GitHub API.` The body is **not** included in the message. |
@@ -497,7 +498,7 @@ ARCH-25 (token sent to any configured base URL) and ARCH-06 (no token check at s
 
 ## 11. Technical component impact
 
-### 11.1 New and changed types [Proposed]
+### 11.1 New and changed types [Implemented]
 | Type | Package | Kind | New or changed | Responsibility |
 |---|---|---|---|---|
 | `GitHubResponse` | `config` | record | New | Status, body and response headers of one GitHub call |
@@ -526,7 +527,7 @@ New packages are under `com.aditya.github.mcp`. `GitHubResponse` stays next to `
 
 The building blocks are written in this order, but `listRepositories` is switched **once**, at the end. Switching it after each stage would publish three different contracts in a row; switching once publishes one. Details in the implementation plan.
 
-### 11.4 Updated class diagram [Proposed]
+### 11.4 Updated class diagram [Implemented, except D-02]
 ```mermaid
 classDiagram
     class RepositoryTools {
@@ -727,7 +728,12 @@ All 9 existing tests in `GitHubApiClientMockTest` must pass **without modificati
 | T-TOOL-04 | Stubbed response with two repositories and a `rel="next"` header → envelope has `itemCount 2`, `hasNextPage true`, effective `page`, `perPage`, `filter` |
 | T-TOOL-05 | Each invalid input → `IllegalArgumentException` with the fixed message, and **no** call to `GitHubApiClient` (`verifyNoInteractions`) |
 | T-TOOL-06 | Stubbed `[]` without `Link` → `items []`, `itemCount 0`, `hasNextPage false` |
-| T-TOOL-07 | Exceptions from `getResponse` propagate unchanged |
+| T-TOOL-07a | Exceptions from `getResponse` propagate unchanged |
+| T-TOOL-07b | A response body that is not a JSON array → `IllegalStateException` with the fixed message `Unexpected response from GitHub API.` |
+| T-TOOL-08 | End to end against a JDK `HttpServer` stub: the request reaching the server is exactly `GET /user/repos?visibility=private&affiliation=owner&sort=full_name&direction=asc&per_page=10&page=2` with `Authorization: Bearer test-token`, and a `rel="next"` `Link` header gives `hasNextPage true` |
+| T-TOOL-08b | Same stub without a `Link` header → `hasNextPage false` |
+
+T-TOOL-07a/b and T-TOOL-08/08b were added during implementation; v1.0 listed only T-TOOL-07 and summarised the rest as "T-TOOL-01..08" in §17.4.
 
 ### 14.4 Contract test
 | ID | Case |
@@ -817,7 +823,7 @@ The project owner approved every proposed answer below on 2026-12-15. One answer
 
 ## 17. Implementation record
 
-Implemented on 2026-12-15 on branch `feature/task002-list-repositories` (created from `feature/task001-project-setup` at `3bd69ab`), following the [implementation plan](implementation-plan.md) v0.2, steps 0–7. **Not yet committed.**
+Implemented on 2026-12-15 on branch `feature/task002-list-repositories` (created from `feature/task001-project-setup` at `3bd69ab`), following the [implementation plan](implementation-plan.md) v0.2, steps 0–7. Committed as `9e1bc78`; not yet merged into `develop` (PR with `Closes #2` pending).
 
 ### 17.1 Deviations from the v0.1 design
 | ID | Design (v0.1) | Implemented | Reason and approval |
@@ -851,7 +857,7 @@ Everything else in §5–§11 is implemented as designed, including the exact en
 |---|---|---|
 | `GitHubApiClientMockTest` (pre-existing, unchanged) | 9 | Status and rate-limit mapping |
 | `GitHubApiClientIntegrationTest` (pre-existing, unchanged) | 1 | Live `GET /user` |
-| `GithubMcpServerApplicationTests` (pre-existing, unchanged) | 1 | Context starts; 4 tools registered |
+| `GithubMcpServerApplicationTests` (pre-existing, unchanged) | 1 | Context starts (`contextLoads`, no assertions). The four-tool check is `ToolContractTest.fourTools`. |
 | `RepositoryToolsBaselineTest` (plan step 1A, unchanged since) | 61 | Exact endpoints, defaults and validation of `list_issues`, `get_repository`, `get_issue` before and after the change |
 | `GitHubApiClientResponseTest` | 21 | T-CLI-01..04, T-SEC-02 |
 | `LinkHeaderTest` | 31 | T-LINK-* |

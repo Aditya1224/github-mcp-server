@@ -3,10 +3,10 @@
 | Item | Value |
 |---|---|
 | Project | `github-mcp-server` 0.0.1 |
-| Branch / state reviewed | `feature/task001-project-setup`, working tree, including the uncommitted rate-limit change in `GitHubApiClient` and the untracked `GitHubApiClientMockTest` |
-| Review revision | 2 |
-| Review date | 2026-12-15 (revision 1: 2026-12-13) |
-| Companion document | [SDD.md](SDD.md) (version 1.1) |
+| Branch / state reviewed | Revision 3: `feature/task002-list-repositories` at `a359e6a` (TASK-002 committed as `9e1bc78`). Revisions 1–2: `feature/task001-project-setup` working tree. |
+| Review revision | 3 |
+| Review date | 2026-12-15 (revision 2: 2026-12-15; revision 1: 2026-12-13) |
+| Companion document | [SDD.md](SDD.md) (version 1.3) |
 | Reviewer role | `github-mcp-architect` agent |
 
 ---
@@ -17,6 +17,7 @@
 |---|---|---|
 | 1 | 2026-12-13 | First review. 20 findings (ARCH-01 to ARCH-20), runtime probe over STDIO. |
 | 2 | 2026-12-15 | Re-verified all 20 findings against the current working tree. **No finding resolved**: all Java sources are unchanged since 2026-12-06 (`GitHubApiClient.java` last modified 2026-12-06 17:35, `RepositoryTools.java` 2026-12-06 14:46), and `git diff` shows the same uncommitted rate-limit change reviewed in revision 1. Line references re-checked. 4 findings **CHANGED** (ARCH-03, ARCH-07, ARCH-11, ARCH-19). 5 findings **NEW** (ARCH-21 to ARCH-25). Added a status column and a status marker on every finding. |
+| 3 | 2026-12-15 | Re-checked against the TASK-002 commit (`9e1bc78`) by reading the source and running `./mvnw test` (234 tests, 0 failures). TASK-002 resolves six findings **for `list_repositories` only**: ARCH-02, ARCH-03, ARCH-04, ARCH-05 (partly), ARCH-07, ARCH-11 (partly). They stay open for `get_repository`, `list_issues` and `get_issue`. ARCH-19 updated: the code is committed and `README.md` written; the `.gitignore` items remain. ARCH-17 line reference updated. Q1 closed, Q5 obsolete. No new ARCH number claimed (sdd-workflow §6.5). No runtime probe in this revision; runtime evidence for TASK-002 is in the feature SDD §17.4. |
 
 ### Status markers
 
@@ -25,7 +26,8 @@
 | **NEW** | First reported in this revision |
 | **CHANGED** | Still valid; evidence, severity or recommendation changed (the finding says what changed) |
 | **UNCHANGED** | Re-verified against current code; still valid as written in revision 1 |
-| **RESOLVED** | No longer present in the code (none in this revision) |
+| **PARTLY RESOLVED** | Fixed for some tools or parts; the finding says which remain (rev. 3) |
+| **RESOLVED** | No longer present in the code (none so far) |
 
 ### Evidence types
 
@@ -59,33 +61,33 @@ Since revision 1 nothing has been fixed. Revision 2 adds smaller observations on
 
 ### 1.2 Findings index
 
-| ID | Title | Severity | Component | Priority | Status (rev. 2) |
-|---|---|---|---|---|---|
-| ARCH-01 | Log output is written to the STDIO protocol channel | High | `application.yml` / logging | P1 | UNCHANGED |
-| ARCH-02 | Read-only tools advertised as destructive | Medium | `RepositoryTools` | P1 | UNCHANGED |
-| ARCH-03 | List results silently cut off at 100 | High | `RepositoryTools` | P1 | CHANGED |
-| ARCH-04 | Raw, unbounded GitHub payloads returned to the model | High | `RepositoryTools`, `GitHubApiClient` | P1 | UNCHANGED |
-| ARCH-05 | Untrusted GitHub content passed to the model unchanged (prompt injection) | Medium | `RepositoryTools` | P2 | UNCHANGED |
-| ARCH-06 | Missing token not detected at startup | Medium | `GitHubProperties` | P1 | UNCHANGED |
-| ARCH-07 | Tool descriptions say "public"; behaviour does not match decision AD-01 | Medium | `RepositoryTools` | P2 | CHANGED |
-| ARCH-08 | `list_issues` returns pull requests as issues | Medium | `RepositoryTools.listIssues` | P2 | UNCHANGED |
-| ARCH-09 | Error contract loses GitHub detail and exposes Java internals | Medium | `GitHubApiClient`, framework | P2 | UNCHANGED |
-| ARCH-10 | Input validation duplicated, with different rules | Medium | `RepositoryTools` | P2 | UNCHANGED |
-| ARCH-11 | No tests for the tool layer or the MCP contract; client branches untested | Medium | `src/test` | P1 | CHANGED |
-| ARCH-12 | Integration test tied to one GitHub account | Low | `GitHubApiClientIntegrationTest` | P3 | UNCHANGED |
-| ARCH-13 | Every build waits 30 s for the test JVM to exit | Low | `GithubMcpServerApplicationTests` | P3 | UNCHANGED |
-| ARCH-14 | Only HTTP 200 counts as success; redirects not followed | Low | `GitHubApiClient` | P3 | UNCHANGED |
-| ARCH-15 | Client class in `config` package, with no abstraction | Low | `config` package | P3 | UNCHANGED |
-| ARCH-16 | Declared but unused dependencies | Low | `pom.xml` | P3 | UNCHANGED |
-| ARCH-17 | Locale-sensitive `toLowerCase()` | Low | `RepositoryTools.listIssues` | P3 | UNCHANGED |
-| ARCH-18 | Server advertises capabilities it does not provide | Informational | MCP auto-configuration | P3 | UNCHANGED |
-| ARCH-19 | Key code uncommitted; client registration not portable; local settings not ignored | Informational | Repository / `.mcp.json` / `.gitignore` | P2 | CHANGED |
-| ARCH-20 | Synchronous, single-client design | Informational | Architecture | — | UNCHANGED |
-| ARCH-21 | No retry or backoff for transient failures | Low | `GitHubApiClient` | P3 | NEW |
-| ARCH-22 | No application-level logging or diagnostics | Low | All `src/main` classes | P2 | NEW |
-| ARCH-23 | Log file path depends on the launching process's working directory | Low | `application.yml`, `.mcp.json` | P3 | NEW |
-| ARCH-24 | `Retry-After` assumed to be in seconds | Informational | `GitHubApiClient.createRateLimitException` | P3 | NEW |
-| ARCH-25 | Token sent to any configured base URL, including plain HTTP | Low | `GitHubApiClient`, `GitHubProperties` | P3 | NEW |
+| ID | Title | Severity | Component | Priority | Status (rev. 2) | Status (rev. 3) |
+|---|---|---|---|---|---|---|
+| ARCH-01 | Log output is written to the STDIO protocol channel | High | `application.yml` / logging | P1 | UNCHANGED | UNCHANGED |
+| ARCH-02 | Read-only tools advertised as destructive | Medium | `RepositoryTools` | P1 | UNCHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
+| ARCH-03 | List results silently cut off at 100 | High | `RepositoryTools` | P1 | CHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
+| ARCH-04 | Raw, unbounded GitHub payloads returned to the model | High | `RepositoryTools`, `GitHubApiClient` | P1 | UNCHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
+| ARCH-05 | Untrusted GitHub content passed to the model unchanged (prompt injection) | Medium | `RepositoryTools` | P2 | UNCHANGED | PARTLY RESOLVED (`list_repositories` warns; other tools open) |
+| ARCH-06 | Missing token not detected at startup | Medium | `GitHubProperties` | P1 | UNCHANGED | UNCHANGED |
+| ARCH-07 | Tool descriptions say "public"; behaviour does not match decision AD-01 | Medium | `RepositoryTools` | P2 | CHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
+| ARCH-08 | `list_issues` returns pull requests as issues | Medium | `RepositoryTools.listIssues` | P2 | UNCHANGED | UNCHANGED |
+| ARCH-09 | Error contract loses GitHub detail and exposes Java internals | Medium | `GitHubApiClient`, framework | P2 | UNCHANGED | UNCHANGED |
+| ARCH-10 | Input validation duplicated, with different rules | Medium | `RepositoryTools` | P2 | UNCHANGED | UNCHANGED |
+| ARCH-11 | No tests for the tool layer or the MCP contract; client branches untested | Medium | `src/test` | P1 | CHANGED | PARTLY RESOLVED (tool and contract tests added) |
+| ARCH-12 | Integration test tied to one GitHub account | Low | `GitHubApiClientIntegrationTest` | P3 | UNCHANGED | UNCHANGED |
+| ARCH-13 | Every build waits 30 s for the test JVM to exit | Low | `GithubMcpServerApplicationTests` | P3 | UNCHANGED | UNCHANGED |
+| ARCH-14 | Only HTTP 200 counts as success; redirects not followed | Low | `GitHubApiClient` | P3 | UNCHANGED | UNCHANGED |
+| ARCH-15 | Client class in `config` package, with no abstraction | Low | `config` package | P3 | UNCHANGED | UNCHANGED |
+| ARCH-16 | Declared but unused dependencies | Low | `pom.xml` | P3 | UNCHANGED | UNCHANGED |
+| ARCH-17 | Locale-sensitive `toLowerCase()` | Low | `RepositoryTools.listIssues` | P3 | UNCHANGED | CHANGED |
+| ARCH-18 | Server advertises capabilities it does not provide | Informational | MCP auto-configuration | P3 | UNCHANGED | UNCHANGED |
+| ARCH-19 | Key code uncommitted; client registration not portable; local settings not ignored | Informational | Repository / `.mcp.json` / `.gitignore` | P2 | CHANGED | CHANGED |
+| ARCH-20 | Synchronous, single-client design | Informational | Architecture | — | UNCHANGED | UNCHANGED |
+| ARCH-21 | No retry or backoff for transient failures | Low | `GitHubApiClient` | P3 | NEW | UNCHANGED |
+| ARCH-22 | No application-level logging or diagnostics | Low | All `src/main` classes | P2 | NEW | UNCHANGED |
+| ARCH-23 | Log file path depends on the launching process's working directory | Low | `application.yml`, `.mcp.json` | P3 | NEW | UNCHANGED |
+| ARCH-24 | `Retry-After` assumed to be in seconds | Informational | `GitHubApiClient.createRateLimitException` | P3 | NEW | UNCHANGED |
+| ARCH-25 | Token sent to any configured base URL, including plain HTTP | Low | `GitHubApiClient`, `GitHubProperties` | P3 | NEW | UNCHANGED |
 
 **Priority key.** P1: fix in the next iteration. P2: plan soon. P3: backlog.
 
@@ -162,6 +164,8 @@ Send console logging to stderr, or turn it off and keep the file appender: for e
 
 **Status: UNCHANGED** (re-verified: `@McpTool` declarations unchanged)
 
+**Status (rev. 3): PARTLY RESOLVED.** `list_repositories` declares `readOnlyHint = true`, `destructiveHint = false`, `idempotentHint = true`, `openWorldHint = true` and a title (TASK-002, pinned by `ToolContractTest`). `get_repository`, `list_issues` and `get_issue` still declare no annotations.
+
 | Field | Detail |
 |---|---|
 | Severity | **Medium** |
@@ -188,6 +192,8 @@ Set `readOnlyHint = true`, `destructiveHint = false`, `idempotentHint = true`, `
 
 **Status: CHANGED**. Code and severity unchanged. The recommendation now follows decision **AD-02** (client-controlled pagination with a server-enforced maximum page size, SDD §2.3) instead of offering two options.
 
+**Status (rev. 3): PARTLY RESOLVED.** `list_repositories` implements AD-02: optional `page` and `perPage` (default 30, maximum 35, larger values rejected) and `hasNextPage` from `Link: rel="next"` (TASK-002). `list_issues` still sends `per_page=100` and returns the first page only.
+
 | Field | Detail |
 |---|---|
 | Severity | **High** |
@@ -211,6 +217,8 @@ Per AD-02: add optional `page` and `perPage` parameters to `list_repositories` a
 
 **Status: UNCHANGED**
 
+**Status (rev. 3): PARTLY RESOLVED.** `list_repositories` returns a compact `RepositorySummary` page (8 fields per item; live 59.2 KB → 2.9 KB for 11 repositories, feature SDD §17.4). `get_repository`, `list_issues` and `get_issue` still return raw GitHub JSON.
+
 | Field | Detail |
 |---|---|
 | Severity | **High** |
@@ -232,6 +240,8 @@ Map responses to compact records, for example `RepositorySummary(name, fullName,
 ### ARCH-05: Untrusted GitHub content passed to the model unchanged (prompt injection)
 
 **Status: UNCHANGED**
+
+**Status (rev. 3): PARTLY RESOLVED.** `list_repositories` returns one free-text field (`description`), and its tool description says that descriptions are untrusted. The other three tools still pass issue bodies and descriptions through without a warning.
 
 | Field | Detail |
 |---|---|
@@ -276,6 +286,8 @@ Add `@Validated` to `GitHubProperties` with `@NotBlank` on `token` and `baseUrl`
 ### ARCH-07: Tool descriptions say "public"; behaviour does not match decision AD-01
 
 **Status: CHANGED**. Revision 1 asked for a scope decision. That decision is now recorded as **AD-01** (public and private repositories the token can see, with accurate descriptions; SDD §2.3). The recommendation is narrowed accordingly and the title updated. Code and severity unchanged.
+
+**Status (rev. 3): PARTLY RESOLVED.** The `list_repositories` description states its real scope (the token owner's own public and private repositories). `get_repository` still says "public" (`RepositoryTools.java` line 101); `list_issues` and `get_issue` do not state their scope.
 
 | Field | Detail |
 |---|---|
@@ -374,6 +386,8 @@ Extract one `GitHubInputValidator` (or value types `OwnerName`, `RepoName`) with
 ### ARCH-11: No tests for the tool layer or the MCP contract; client branches untested
 
 **Status: CHANGED**. Code unchanged. Evidence extended in revision 2 with the specific untested branches of `GitHubApiClient` and a duplicated test.
+
+**Status (rev. 3): PARTLY RESOLVED.** TASK-002 added tool-layer tests (`RepositoryToolsTest`, `RepositoryToolsBaselineTest`), a contract test reading `McpSyncServer.listTools()` (`ToolContractTest`) and client tests for `getResponse` and the request headers (`GitHubApiClientResponseTest`). The other three tools' default annotations are not pinned by an assertion, and two contract tests have no test ID.
 
 | Field | Detail |
 |---|---|
@@ -518,6 +532,8 @@ Use validation as in ARCH-06 and ARCH-10. Either use Lombok or remove it *(pom c
 
 **Status: UNCHANGED**
 
+**Status (rev. 3): CHANGED.** Still valid; the line moved to `RepositoryTools.java` line 177. It is the only case conversion in `src/main` without `Locale.ROOT`.
+
 | Field | Detail |
 |---|---|
 | Severity | **Low** |
@@ -525,7 +541,7 @@ Use validation as in ARCH-06 and ARCH-10. Either use Lombok or remove it *(pom c
 | Priority | P3 |
 
 **Evidence**
-`RepositoryTools.java` line 132: `state = state.trim().toLowerCase();`. By contrast `GitHubApiClient.java` line 108 uses `toLowerCase(Locale.ROOT)`.
+`RepositoryTools.java` line 132 (rev. 3: line 177): `state = state.trim().toLowerCase();`. By contrast `GitHubApiClient.java` line 108 uses `toLowerCase(Locale.ROOT)`.
 
 **Technical impact**
 Under a Turkish default locale, `"OPEN".toLowerCase()` is not `"open"`, so valid input is rejected.
@@ -559,6 +575,8 @@ Disable unused capabilities through Spring AI server properties *(configuration 
 ### ARCH-19: Key code uncommitted; client registration not portable; local settings not ignored
 
 **Status: CHANGED**. Still valid. Evidence extended in revision 2: `.gitignore` does not exclude `.claude/settings.local.json`; `README.md` still contains only a title.
+
+**Status (rev. 3): CHANGED.** The rate-limit code and its test are committed (TASK-001), TASK-002 is committed as `9e1bc78`, and `README.md` documents build and registration. Still open: `.gitignore` has no entry for `.claude/settings.local.json` (it is ignored only by a per-user global ignore file), the entry ` .vscode/` has a leading space so it does not match, and `.mcp.json` still uses an absolute path to the JAR.
 
 | Field | Detail |
 |---|---|
@@ -777,16 +795,26 @@ These are **not yet** in SDD v1.1. Apply them through the `sdd-update` skill whe
 | §15 Limitations | No application-level logging (ARCH-22) |
 | §14 Testing | Specific untested `GitHubApiClient` branches and the duplicate 403 test (ARCH-11) |
 
+### 7.3 Revision 3: state of the SDD
+
+SDD v1.2 and v1.3 already record the per-tool partial resolutions of ARCH-02, -03, -04, -05, -07 and -11 for `list_repositories`, and v1.3 corrects the git state. Still to do:
+
+| SDD area | Item |
+|---|---|
+| §15 Limitations | ARCH-21 to ARCH-25 from §7.2 are not yet in §15 |
+| §15 Limitations, L20 | Lost replies with concurrent requests has no review ID. Reserve an `ARCH-nn` on `develop` with a one-line "Proposed" entry before adding the finding (sdd-workflow §6.5) |
+| §13 Error handling | The raw `Retry-After` value is copied into the error text the model sees (related to ARCH-24); parse it or fall back to 60 seconds |
+
 ---
 
 ## 8. Assumptions and open questions
 
 | # | Item | Type |
 |---|---|---|
-| Q1 | Exact tool-annotation attribute names on Spring AI 2.0.0 `@McpTool` (ARCH-02) and the effect of `spring.ai.mcp.server.stdio=false` in tests (ARCH-13) need checking against the framework. | Open question |
+| Q1 | Exact tool-annotation attribute names on Spring AI 2.0.0 `@McpTool` (ARCH-02) and the effect of `spring.ai.mcp.server.stdio=false` in tests (ARCH-13) need checking against the framework. | **Annotation names resolved (rev. 3):** `title` and `annotations = @McpTool.McpAnnotations(...)`, used on `list_repositories` (SDD A11). The ARCH-13 part is still open. |
 | Q2 | Intended data scope (ARCH-07). | **Decided:** AD-01 (SDD §2.3) |
 | Q3 | Pagination model (ARCH-03). | **Decided:** AD-02 (SDD §2.3) |
 | Q4 | Runtime evidence comes from the revision 1 probe of `target/github-mcp-server-0.0.1.jar`. It was not re-collected in revision 2. It is assumed still valid because no source or configuration file has changed since 2026-12-06. The JAR's own timestamp (1980-02-01, a reproducible-build value) cannot confirm when it was built. | Assumption |
-| Q5 | Whether `type=public` is a supported value for `GET /users/{owner}/repos` was not checked; under AD-01, `list_repositories` cannot list private repositories through this endpoint at all. | Unverified |
+| Q5 | Whether `type=public` is a supported value for `GET /users/{owner}/repos` was not checked; under AD-01, `list_repositories` cannot list private repositories through this endpoint at all. | **Obsolete (rev. 3):** `list_repositories` now uses `GET /user/repos` (SDD A9). |
 | Q6 | Severity ratings assume local, single-user use with Claude Code. They would rise for shared or remote deployment. | Assumption |
 | Q7 | Whether Spring Boot 4.1.2 binds `GITHUB_API_BASE_URL` to `github.api.base-url` through relaxed binding (ARCH-25) follows standard Spring Boot behaviour but was not tested in this project. | Assumption |

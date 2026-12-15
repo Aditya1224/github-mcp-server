@@ -4,8 +4,8 @@
 |---|---|
 | Project | `github-mcp-server` (Maven `com.aditya:github-mcp-server:0.0.1`) |
 | Description in `pom.xml` | GitHub Requirements Engineering MCP Server |
-| Branch analysed | `feature/task002-list-repositories` (working tree: commit `3bd69ab` plus the uncommitted TASK-002 changes) |
-| Document version | 1.2 |
+| Branch analysed | `feature/task002-list-repositories` at `a359e6a` (TASK-002 code committed as `9e1bc78`; not yet merged into `develop`) |
+| Document version | 1.3 |
 | Document date | 2026-12-15 |
 | Related documents | [Architecture review](architecture-review.md) (finding IDs `ARCH-nn`) · Feature SDD [TASK-002 repository listing](features/repository-listing/TASK-002/SDD.md) and its [implementation plan](features/repository-listing/TASK-002/implementation-plan.md) |
 | Diagrams | [Architecture decisions](architecture/architecture-decisions.md) · [System architecture](architecture/system-architecture.md) · [Component architecture](architecture/component-architecture.md) · [Sequence diagrams](architecture/sequence-diagrams.md) |
@@ -16,6 +16,7 @@
 | 1.0 | 2026-12-13 | First version, based on reading the source code |
 | 1.1 | 2026-12-13 | Added runtime-verified behaviour from the architecture review; resolved open questions A2–A4; added architectural decisions AD-01 (repository access) and AD-02 (pagination); added status labels |
 | 1.2 | 2026-12-15 | TASK-002: `list_repositories` now lists the authenticated user's own repositories through `GET /user/repos`, with visibility filter, pagination (default 30, maximum 35), compact results, and read-only annotations. AD-01 and AD-02 implemented for this tool; A9, A10, A11 resolved. New components, tests (234) and live verification added. New limitations L20–L22; A12 added. |
+| 1.3 | 2026-12-15 | Documentation corrections from the architecture review of the branch: git state (TASK-002 committed as `9e1bc78`, `.mcp.json` and `sdd/` tracked, rate-limit code committed in TASK-001); §10.2 token row relabelled `[Implemented]` with the live part marked separately; A5 closed. No design change. |
 
 ### How to read this document
 Every statement about the system has one of four statuses. Where it matters, the status is shown as a label.
@@ -46,9 +47,10 @@ The application is a Spring Boot command-line process with no web server. It exp
 | Item | Git state |
 |---|---|
 | TASK-001: project, `GitHubApiClient` with rate-limit detection, `GitHubApiClientMockTest`, `.mcp.json`, `.vscode/`, `HELP.md`, `sdd/SDD.md`, review and diagrams | Committed (up to `3bd69ab`) |
-| TASK-002: changes to `GitHubApiClient` and `RepositoryTools`; new `GitHubResponse`, `pagination` and `repository` packages; 8 new test classes; `sdd/features/` | **Uncommitted** on branch `feature/task002-list-repositories` (feature SDD §17.3) |
+| TASK-002: changes to `GitHubApiClient` and `RepositoryTools`; new `GitHubResponse`, `pagination` and `repository` packages; 8 new test classes | Committed as `9e1bc78` on branch `feature/task002-list-repositories` (feature SDD §17.3); not yet merged into `develop` |
+| SDD restructure, rules, templates, traceability (`sdd/features/`, `.claude/`) | Committed (`8c6118c` to `a359e6a`) on the same branch |
 
-This document describes the working tree, so it includes the uncommitted TASK-002 changes. Statements marked **[Verified]** for TASK-002 were observed with a JAR built from this working tree (§14.3.2). Earlier **[Verified]** statements come from the architecture-review probe of the TASK-001 build and are kept where the behaviour is unchanged.
+Statements marked **[Verified]** for TASK-002 were observed with a JAR built from the TASK-002 working tree just before it was committed as `9e1bc78` (§14.3.2). Earlier **[Verified]** statements come from the architecture-review probe of the TASK-001 build and are kept where the behaviour is unchanged.
 
 ### 1.5 Glossary
 | Term | Meaning |
@@ -212,8 +214,8 @@ See [architecture/component-architecture.md](architecture/component-architecture
 github-mcp-server/
 ├── pom.xml
 ├── mvnw, mvnw.cmd, .mvn/wrapper/
-├── .mcp.json                         # local MCP client registration (untracked)
-├── sdd/                              # this documentation (untracked)
+├── .mcp.json                         # local MCP client registration
+├── sdd/                              # this documentation
 ├── src/main/java/com/aditya/github/mcp/
 │   ├── GithubMcpServerApplication.java
 │   ├── config/
@@ -580,7 +582,7 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
 | Repository visibility | `/user/repos?visibility=…&affiliation=owner` lists the token owner's own public and private repositories. `/repos/...` endpoints return whatever the token can see. |
 | Retries / backoff | Not implemented. Rate limits are detected and reported, but not retried. |
 | Conditional requests (ETag) | Not implemented |
-| Rate-limit detection | Implemented (uncommitted, but included in the built JAR): see section 13 and [sequence-diagrams.md §4](architecture/sequence-diagrams.md#4-rate-limit-decision-githubapiclient) |
+| Rate-limit detection | Implemented (committed in TASK-001): see section 13 and [sequence-diagrams.md §4](architecture/sequence-diagrams.md#4-rate-limit-decision-githubapiclient) |
 | URL encoding | Not applied. Input checks limit values to safe characters, which stops path and query injection for the current tools. `list_repositories` puts only allow-listed values and validated integers in the URL. |
 
 ---
@@ -603,7 +605,7 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
 | Token in exception messages | No: messages contain only the status, headers and fixed text |
 | `.gitignore` protects `.env`, `.env.*`, `*.pem`, `*.key`, `logs/` | Yes |
 | Test token | `GitHubApiClientMockTest` and the TASK-002 stub-server tests use the literal `"test-token"` against a local server, which is harmless |
-| Token in tool results and errors | **[Verified]** by tests (TASK-002, T-SEC-01, T-SEC-02): `"test-token"` is absent from `list_repositories` results and from error messages for 401, 403, 404, 422, 429 and 500; and live with an invalid token |
+| Token in tool results and errors | **[Implemented]**, checked by tests (TASK-002, T-SEC-01, T-SEC-02): `"test-token"` is absent from `list_repositories` results and from error messages for 401, 403, 404, 422, 429 and 500. **[Verified]** live for the invalid-token (401) message only. |
 
 ### 10.3 Security observations
 1. **[Verified] No fail-fast check on the token.** With `GITHUB_TOKEN` removed from the environment, the server **started normally** (`Started GithubMcpServerApplication in 3.677 seconds`) and answered `initialize`. Nothing checks the token at startup. The failure only appears on the first tool call, as an authentication error from GitHub. The 401 itself was not observed, because the probe made no GitHub calls; it is the expected result based on the code.
@@ -741,7 +743,7 @@ During the architecture review, the built JAR was run as a child process. The `l
 | Schema required check | `get_issue` without `issueNumber` | `isError: true`, schema validation message |
 | Stream content | all of the above | stdout: 20 lines, of which 14 were logs; stderr: empty (§11.1) |
 | Startup without token | `GITHUB_TOKEN` removed; `initialize` | Started normally and answered |
-| Build content | Inspect `GitHubApiClient.class` in the JAR | Contains the uncommitted rate-limit code |
+| Build content | Inspect `GitHubApiClient.class` in the JAR | Contains the rate-limit code (uncommitted at the time of the probe; committed since) |
 
 These checks are **not automated**. If the system changes, the results could become wrong without any test failing. Since TASK-002, the `tools/list` part (names, schemas, annotations) is also checked on every build by `ToolContractTest`.
 
@@ -867,7 +869,7 @@ Each item is grounded in the current code. Items marked **[Verified]** were conf
 | A2 | How Spring AI 2.0.0 turns thrown exceptions into MCP responses | Open question | **Resolved (v1.1):** tool result with `isError: true` and the text `Error invoking method: <method>\r\n<message>` (§13.1) |
 | A3 | Startup behaviour when `GITHUB_TOKEN` is completely undefined | Open question | **Resolved (v1.1):** the server starts normally (§10.3) |
 | A4 | Whether Spring AI 2.0.0 STDIO mode sends console logging away from stdout | Open question | **Resolved (v1.1):** it does not; logs appear on stdout (§11.1) |
-| A5 | The uncommitted rate-limit code and the untracked mock test are treated as part of the design. | Assumption | Open. The built JAR includes the code. |
+| A5 | The uncommitted rate-limit code and the untracked mock test are treated as part of the design. | Assumption | **Closed (v1.3):** both are committed (TASK-001). |
 | A6 | The token's type and scopes are not known from the repository. | Unknown | Open. More important under AD-01. The TASK-002 live checks show it is a user token that sees 11 owned repositories and no private ones. |
 | A7 | How the framework handles a missing or non-integer `issueNumber` | Open question (v1.0 §8) | **Resolved (v1.1):** rejected by JSON-schema checking before the method runs (§8, `get_issue`) |
 | A8 | The runtime results in §14.3 come from one manual run on the author's machine, with the JAR built from the working tree. | Assumption | Open |

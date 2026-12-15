@@ -3,10 +3,10 @@
 | Item | Value |
 |---|---|
 | Feature SDD | [SDD.md](SDD.md) (version 1.0, implemented) |
-| Parent documents | [SDD.md](../../../SDD.md) v1.1 · [Architecture review](../../../architecture-review.md) rev. 2 |
+| Parent documents | [SDD.md](../../../SDD.md) v1.3 · [Architecture review](../../../architecture-review.md) rev. 3 |
 | Plan version | 0.3 |
 | Document date | 2026-12-15 |
-| Status | **Steps 0–8 done** (2026-12-15); every step was approved by the project owner before it started. Not yet committed (rule R-6). Results: feature SDD §17. |
+| Status | **Steps 0–8 done** (2026-12-15); every step was approved by the project owner before it started. Committed as `9e1bc78` (rule R-6); not yet merged into `develop`. Results: feature SDD §17. |
 
 ### Change history
 | Version | Date | Change |

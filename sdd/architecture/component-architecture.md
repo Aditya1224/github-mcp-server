@@ -196,4 +196,4 @@ flowchart LR
     config --> springboot["org.springframework.boot / stereotype"]
 ```
 
-Dependencies point one way: `tools` depends on `config`, `repository` and `pagination`; `repository` depends on `pagination`; `pagination` depends only on the JDK (`HttpHeaders`). There are no cycles. **[Verified]** by code check in TASK-002 (feature SDD AC-19).
+Dependencies point one way: `tools` depends on `config`, `repository` and `pagination`; `repository` depends on `pagination`; `pagination` depends only on the JDK (`HttpHeaders`). There are no cycles. **[Implemented]**, checked by reading the imports in TASK-002 (feature SDD AC-19).
