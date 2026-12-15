@@ -10,7 +10,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import java.net.http.HttpHeaders;
 import java.util.Locale;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +24,7 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.aditya.github.mcp.github.GitHubApiClient;
+import com.aditya.github.mcp.github.GitHubResponse;
 
 /**
  * Baseline regression tests (TASK-002, implementation plan step 1A).
@@ -38,6 +41,12 @@ import com.aditya.github.mcp.github.GitHubApiClient;
 class IssueToolsBaselineTest {
 
     private static final String RESPONSE = "{\"marker\":\"baseline\"}";
+
+    // TASK-007: list_issues reads headers through getResponse and returns a compact page.
+    private static final GitHubResponse EMPTY_LIST =
+            new GitHubResponse(200, "[]", HttpHeaders.of(Map.of(), (name, value) -> true));
+    private static final String EMPTY_OPEN_PAGE = "{\"items\":[],\"pagination\":{\"page\":1,\"perPage\":30,"
+            + "\"itemCount\":0,\"hasNextPage\":false},\"filter\":{\"state\":\"open\"},\"excludedPullRequests\":0}";
 
     private static final String OWNER_39 = "a".repeat(39);
     private static final String OWNER_40 = "a".repeat(40);
@@ -56,11 +65,17 @@ class IssueToolsBaselineTest {
     void setUp() {
         client = mock(GitHubApiClient.class);
         when(client.get(anyString())).thenReturn(RESPONSE);
+        when(client.getResponse(anyString())).thenReturn(EMPTY_LIST);
         tools = new IssueTools(client);
     }
 
     private void assertSingleCall(String expectedEndpoint) {
         verify(client).get(expectedEndpoint);
+        verifyNoMoreInteractions(client);
+    }
+
+    private void assertSingleListCall(String expectedEndpoint) {
+        verify(client).getResponse(expectedEndpoint);
         verifyNoMoreInteractions(client);
     }
 
@@ -73,44 +88,44 @@ class IssueToolsBaselineTest {
     class ListIssues {
 
         @Test
-        @DisplayName("B-LI-01 null state defaults to open, per_page=100, response passed through")
+        @DisplayName("B-LI-01 null state defaults to open, per_page=30 and page=1, compact result (TASK-007)")
         void nullStateDefaultsToOpen() {
-            String result = tools.listIssues("o", "r", null);
+            String result = tools.listIssues("o", "r", null, null, null);
 
-            assertEquals(RESPONSE, result);
-            assertSingleCall("/repos/o/r/issues?state=open&per_page=100");
+            assertEquals(EMPTY_OPEN_PAGE, result);
+            assertSingleListCall("/repos/o/r/issues?state=open&per_page=30&page=1");
         }
 
         @ParameterizedTest
         @ValueSource(strings = {"", "   "})
         @DisplayName("B-LI-02 empty or blank state defaults to open")
         void blankStateDefaultsToOpen(String state) {
-            tools.listIssues("o", "r", state);
+            tools.listIssues("o", "r", state, null, null);
 
-            assertSingleCall("/repos/o/r/issues?state=open&per_page=100");
+            assertSingleListCall("/repos/o/r/issues?state=open&per_page=30&page=1");
         }
 
         @ParameterizedTest
         @ValueSource(strings = {"open", "closed", "all"})
         @DisplayName("B-LI-03 allowed states are sent unchanged")
         void allowedStates(String state) {
-            tools.listIssues("o", "r", state);
+            tools.listIssues("o", "r", state, null, null);
 
-            assertSingleCall("/repos/o/r/issues?state=" + state + "&per_page=100");
+            assertSingleListCall("/repos/o/r/issues?state=" + state + "&per_page=30&page=1");
         }
 
         @Test
-        @DisplayName("B-LI-04 state is trimmed and lower-cased (run under Locale.ROOT)")
+        @DisplayName("B-LI-04 state is trimmed and lower-cased with Locale.ROOT (run under a Turkish default locale, TASK-007)")
         void stateTrimmedAndLowerCased() {
             Locale previous = Locale.getDefault();
-            Locale.setDefault(Locale.ROOT);
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"));
             try {
-                tools.listIssues("o", "r", " CLOSED ");
+                tools.listIssues("o", "r", " CLOSED ", null, null);
             } finally {
                 Locale.setDefault(previous);
             }
 
-            assertSingleCall("/repos/o/r/issues?state=closed&per_page=100");
+            assertSingleListCall("/repos/o/r/issues?state=closed&per_page=30&page=1");
         }
 
         @ParameterizedTest
@@ -118,7 +133,7 @@ class IssueToolsBaselineTest {
         @DisplayName("B-LI-05 other states are rejected before any GitHub call")
         void invalidStateRejected(String state) {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                    () -> tools.listIssues("o", "r", state));
+                    () -> tools.listIssues("o", "r", state, null, null));
 
             assertEquals(MSG_STATE, ex.getMessage());
             verifyNoInteractions(client);
@@ -127,9 +142,9 @@ class IssueToolsBaselineTest {
         @Test
         @DisplayName("B-LI-06 owner and repo are trimmed")
         void ownerAndRepoTrimmed() {
-            tools.listIssues(" o ", " r ", null);
+            tools.listIssues(" o ", " r ", null, null, null);
 
-            assertSingleCall("/repos/o/r/issues?state=open&per_page=100");
+            assertSingleListCall("/repos/o/r/issues?state=open&per_page=30&page=1");
         }
 
         @ParameterizedTest
@@ -138,7 +153,7 @@ class IssueToolsBaselineTest {
         @DisplayName("B-LI-07a missing owner is rejected")
         void missingOwnerRejected(String owner) {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                    () -> tools.listIssues(owner, "r", null));
+                    () -> tools.listIssues(owner, "r", null, null, null));
 
             assertEquals(MSG_REQUIRED, ex.getMessage());
             verifyNoInteractions(client);
@@ -150,7 +165,7 @@ class IssueToolsBaselineTest {
         @DisplayName("B-LI-07b missing repo is rejected")
         void missingRepoRejected(String repo) {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                    () -> tools.listIssues("o", repo, null));
+                    () -> tools.listIssues("o", repo, null, null, null));
 
             assertEquals(MSG_REQUIRED, ex.getMessage());
             verifyNoInteractions(client);
@@ -166,7 +181,7 @@ class IssueToolsBaselineTest {
         @DisplayName("B-LI-08a owner or repo with disallowed characters is rejected")
         void disallowedCharactersRejected(String owner, String repo) {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                    () -> tools.listIssues(owner, repo, null));
+                    () -> tools.listIssues(owner, repo, null, null, null));
 
             assertEquals(MSG_INVALID, ex.getMessage());
             verifyNoInteractions(client);
@@ -176,36 +191,36 @@ class IssueToolsBaselineTest {
         @DisplayName("B-LI-08b owner of 40 characters and repo of 101 characters are rejected")
         void tooLongRejected() {
             assertEquals(MSG_INVALID, assertThrows(IllegalArgumentException.class,
-                    () -> tools.listIssues(OWNER_40, "r", null)).getMessage());
+                    () -> tools.listIssues(OWNER_40, "r", null, null, null)).getMessage());
             assertEquals(MSG_INVALID, assertThrows(IllegalArgumentException.class,
-                    () -> tools.listIssues("o", REPO_101, null)).getMessage());
+                    () -> tools.listIssues("o", REPO_101, null, null, null)).getMessage());
             verifyNoInteractions(client);
         }
 
         @Test
         @DisplayName("B-LI-09 boundary lengths and allowed repo characters are accepted")
         void boundariesAccepted() {
-            tools.listIssues(OWNER_39, REPO_100, null);
-            tools.listIssues("o", "my.repo_name-1", null);
+            tools.listIssues(OWNER_39, REPO_100, null, null, null);
+            tools.listIssues("o", "my.repo_name-1", null, null, null);
 
-            verify(client).get("/repos/" + OWNER_39 + "/" + REPO_100 + "/issues?state=open&per_page=100");
-            verify(client).get("/repos/o/my.repo_name-1/issues?state=open&per_page=100");
+            verify(client).getResponse("/repos/" + OWNER_39 + "/" + REPO_100 + "/issues?state=open&per_page=30&page=1");
+            verify(client).getResponse("/repos/o/my.repo_name-1/issues?state=open&per_page=30&page=1");
             verifyNoMoreInteractions(client);
         }
 
         @Test
         @DisplayName("B-LI-10 owner '-bad-' is accepted (pins current behaviour, ARCH-10)")
         void lenientOwnerRuleAccepted() {
-            tools.listIssues("-bad-", "r", null);
+            tools.listIssues("-bad-", "r", null, null, null);
 
-            assertSingleCall("/repos/-bad-/r/issues?state=open&per_page=100");
+            assertSingleListCall("/repos/-bad-/r/issues?state=open&per_page=30&page=1");
         }
 
         @Test
         @DisplayName("B-LI-11 owner and repo are checked before state")
         void ownerCheckedBeforeState() {
             IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                    () -> tools.listIssues("a/b", "r", "merged"));
+                    () -> tools.listIssues("a/b", "r", "merged", null, null));
 
             assertEquals(MSG_INVALID, ex.getMessage());
             verifyNoInteractions(client);
@@ -216,10 +231,10 @@ class IssueToolsBaselineTest {
         void clientExceptionPropagates() {
             IllegalStateException failure =
                     new IllegalStateException("GitHub API rate limit exceeded. Wait at least 60 seconds before retrying.");
-            when(client.get(anyString())).thenThrow(failure);
+            when(client.getResponse(anyString())).thenThrow(failure);
 
             IllegalStateException thrown = assertThrows(IllegalStateException.class,
-                    () -> tools.listIssues("o", "r", null));
+                    () -> tools.listIssues("o", "r", null, null, null));
 
             assertSame(failure, thrown);
         }

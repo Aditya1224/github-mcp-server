@@ -4,12 +4,19 @@ import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
+import java.util.Locale;
+
 import com.aditya.github.mcp.github.GitHubApiClient;
+import com.aditya.github.mcp.github.GitHubResponse;
+import com.aditya.github.mcp.pagination.LinkHeader;
+import com.aditya.github.mcp.pagination.PageInfo;
+import com.aditya.github.mcp.pagination.PageRequest;
 
 @Component
 public class IssueTools {
 
     private final GitHubApiClient gitHubApiClient;
+    private final IssueMapper issueMapper = new IssueMapper();
 
     public IssueTools(GitHubApiClient gitHubApiClient) {
         this.gitHubApiClient = gitHubApiClient;
@@ -37,7 +44,17 @@ public class IssueTools {
             @McpToolParam(
                 description = "Issue state: open, closed, or all",
                 required = false
-            ) String state) {
+            ) String state,
+
+            @McpToolParam(
+                description = "Page number, starting at 1. Default 1.",
+                required = false
+            ) Integer page,
+
+            @McpToolParam(
+                description = "Issues per page, pull requests included before they are removed. Default 30, maximum 35.",
+                required = false
+            ) Integer perPage) {
 
         if (owner == null || owner.isBlank()
                 || repo == null || repo.isBlank()) {
@@ -58,7 +75,7 @@ public class IssueTools {
             state = "open";
         }
 
-        state = state.trim().toLowerCase();
+        state = state.trim().toLowerCase(Locale.ROOT);
 
         if (!state.equals("open")
                 && !state.equals("closed")
@@ -67,10 +84,24 @@ public class IssueTools {
                     "State must be open, closed, or all");
         }
 
-        return gitHubApiClient.get(
+        // TASK-007: client-controlled pagination (AD-02), validated before any GitHub call.
+        PageRequest pageRequest = PageRequest.of(page, perPage);
+
+        GitHubResponse response = gitHubApiClient.getResponse(
                 "/repos/" + owner + "/" + repo
-                        + "/issues?state=" + state + "&per_page=100"
+                        + "/issues?state=" + state
+                        + "&per_page=" + pageRequest.perPage()
+                        + "&page=" + pageRequest.page()
         );
+
+        // Pull requests are removed (ARCH-08); hasNextPage follows GitHub's Link header.
+        IssueMapper.IssueList list = issueMapper.toSummaries(response.body());
+
+        PageInfo pageInfo = PageInfo.of(
+                pageRequest, list.issues().size(), LinkHeader.hasNext(response.headers()));
+
+        return issueMapper.toJson(new IssuePage(
+                list.issues(), pageInfo, state, list.excludedPullRequests()));
     }
 
     // =========================================================

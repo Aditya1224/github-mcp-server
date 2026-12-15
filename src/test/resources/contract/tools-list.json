@@ -74,6 +74,16 @@
         "description" : "GitHub username or organization name",
         "type" : "string"
       },
+      "page" : {
+        "description" : "Page number, starting at 1. Default 1.",
+        "format" : "int32",
+        "type" : "integer"
+      },
+      "perPage" : {
+        "description" : "Issues per page, pull requests included before they are removed. Default 30, maximum 35.",
+        "format" : "int32",
+        "type" : "integer"
+      },
       "repo" : {
         "description" : "Repository name",
         "type" : "string"
