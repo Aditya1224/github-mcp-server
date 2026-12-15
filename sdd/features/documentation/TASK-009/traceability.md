@@ -5,21 +5,21 @@
 | Task | TASK-009 |
 | GitHub issue | [#13](https://github.com/Aditya1224/github-mcp-server/issues/13) |
 | Branch | `feature/task009-lean-sdds` |
-| Pull request | To be opened in plan step 5 (description contains `Closes #13`) |
-| Commits | To be added per plan step |
+| Pull request | [#27](https://github.com/Aditya1224/github-mcp-server/pull/27) to `develop` |
+| Commits | `85b9150` design, plan, traceability · `46bb6d1` step 1 rules and templates · `a722923` step 2 review · `8b8ff80` step 3 `SDD.md` · `b221ac0` step 4 diagrams, register, overviews, D-009-01 · step 5 traceability (this file) |
 | Related | [Feature SDD](SDD.md) · [Implementation plan](implementation-plan.md) |
 
 ## 1. Issue to requirements
 
 | Issue item | Requirements | Status |
 |---|---|---|
-| Remove git state, commit hashes, PR or issue status and test counts from `sdd/` | FR-01 | Not met |
-| Keep each fact in one place (finding status in the review only) | FR-02, FR-03 | Not met |
-| Shorten story SDDs; move implementation logs out | FR-05, FR-06 (from the next story on, OQ-01) | Not met |
-| Keep the `sdd/` layout and the existing rules | NFR-02 | Not met |
-| AC: no current commit hash, PR state or test count | FR-01 | Not met |
-| AC: each ARCH status in one document | FR-02, FR-03 | Not met |
-| AC: rules and templates describe the leaner content | FR-05, FR-06 | Not met |
+| Remove git state, commit hashes, PR or issue status and test counts from `sdd/` | FR-01 | Met |
+| Keep each fact in one place (finding status in the review only) | FR-02, FR-03 | Met |
+| Shorten story SDDs; move implementation logs out | FR-05, FR-06 (from the next story on, OQ-01) | Met |
+| Keep the `sdd/` layout and the existing rules | NFR-02 | Met |
+| AC: no current commit hash, PR state or test count | FR-01 | Met |
+| AC: each ARCH status in one document | FR-02, FR-03 | Met |
+| AC: rules and templates describe the leaner content | FR-05, FR-06 | Met |
 
 ## 2. Requirements to documents and checks
 
@@ -36,7 +36,17 @@
 
 | AC | Result | Evidence |
 |---|---|---|
-| AC-01 – AC-03 | Not run | |
+| AC-01 | Met | T-DOC-01: no commit hash as current state, PR or issue state, or test count in `SDD.md`, the review, the diagrams, the overviews, the README, the rules or the templates (the only hits are the rule texts that forbid them) |
+| AC-02 | Met | T-DOC-02: no finding status outside the review. T-DOC-03: the same 25 ARCH IDs before and after, each once (11 open with one status line, 14 resolved rows) |
+| AC-03 | Met | Steps 1 and 4 diffs: `sdd-workflow.md` §7, `testing-standards.md` §5, the three templates |
+
+## 3a. Verification evidence (2026-12-15)
+
+| Check | Result |
+|---|---|
+| T-DOC-04 | 87 relative links in the current documents, rules and templates; none broken |
+| T-DOC-05 | `SDD.md` 787 lines (was 954; limit 800, D-009-01); `architecture-review.md` 430 lines (was 861; limit 450). Changes only under `sdd/` and `.claude/rules/` |
+| T-REG-01 | `./mvnw test` passed locally after steps 2, 3 and 4; CI result on the PR |
 
 ## 4. Deviations
 
@@ -49,3 +59,4 @@
 | Gap | Action |
 |---|---|
 | Merged story folders keep their implementation records (OQ-01) | None, unless the owner chooses the alternative |
+| Enterprise SDD review (tool contracts, token lifecycle, quota and retry budget, observability, failure modes, trade-offs), requested during step 4 | Out of TASK-009 scope; a separate story (TASK-010), approved by the owner on 2026-12-15 |
