@@ -2,7 +2,7 @@
 
 Part of the [Software Design Document](../SDD.md).
 
-Diagrams 1–4 show **current behaviour**, including the TASK-002 `list_repositories` (diagram 2). Steps marked [Verified] were observed at runtime; the evidence is recorded with the story that observed it (SDD §14.3). Diagram 5 shows decision AD-02 in general form: **implemented** for `list_repositories` (diagram 2, TASK-002) and `list_issues` (TASK-007).
+Diagrams 1–4 show **current behaviour**, including the TASK-002 `list_repositories` (diagram 2). Steps marked [Verified] were observed at runtime; the evidence is recorded with the story that observed it (SDD Appendix A.3). Diagram 5 shows decision AD-02 in general form: **implemented** for `list_repositories` (diagram 2, TASK-002) and `list_issues` (TASK-007).
 
 ## 1. Application startup
 
@@ -132,7 +132,7 @@ sequenceDiagram
     end
 ```
 
-**[Verified]** Spring AI turns every exception thrown by a tool into a normal JSON-RPC response whose result has `isError: true`. It never produces a JSON-RPC protocol error. The client sees only the message text, not the exception type (SDD §13.1).
+**[Verified]** Spring AI turns every exception thrown by a tool into a normal JSON-RPC response whose result has `isError: true`. It never produces a JSON-RPC protocol error. The client sees only the message text, not the exception type (SDD §6.2).
 
 ## 4. Rate-limit decision (GitHubApiClient)
 
@@ -153,7 +153,7 @@ flowchart TD
 
 ## 5. Client-controlled pagination (AD-02), general form
 
-**Implemented for `list_repositories`** (diagram 2, TASK-002), with `page` default 1, `perPage` default 30 and maximum 35, larger values rejected (SDD §2.3). **Implemented for `list_issues`** (TASK-007), the instance shown below; it reuses the `pagination` package unchanged and removes pull requests after the page arrives.
+**Implemented for `list_repositories`** (diagram 2, TASK-002), with `page` default 1, `perPage` default 30 and maximum 35, larger values rejected (SDD §8.3). **Implemented for `list_issues`** (TASK-007), the instance shown below; it reuses the `pagination` package unchanged and removes pull requests after the page arrives.
 
 ```mermaid
 sequenceDiagram

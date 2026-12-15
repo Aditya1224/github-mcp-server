@@ -370,25 +370,25 @@ After ARCH-01 has moved console output off stdout, add SLF4J logging in `GitHubA
 
 **Status: OPEN.** First reported in revision 5. Low · MCP tools · P3.
 
-**Evidence:** `outputSchema` is `null` for all four tools in `src/test/resources/contract/tools-list.json`; results are a JSON document in one `text` item; errors are text only (SDD §8.5). **Impact:** clients cannot validate results or tell error kinds apart except by matching message text. **Recommendation** *(source change: needs approval)*: check whether Spring AI 2.0.0 can publish output schemas and `structuredContent`; add a stable error code per condition together with ARCH-09.
+**Evidence:** `outputSchema` is `null` for all four tools in `src/test/resources/contract/tools-list.json`; results are a JSON document in one `text` item; errors are text only (SDD §4.7). **Impact:** clients cannot validate results or tell error kinds apart except by matching message text. **Recommendation** *(source change: needs approval)*: check whether Spring AI 2.0.0 can publish output schemas and `structuredContent`; add a stable error code per condition together with ARCH-09.
 
 ### ARCH-27: Response bodies read whole with no size cap
 
 **Status: OPEN.** First reported in revision 5. Low · `GitHubApiClient`, `get_issue` · P3.
 
-**Evidence:** `GitHubApiClient` reads every body with `HttpResponse.BodyHandlers.ofString()`; `get_issue` passes `body` on whole (SDD §8.5, §13.4 F12). **Impact:** memory use and result size depend on GitHub's limits, not the server's; a long issue body fills model context. **Recommendation** *(source change: needs approval)*: a body-size cap in the client with a fixed error, and a decision on truncating `body`.
+**Evidence:** `GitHubApiClient` reads every body with `HttpResponse.BodyHandlers.ofString()`; `get_issue` passes `body` on whole (SDD §4.7, §6.5 F12). **Impact:** memory use and result size depend on GitHub's limits, not the server's; a long issue body fills model context. **Recommendation** *(source change: needs approval)*: a body-size cap in the client with a fixed error, and a decision on truncating `body`.
 
 ### ARCH-28: A call cancelled by the client keeps running
 
 **Status: OPEN.** First reported in revision 5. Low · framework, `GitHubApiClient` · P3.
 
-**Evidence:** No project code handles MCP cancellation; with retries a call can take up to about 90 s (SDD §9.1, §13.4 F14). **Impact:** after a client timeout the server keeps the request, and in `SYNC` mode it may delay the next call. **Recommendation:** find out how Spring AI 2.0.0 reports `notifications/cancelled` to tool code, and the MCP client's tool timeout; then decide on cancellation or a shorter retry budget.
+**Evidence:** No project code handles MCP cancellation; with retries a call can take up to about 90 s (SDD §6.1, §6.5 F14). **Impact:** after a client timeout the server keeps the request, and in `SYNC` mode it may delay the next call. **Recommendation:** find out how Spring AI 2.0.0 reports `notifications/cancelled` to tool code, and the MCP client's tool timeout; then decide on cancellation or a shorter retry budget.
 
 ### ARCH-29: No versioning or deprecation rule for tool changes
 
 **Status: OPEN.** First reported in revision 5. Informational · tool contract · P3.
 
-**Evidence:** The server always reports version `0.0.1`; TASK-002 changed `list_repositories` incompatibly without a version change (SDD §8.5). **Impact:** clients cannot tell when a tool contract changed. **Recommendation** *(process and configuration: needs approval)*: adopt the breaking and additive rules of SDD §8.5, a semantic version in `spring.ai.mcp.server.version`, and a deprecation period.
+**Evidence:** The server always reports version `0.0.1`; TASK-002 changed `list_repositories` incompatibly without a version change (SDD §4.7). **Impact:** clients cannot tell when a tool contract changed. **Recommendation** *(process and configuration: needs approval)*: adopt the breaking and additive rules of SDD §4.7, a semantic version in `spring.ai.mcp.server.version`, and a deprecation period.
 
 ---
 
@@ -453,7 +453,7 @@ The only list of future work (`.claude/rules/sdd-workflow.md` §7). Every item n
 | Optional ETag / `If-None-Match` caching to save rate-limit quota | SDD L4 | Source | M |
 | Mark untrusted fields in tool output, beyond the descriptions, and document the risk for client users | SDD L14 | Source, docs | M |
 | New requirements-engineering tools: issue comments, labels, milestones, search, pull request details | Project purpose | New features | M each |
-| Enterprise operations (SDD v2.1 [TBD] items): per-session call budget (§9.1), token rotation and leak runbook (§10.4), proxy and custom CA support (§10.4), data-classification policy for AI access (§10.6), dependency scanning and SBOM in CI (§18) | SDD §9.1, §10.4, §10.6, §18 | Process, source, CI | M |
+| Enterprise operations (SDD [TBD] items): per-session call budget (SDD §6.1), token rotation and leak runbook (§5.4), proxy and custom CA support (§5.4), data-classification policy for AI access (§5.6), dependency scanning and SBOM in CI (§7.3) | SDD §5.4, §5.6, §6.1, §7.3 | Process, source, CI | M |
 
 ---
 
