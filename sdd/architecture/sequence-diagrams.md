@@ -2,7 +2,7 @@
 
 Part of the [Software Design Document](../SDD.md).
 
-Diagrams 1–4 show **current behaviour**, including the TASK-002 `list_repositories` (diagram 2). Steps marked [Verified] were observed at runtime (SDD §14.3). Diagram 5 shows decision AD-02 in general form: **implemented** for `list_repositories` (diagram 2, TASK-002) and `list_issues` (TASK-007).
+Diagrams 1–4 show **current behaviour**, including the TASK-002 `list_repositories` (diagram 2). Steps marked [Verified] were observed at runtime; the evidence is recorded with the story that observed it (SDD §14.3). Diagram 5 shows decision AD-02 in general form: **implemented** for `list_repositories` (diagram 2, TASK-002) and `list_issues` (TASK-007).
 
 ## 1. Application startup
 
@@ -70,8 +70,6 @@ sequenceDiagram
         C->>S: tools/call list_repositories with page + 1
     end
 ```
-
-Before TASK-002 this tool called `get("/users/{owner}/repos?type=public&per_page=100")` and returned GitHub's raw array (about 450 KB for 75 repositories).
 
 `get_repository` (TASK-008) calls `get(endpoint)` and maps the body with `RepositoryMapper.toDetail`; no tool returns the raw body. `get_issue` (TASK-007) also calls `get` and maps the body with `IssueMapper.toDetail`, rejecting a pull request; `list_issues` follows diagram 5. Endpoints:
 
@@ -155,7 +153,7 @@ flowchart TD
 
 ## 5. Client-controlled pagination (AD-02), general form
 
-**Implemented for `list_repositories`** (diagram 2, TASK-002), with `page` default 1, `perPage` default 30 and maximum 35, larger values rejected (SDD Appendix A, A10). **Implemented for `list_issues`** (TASK-007), the instance shown below; it reuses the `pagination` package unchanged and removes pull requests after the page arrives.
+**Implemented for `list_repositories`** (diagram 2, TASK-002), with `page` default 1, `perPage` default 30 and maximum 35, larger values rejected (SDD §2.3). **Implemented for `list_issues`** (TASK-007), the instance shown below; it reuses the `pagination` package unchanged and removes pull requests after the page arrives.
 
 ```mermaid
 sequenceDiagram

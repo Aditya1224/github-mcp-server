@@ -9,7 +9,6 @@
 | Branch | `feature/task<nnn>-<short-name>` |
 | Pull request | #<pr> (description contains `Closes #<n>`) |
 | Commits | `<sha>` … |
-| Status | Not started / In progress / Implemented / Verified |
 | Related | [Feature SDD](feature-sdd-template.md) · [Implementation plan](implementation-plan-template.md) |
 
 ## 1. Issue to requirements
@@ -39,12 +38,22 @@ Each acceptance criterion or scope line of the GitHub issue, mapped to feature r
 | AD-nn | |
 | ARCH-nn | |
 
-## 5. Deviations
+Name findings by ID and say what this story does for them; the finding status itself is written only in `sdd/architecture-review.md`.
+
+## 5. Verification evidence
+
+Runtime evidence behind every **[Verified]** label: what was run, what was observed, counts and sizes only (never repository content), and the date. For the automated suite, link the PR: its CI check shows the result. Do not copy test counts.
+
+| Check | Date | Result |
+|---|---|---|
+| | | |
+
+## 6. Deviations
 
 | ID | Summary | Approved |
 |---|---|---|
 
-## 6. Gaps and follow-ups
+## 7. Gaps and follow-ups
 
 | Gap | Action |
 |---|---|

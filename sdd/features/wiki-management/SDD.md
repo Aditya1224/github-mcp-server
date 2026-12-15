@@ -6,7 +6,7 @@ Feature overview. Each user story of this feature has its own folder `TASK-nnn/`
 |---|---|
 | Origin | [Issue #1](https://github.com/Aditya1224/github-mcp-server/issues/1), TASK-001 §2 and §3: `list_wiki_pages`, `read_wiki_page` |
 | MCP tools | `list_wiki_pages`, `read_wiki_page` (neither implemented) |
-| Stories | None yet. No `TASK-nnn/` folder exists. |
+| Stories | The `TASK-*` folders in this directory |
 | Related | [SDD.md](../../SDD.md) · [Architecture decisions](../../architecture/architecture-decisions.md) |
 
 ## 1. Origin requirements and current state
