@@ -20,6 +20,5 @@ Gaps that no story has taken yet. A story that takes one moves it into its own S
 | Gap | Source |
 |---|---|
 | `list_repositories` lists only owned repositories, not collaborator or organisation repositories | SDD.md A9, L22 |
-| `get_repository` returns raw GitHub JSON | ARCH-04 |
-| `get_repository` description says "public" and uses default (destructive) annotations | ARCH-02, ARCH-07 |
-| `get_repository` accepts `..` and `.` as repository names | TASK-002 SDD §17.5, ARCH-10 |
+| `get_repository` accepts `..` and `.` as repository names; checks written out per tool | TASK-002 SDD §17.5, ARCH-10, L21 (TASK-008 OQ-03: left for a shared-validator story) |
+| Renamed repositories (HTTP 301) fail | ARCH-14, L10 |

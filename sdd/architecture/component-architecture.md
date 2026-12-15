@@ -27,7 +27,7 @@ flowchart LR
         subgraph Repo["repository"]
             RT["RepositoryTools<br/>@Component"]
             Mapper["RepositoryMapper<br/>plain class, not a bean"]
-            RepoTypes["RepositoryVisibility, RepositorySummary,<br/>RepositoryPage (package-private)"]
+            RepoTypes["RepositoryVisibility, RepositorySummary,<br/>RepositoryPage, RepositoryDetail (TASK-008)<br/>(package-private)"]
         end
         subgraph Pag["pagination (TASK-002)"]
             PagTypes["PageRequest, PageInfo, LinkHeader"]
@@ -51,7 +51,7 @@ flowchart LR
     IssueMap -->|"JSON tree in, JSON string out"| Jackson
     IssueMap -->|"builds; removes pull requests"| IssueTypes
     IssueTypes -->|"IssuePage holds PageInfo"| PagTypes
-    RT -->|"creates (field), list_repositories only"| Mapper
+    RT -->|"creates (field); both tools (get_repository since TASK-008)"| Mapper
     RT -->|"parses input, reads hasNextPage"| PagTypes
     RT -->|uses| RepoTypes
     Client -->|constructor injection| Props
@@ -172,6 +172,8 @@ classDiagram
         -JsonMapper jsonMapper
         +toSummaries(String json) List~RepositorySummary~
         +toJson(RepositoryPage) String
+        +toDetail(String json) RepositoryDetail
+        +toJson(RepositoryDetail) String
     }
 
     class IssueMapper {
