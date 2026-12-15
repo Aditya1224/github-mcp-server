@@ -1,6 +1,6 @@
 # Architecture Decisions
 
-Register of accepted architectural decisions for the GitHub MCP Server. Each entry is a summary. The full decision record (context, rationale and consequences) is in [SDD.md §2.3](../SDD.md#23-architectural-decisions).
+Register of accepted architectural decisions for the GitHub MCP Server. Each entry is a summary. The full decision record (context, rationale and consequences) is in [SDD.md §8](../SDD.md#8-architecture-decision-records).
 
 | Item | Value |
 |---|---|
