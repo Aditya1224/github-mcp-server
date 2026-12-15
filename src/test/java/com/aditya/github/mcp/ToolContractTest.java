@@ -105,22 +105,14 @@ class ToolContractTest {
     }
 
     @Test
-    @DisplayName("regression: the other three tools keep their published parameters, required lists and descriptions")
+    @DisplayName("regression: get_repository keeps its published parameters, required list and description")
     void otherToolsUnchanged() {
         McpSchema.Tool getRepository = tools.get("get_repository");
         assertEquals(Set.of("owner", "repo"), properties(getRepository).keySet());
         assertEquals(List.of("owner", "repo"), required(getRepository));
         assertEquals("Get details of a specific public GitHub repository", getRepository.description());
 
-        McpSchema.Tool listIssues = tools.get("list_issues");
-        assertEquals(Set.of("owner", "repo", "state"), properties(listIssues).keySet());
-        assertEquals(List.of("owner", "repo"), required(listIssues));
-        assertEquals("List issues from a GitHub repository", listIssues.description());
-
-        McpSchema.Tool getIssue = tools.get("get_issue");
-        assertEquals(Set.of("owner", "repo", "issueNumber"), properties(getIssue).keySet());
-        assertEquals(List.of("owner", "repo", "issueNumber"), required(getIssue));
-        assertEquals("integer", type(getIssue, "issueNumber"));
-        assertEquals("Get details of a specific GitHub issue", getIssue.description());
+        // TASK-007: the list_issues and get_issue assertions moved to issue/IssueToolContractTest
+        // (feature SDD §14.2, approved), because those contracts change on purpose.
     }
 }

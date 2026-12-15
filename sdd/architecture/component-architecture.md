@@ -16,6 +16,8 @@ flowchart LR
         Main["GitHubMcpServerApplication<br/>@SpringBootApplication<br/>@ConfigurationPropertiesScan"]
         subgraph Issue["issue (TASK-005)"]
             IT["IssueTools<br/>@Component"]
+            IssueMap["IssueMapper<br/>plain class, not a bean (TASK-007)"]
+            IssueTypes["IssueSummary, IssueDetail,<br/>IssuePage (package-private)"]
         end
         subgraph Config["github (was config)"]
             Client["GitHubApiClient<br/>@Component"]
@@ -44,6 +46,11 @@ flowchart LR
     RT -->|constructor injection| Client
     McpServer -->|"invokes tools"| IT
     IT -->|constructor injection| Client
+    IT -->|"creates (field)"| IssueMap
+    IT -->|"parses input, reads hasNextPage (TASK-007)"| PagTypes
+    IssueMap -->|"JSON tree in, JSON string out"| Jackson
+    IssueMap -->|"builds; removes pull requests"| IssueTypes
+    IssueTypes -->|"IssuePage holds PageInfo"| PagTypes
     RT -->|"creates (field), list_repositories only"| Mapper
     RT -->|"parses input, reads hasNextPage"| PagTypes
     RT -->|uses| RepoTypes
@@ -80,8 +87,9 @@ classDiagram
 
     class IssueTools {
         -GitHubApiClient gitHubApiClient
+        -IssueMapper issueMapper
         +IssueTools(GitHubApiClient)
-        +listIssues(String owner, String repo, String state) String
+        +listIssues(String owner, String repo, String state, Integer page, Integer perPage) String
         +getIssue(String owner, String repo, int issueNumber) String
     }
 
@@ -166,6 +174,14 @@ classDiagram
         +toJson(RepositoryPage) String
     }
 
+    class IssueMapper {
+        -JsonMapper jsonMapper
+        +toSummaries(String json) IssueList
+        +toDetail(String json) IssueDetail
+        +toJson(IssuePage) String
+        +toJson(IssueDetail) String
+    }
+
     class GitHubProperties {
         -String baseUrl
         -String token
@@ -189,6 +205,9 @@ classDiagram
 
     RepositoryTools --> GitHubApiClient : uses
     IssueTools --> GitHubApiClient : uses
+    IssueTools --> IssueMapper : creates and uses
+    IssueTools ..> PageRequest
+    IssueTools ..> LinkHeader
     RepositoryTools --> RepositoryMapper : creates and uses
     RepositoryTools ..> RepositoryVisibility
     RepositoryTools ..> PageRequest
