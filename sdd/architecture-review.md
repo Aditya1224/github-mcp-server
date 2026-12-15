@@ -17,7 +17,7 @@
 |---|---|---|
 | 1 | 2026-12-13 | First review. 20 findings (ARCH-01 to ARCH-20), runtime probe over STDIO. |
 | 2 | 2026-12-15 | Re-verified all 20 findings against the current working tree. **No finding resolved**: all Java sources are unchanged since 2026-12-06 (`GitHubApiClient.java` last modified 2026-12-06 17:35, `RepositoryTools.java` 2026-12-06 14:46), and `git diff` shows the same uncommitted rate-limit change reviewed in revision 1. Line references re-checked. 4 findings **CHANGED** (ARCH-03, ARCH-07, ARCH-11, ARCH-19). 5 findings **NEW** (ARCH-21 to ARCH-25). Added a status column and a status marker on every finding. |
-| 3 | 2026-12-15 | Re-checked against the TASK-002 commit (`9e1bc78`) by reading the source and running `./mvnw test` (234 tests, 0 failures). TASK-002 resolves six findings **for `list_repositories` only**: ARCH-02, ARCH-03, ARCH-04, ARCH-05 (partly), ARCH-07, ARCH-11 (partly). They stay open for `get_repository`, `list_issues` and `get_issue`. ARCH-19 updated: the code is committed and `README.md` written; the `.gitignore` items remain. ARCH-17 line reference updated. Q1 closed, Q5 obsolete. No new ARCH number claimed (sdd-workflow §6.5). No runtime probe in this revision; runtime evidence for TASK-002 is in the feature SDD §17.4. |
+| 3 | 2026-12-15 | Re-checked against the TASK-002 commit (`9e1bc78`) by reading the source and running `./mvnw test` (234 tests, 0 failures). TASK-002 resolves six findings **for `list_repositories` only**: ARCH-02, ARCH-03, ARCH-04, ARCH-05 (partly), ARCH-07, ARCH-11 (partly). They stay open for `get_repository`, `list_issues` and `get_issue`. ARCH-19 partly resolved: the code is committed, `README.md` written and the `.gitignore` entries fixed (`5eb2716`); the absolute path in `.mcp.json` remains. ARCH-17 line reference updated. Q1 closed, Q5 obsolete. No new ARCH number claimed (sdd-workflow §6.5). No runtime probe in this revision; runtime evidence for TASK-002 is in the feature SDD §17.4. |
 
 ### Status markers
 
@@ -81,7 +81,7 @@ Since revision 1 nothing has been fixed. Revision 2 adds smaller observations on
 | ARCH-16 | Declared but unused dependencies | Low | `pom.xml` | P3 | UNCHANGED | UNCHANGED |
 | ARCH-17 | Locale-sensitive `toLowerCase()` | Low | `RepositoryTools.listIssues` | P3 | UNCHANGED | CHANGED |
 | ARCH-18 | Server advertises capabilities it does not provide | Informational | MCP auto-configuration | P3 | UNCHANGED | UNCHANGED |
-| ARCH-19 | Key code uncommitted; client registration not portable; local settings not ignored | Informational | Repository / `.mcp.json` / `.gitignore` | P2 | CHANGED | CHANGED |
+| ARCH-19 | Key code uncommitted; client registration not portable; local settings not ignored | Informational | Repository / `.mcp.json` / `.gitignore` | P2 | CHANGED | PARTLY RESOLVED (only `.mcp.json` path open) |
 | ARCH-20 | Synchronous, single-client design | Informational | Architecture | — | UNCHANGED | UNCHANGED |
 | ARCH-21 | No retry or backoff for transient failures | Low | `GitHubApiClient` | P3 | NEW | UNCHANGED |
 | ARCH-22 | No application-level logging or diagnostics | Low | All `src/main` classes | P2 | NEW | UNCHANGED |
@@ -576,7 +576,10 @@ Disable unused capabilities through Spring AI server properties *(configuration 
 
 **Status: CHANGED**. Still valid. Evidence extended in revision 2: `.gitignore` does not exclude `.claude/settings.local.json`; `README.md` still contains only a title.
 
-**Status (rev. 3): CHANGED.** The rate-limit code and its test are committed (TASK-001), TASK-002 is committed as `9e1bc78`, and `README.md` documents build and registration. Still open: `.gitignore` has no entry for `.claude/settings.local.json` (it is ignored only by a per-user global ignore file), the entry ` .vscode/` has a leading space so it does not match, and `.mcp.json` still uses an absolute path to the JAR.
+**Status (rev. 3): PARTLY RESOLVED.**
+- *Resolved:* the rate-limit code and its test are committed (TASK-001), TASK-002 is committed as `9e1bc78`, and `README.md` documents build and registration.
+- *Resolved (`5eb2716`):* `.gitignore` now ignores `.claude/settings.local.json`, and the entry ` .vscode/` lost its leading space so it matches. `.vscode/launch.json` and `.vscode/settings.json` were already tracked and stay tracked; the rule only stops new files there from being added.
+- *Still open:* `.mcp.json` uses an absolute path to the JAR, so the registration is not portable.
 
 | Field | Detail |
 |---|---|
@@ -749,7 +752,7 @@ All items need developer approval before any change to source, configuration or 
 
 | Step | Items | Type of change | Effort |
 |---|---|---|---|
-| 1 | ARCH-19: commit current work, ignore `settings.local.json`, README | Git + documentation | XS |
+| 1 | ARCH-19: commit current work, ignore `settings.local.json`, README. **Done in rev. 3** except a portable path in `.mcp.json` | Git + documentation | XS |
 | 2 | ARCH-01, ARCH-23: logging off stdout, stable log location, stdout-is-JSON test | Configuration + test | S |
 | 3 | ARCH-02: tool annotations and titles | Source (annotations) | XS |
 | 4 | ARCH-06, ARCH-25: `@Validated` properties incl. token and base URL | Source | XS |
@@ -790,7 +793,7 @@ These are **not yet** in SDD v1.1. Apply them through the `sdd-update` skill whe
 | SDD area | Item |
 |---|---|
 | §13 Error handling | No retry or backoff (ARCH-21); `Retry-After` handled as seconds only (ARCH-24) |
-| §10 Security / §11 Configuration | `base-url` is not validated and the token is sent to any configured host (ARCH-25); `.claude/settings.local.json` is not git-ignored (ARCH-19) |
+| §10 Security / §11 Configuration | `base-url` is not validated and the token is sent to any configured host (ARCH-25); `.claude/settings.local.json` is not git-ignored (ARCH-19; fixed in `5eb2716`, rev. 3) |
 | §11 Configuration | Relative log file path depends on the launch directory (ARCH-23) |
 | §15 Limitations | No application-level logging (ARCH-22) |
 | §14 Testing | Specific untested `GitHubApiClient` branches and the duplicate 403 test (ARCH-11) |
