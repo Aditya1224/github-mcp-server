@@ -5,7 +5,7 @@
 | Task | TASK-011 |
 | GitHub issue | [#33](https://github.com/Aditya1224/github-mcp-server/issues/33) |
 | Branch | `feature/task011-governance-fixes` |
-| Pull request | Opened in plan step 5 |
+| Pull request | [#34](https://github.com/Aditya1224/github-mcp-server/pull/34) |
 | Commits | `a43eb51` (step 0), `2f04711` (1), `5dbb358` (2), `de01e3c` (3), `3a81c5a` (4), step 5 commit listed in the PR |
 | Related | [Story SDD](SDD.md) · [Implementation plan](implementation-plan.md) |
 
@@ -37,6 +37,8 @@
 | 2026-12-16 | 3 | Retired IDs appear only in SDD Appendix B.2 and in dated change-history rows; review: 30 IDs, 16 status lines; 85 links resolve; `./mvnw test` passed |
 | 2026-12-16 | 4 | `.claude/arch-snapshot.md` removed; no reference left; guide lists `CLAUDE.md` and the task SDD; links resolve; `./mvnw test` passed |
 | 2026-12-16 | 5 | T-DOC-01 to T-DOC-05 pass; T-CONT-01 passed with four `CLAUDE.md` gaps, fixed; `./mvnw test` passed (T-REG-01); CI on the PR |
+| 2026-12-16 | 5 | CI `test` on [PR #34](https://github.com/Aditya1224/github-mcp-server/pull/34) failed: the Maven wrapper could not download Maven 3.10.0 from Maven Central (`wget: Failed to fetch`); no test ran. Not caused by this change. |
+| 2026-12-16 | 5 | Re-run of the same CI run, no change: `test` passed |
 
 ## 4. Deviations
 | ID | Summary | Approved |
@@ -47,4 +49,5 @@
 ## 5. Gaps and follow-ups
 | Gap | Action |
 |---|---|
+| CI depends on downloading Maven at each run; one run failed on that download (2026-12-16) | Part of the CI readiness roadmap row (GOV-09): cache the Maven distribution |
 | CI items GOV-09 to GOV-12, agent and skill slimming (G7), feature-overview open items (CX-07), `SessionStart` hook (G9) | Later tasks; roadmap rows added in step 3 |
