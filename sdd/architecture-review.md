@@ -26,7 +26,7 @@
 | **NEW** | First reported in this revision |
 | **CHANGED** | Still valid; evidence, severity or recommendation changed (the finding says what changed) |
 | **UNCHANGED** | Re-verified against current code; still valid as written in revision 1 |
-| **PARTLY RESOLVED** | Fixed for some tools or parts; the finding says which remain (rev. 3) |
+| **PARTLY RESOLVED** | Fixed for some tools or parts; the finding says which remain (rev. 3; ARCH-15 in TASK-005) |
 | **RESOLVED** | No longer present (ARCH-19 in TASK-003; ARCH-01, -06, -23, -25 in TASK-004) |
 
 ### Evidence types
@@ -75,9 +75,9 @@ Since revision 1 nothing has been fixed. Revision 2 adds smaller observations on
 | ARCH-10 | Input validation duplicated, with different rules | Medium | `RepositoryTools` | P2 | UNCHANGED | UNCHANGED |
 | ARCH-11 | No tests for the tool layer or the MCP contract; client branches untested | Medium | `src/test` | P1 | CHANGED | PARTLY RESOLVED (tool and contract tests added) |
 | ARCH-12 | Integration test tied to one GitHub account | Low | `GitHubApiClientIntegrationTest` | P3 | UNCHANGED | UNCHANGED |
-| ARCH-13 | Every build waits 30 s for the test JVM to exit | Low | `GithubMcpServerApplicationTests` | P3 | UNCHANGED | UNCHANGED |
+| ARCH-13 | Every build waits 30 s for the test JVM to exit | Low | `GitHubMcpServerApplicationTests` (named `GithubMcpServerApplicationTests` before TASK-005) | P3 | UNCHANGED | UNCHANGED |
 | ARCH-14 | Only HTTP 200 counts as success; redirects not followed | Low | `GitHubApiClient` | P3 | UNCHANGED | UNCHANGED |
-| ARCH-15 | Client class in `config` package, with no abstraction | Low | `config` package | P3 | UNCHANGED | UNCHANGED |
+| ARCH-15 | Client class in `config` package, with no abstraction | Low | `config` package | P3 | UNCHANGED | PARTLY RESOLVED (TASK-005) |
 | ARCH-16 | Declared but unused dependencies | Low | `pom.xml` | P3 | UNCHANGED | UNCHANGED |
 | ARCH-17 | Locale-sensitive `toLowerCase()` | Low | `RepositoryTools.listIssues` | P3 | UNCHANGED | CHANGED |
 | ARCH-18 | Server advertises capabilities it does not provide | Informational | MCP auto-configuration | P3 | UNCHANGED | UNCHANGED |
@@ -453,11 +453,11 @@ Assert a non-blank `"login"`, or read the expected login from an optional enviro
 | Field | Detail |
 |---|---|
 | Severity | **Low** |
-| Affected component | `GithubMcpServerApplicationTests` |
+| Affected component | `GitHubMcpServerApplicationTests` |
 | Priority | P3 |
 
 **Evidence**
-- Source: `GithubMcpServerApplicationTests.java` line 6, plain `@SpringBootTest`, so the real STDIO transport starts (`application.yml` line 16 `stdio: true`).
+- Source: `GitHubMcpServerApplicationTests.java` line 6 (renamed in TASK-005), plain `@SpringBootTest`, so the real STDIO transport starts (`application.yml` line 16 `stdio: true`).
 - Build output (rev. 1): *"Surefire is going to kill self fork JVM. The exit has elapsed 30 seconds after System.exit(0)."*
 
 **Technical impact**
@@ -493,6 +493,8 @@ A renamed or transferred repository (GitHub answers 301) fails with "HTTP status
 ### ARCH-15: Client class in `config` package, with no abstraction
 
 **Status: UNCHANGED**
+
+**Status (TASK-005): PARTLY RESOLVED.** The client, properties and response moved to package `github`; the code is now packaged by feature (`repository`, `issue`), and `PackageDependencyTest` checks the package rules on every build. The interface part stays open (SDD L7): no second implementation or decorator is needed yet, as this finding recommends.
 
 | Field | Detail |
 |---|---|
@@ -774,7 +776,7 @@ All items need developer approval before any change to source, configuration or 
 | 10 | ARCH-09, ARCH-14, ARCH-24: error type, 2xx, redirects, `Retry-After` parsing | Source | S |
 | 11 | ARCH-22, ARCH-21: request logging, limited retry | Source | S |
 | 12 | ARCH-05: untrusted-content guidance | Source + documentation | S |
-| 13 | ARCH-15, ARCH-16, ARCH-18: housekeeping | Source, `pom.xml`, configuration | S |
+| 13 | ARCH-15 (package part **done**, TASK-005), ARCH-16, ARCH-18: housekeeping | Source, `pom.xml`, configuration | S |
 
 Do step 6 before step 7: paginating before trimming payloads would multiply the payload problem. Do step 2 before step 11: logging must leave stdout first.
 

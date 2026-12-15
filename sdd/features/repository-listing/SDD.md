@@ -5,7 +5,7 @@ Feature overview. Each user story of this feature has its own folder `TASK-nnn/`
 | Item | Value |
 |---|---|
 | MCP tools | `list_repositories`, `get_repository` |
-| Code | `tools/RepositoryTools.java`, packages `repository`, `pagination` |
+| Code | package `repository` (`RepositoryTools.java` and DTOs, since TASK-005), package `pagination` |
 | Decisions | AD-01, AD-02 ([architecture decisions](../../architecture/architecture-decisions.md)) |
 | Parent | [SDD.md](../../SDD.md) §8 |
 

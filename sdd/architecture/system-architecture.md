@@ -59,10 +59,10 @@ Notes:
 ```mermaid
 flowchart TB
     L1["Transport and protocol layer<br/>Spring AI MCP server auto-configuration<br/>(framework, not project code)"]
-    L2["Tool layer<br/>tools.RepositoryTools<br/>@McpTool methods, input validation"]
+    L2["Tool layer<br/>repository.RepositoryTools, issue.IssueTools<br/>@McpTool methods, input validation"]
     L2b["Mapping and paging (TASK-002, list_repositories)<br/>repository.*: visibility, DTOs, JSON mapping<br/>pagination.*: PageRequest, PageInfo, LinkHeader"]
-    L3["Integration layer<br/>config.GitHubApiClient, GitHubResponse<br/>HTTP, auth headers, status mapping"]
-    L4["Configuration layer<br/>config.GitHubProperties<br/>application.yml, github.api.*"]
+    L3["Integration layer<br/>github.GitHubApiClient, GitHubResponse<br/>HTTP, auth headers, status mapping"]
+    L4["Configuration layer<br/>github.GitHubProperties<br/>application.yml, github.api.*"]
     L1 --> L2 --> L3
     L2 --> L2b
     L4 -.-> L3

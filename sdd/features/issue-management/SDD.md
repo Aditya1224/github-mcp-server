@@ -6,7 +6,7 @@ Feature overview. Each user story of this feature has its own folder `TASK-nnn/`
 |---|---|
 | Origin | [Issue #1](https://github.com/Aditya1224/github-mcp-server/issues/1), TASK-001 §3 MCP tools: `list_issues`, `create_issue` |
 | MCP tools | `list_issues`, `get_issue` (implemented), `create_issue` (not implemented) |
-| Code today | `tools/RepositoryTools.java` (`listIssues`, `getIssue`) |
+| Code today | package `issue`: `IssueTools.java` (`listIssues`, `getIssue`), since TASK-005 |
 | Stories | None yet. No `TASK-nnn/` folder exists. |
 | Related | [SDD.md §8](../../SDD.md#8-mcp-tool-specifications) · [Architecture review](../../architecture-review.md) · [Repository listing TASK-002](../repository-listing/TASK-002/SDD.md) (pagination package to reuse) |
 
