@@ -27,7 +27,7 @@
 | **CHANGED** | Still valid; evidence, severity or recommendation changed (the finding says what changed) |
 | **UNCHANGED** | Re-verified against current code; still valid as written in revision 1 |
 | **PARTLY RESOLVED** | Fixed for some tools or parts; the finding says which remain (rev. 3; ARCH-15 in TASK-005) |
-| **RESOLVED** | No longer present (ARCH-19 in TASK-003; ARCH-01, -06, -23, -25 in TASK-004; ARCH-21, -24 in TASK-006) |
+| **RESOLVED** | No longer present (ARCH-19 in TASK-003; ARCH-01, -06, -23, -25 in TASK-004; ARCH-21, -24 in TASK-006; ARCH-03, -08, -17 in TASK-007) |
 
 ### Evidence types
 
@@ -64,13 +64,13 @@ Since revision 1 nothing has been fixed. Revision 2 adds smaller observations on
 | ID | Title | Severity | Component | Priority | Status (rev. 2) | Status (rev. 3) |
 |---|---|---|---|---|---|---|
 | ARCH-01 | Log output is written to the STDIO protocol channel | High | `application.yml` / logging | P1 | UNCHANGED | RESOLVED (TASK-004) |
-| ARCH-02 | Read-only tools advertised as destructive | Medium | `RepositoryTools` | P1 | UNCHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
-| ARCH-03 | List results silently cut off at 100 | High | `RepositoryTools` | P1 | CHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
-| ARCH-04 | Raw, unbounded GitHub payloads returned to the model | High | `RepositoryTools`, `GitHubApiClient` | P1 | UNCHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
-| ARCH-05 | Untrusted GitHub content passed to the model unchanged (prompt injection) | Medium | `RepositoryTools` | P2 | UNCHANGED | PARTLY RESOLVED (`list_repositories` warns; other tools open) |
+| ARCH-02 | Read-only tools advertised as destructive | Medium | `RepositoryTools` | P1 | UNCHANGED | PARTLY RESOLVED (fixed for `list_repositories`, `list_issues`, `get_issue`; TASK-007) |
+| ARCH-03 | List results silently cut off at 100 | High | `RepositoryTools` | P1 | CHANGED | RESOLVED (TASK-007) |
+| ARCH-04 | Raw, unbounded GitHub payloads returned to the model | High | `RepositoryTools`, `GitHubApiClient` | P1 | UNCHANGED | PARTLY RESOLVED (`get_repository` remains; TASK-007) |
+| ARCH-05 | Untrusted GitHub content passed to the model unchanged (prompt injection) | Medium | `RepositoryTools` | P2 | UNCHANGED | PARTLY RESOLVED (`list_repositories` and the issue tools warn; `get_repository` open) |
 | ARCH-06 | Missing token not detected at startup | Medium | `GitHubProperties` | P1 | UNCHANGED | RESOLVED (TASK-004) |
-| ARCH-07 | Tool descriptions say "public"; behaviour does not match decision AD-01 | Medium | `RepositoryTools` | P2 | CHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
-| ARCH-08 | `list_issues` returns pull requests as issues | Medium | `RepositoryTools.listIssues` | P2 | UNCHANGED | UNCHANGED |
+| ARCH-07 | Tool descriptions say "public"; behaviour does not match decision AD-01 | Medium | `RepositoryTools` | P2 | CHANGED | PARTLY RESOLVED (`get_repository` remains; TASK-007) |
+| ARCH-08 | `list_issues` returns pull requests as issues | Medium | `RepositoryTools.listIssues` | P2 | UNCHANGED | RESOLVED (TASK-007) |
 | ARCH-09 | Error contract loses GitHub detail and exposes Java internals | Medium | `GitHubApiClient`, framework | P2 | UNCHANGED | UNCHANGED |
 | ARCH-10 | Input validation duplicated, with different rules | Medium | `RepositoryTools` | P2 | UNCHANGED | UNCHANGED |
 | ARCH-11 | No tests for the tool layer or the MCP contract; client branches untested | Medium | `src/test` | P1 | CHANGED | PARTLY RESOLVED (tool and contract tests added) |
@@ -79,7 +79,7 @@ Since revision 1 nothing has been fixed. Revision 2 adds smaller observations on
 | ARCH-14 | Only HTTP 200 counts as success; redirects not followed | Low | `GitHubApiClient` | P3 | UNCHANGED | UNCHANGED |
 | ARCH-15 | Client class in `config` package, with no abstraction | Low | `config` package | P3 | UNCHANGED | PARTLY RESOLVED (TASK-005) |
 | ARCH-16 | Declared but unused dependencies | Low | `pom.xml` | P3 | UNCHANGED | UNCHANGED |
-| ARCH-17 | Locale-sensitive `toLowerCase()` | Low | `RepositoryTools.listIssues` | P3 | UNCHANGED | CHANGED |
+| ARCH-17 | Locale-sensitive `toLowerCase()` | Low | `RepositoryTools.listIssues` | P3 | UNCHANGED | RESOLVED (TASK-007) |
 | ARCH-18 | Server advertises capabilities it does not provide | Informational | MCP auto-configuration | P3 | UNCHANGED | UNCHANGED |
 | ARCH-19 | Key code uncommitted; client registration not portable; local settings not ignored | Informational | Repository / `.mcp.json` / `.gitignore` | P2 | CHANGED | RESOLVED (TASK-003) |
 | ARCH-20 | Synchronous, single-client design | Informational | Architecture | — | UNCHANGED | UNCHANGED |
@@ -168,6 +168,8 @@ Send console logging to stderr, or turn it off and keep the file appender: for e
 
 **Status (rev. 3): PARTLY RESOLVED.** `list_repositories` declares `readOnlyHint = true`, `destructiveHint = false`, `idempotentHint = true`, `openWorldHint = true` and a title (TASK-002, pinned by `ToolContractTest`). `get_repository`, `list_issues` and `get_issue` still declare no annotations.
 
+**Status (TASK-007): PARTLY RESOLVED.** `list_issues` and `get_issue` declare the same four hints and the titles "List issues" and "Get issue" (T-CON-02b, snapshot). Only `get_repository` remains (TASK-008).
+
 | Field | Detail |
 |---|---|
 | Severity | **Medium** |
@@ -196,6 +198,8 @@ Set `readOnlyHint = true`, `destructiveHint = false`, `idempotentHint = true`, `
 
 **Status (rev. 3): PARTLY RESOLVED.** `list_repositories` implements AD-02: optional `page` and `perPage` (default 30, maximum 35, larger values rejected) and `hasNextPage` from `Link: rel="next"` (TASK-002). `list_issues` still sends `per_page=100` and returns the first page only.
 
+**Status (TASK-007): RESOLVED.** `list_issues` takes the same `page` and `perPage` through `PageRequest` and reports `hasNextPage` from the `Link` header. Live: a page of 5 that held only pull requests returned `items: []` with `hasNextPage: true` (TASK-007 feature SDD §17.3).
+
 | Field | Detail |
 |---|---|
 | Severity | **High** |
@@ -221,6 +225,8 @@ Per AD-02: add optional `page` and `perPage` parameters to `list_repositories` a
 
 **Status (rev. 3): PARTLY RESOLVED.** `list_repositories` returns a compact `RepositorySummary` page (8 fields per item; live 59.2 KB → 2.9 KB for 11 repositories, feature SDD §17.4). `get_repository`, `list_issues` and `get_issue` still return raw GitHub JSON.
 
+**Status (TASK-007): PARTLY RESOLVED.** `list_issues` returns 9 fields per issue and `get_issue` 14 (`IssueMapper`); live, 9 issues gave 3,044 bytes, while one raw issue is 3–12 KB. Only `get_repository` remains (TASK-008).
+
 | Field | Detail |
 |---|---|
 | Severity | **High** |
@@ -244,6 +250,8 @@ Map responses to compact records, for example `RepositorySummary(name, fullName,
 **Status: UNCHANGED**
 
 **Status (rev. 3): PARTLY RESOLVED.** `list_repositories` returns one free-text field (`description`), and its tool description says that descriptions are untrusted. The other three tools still pass issue bodies and descriptions through without a warning.
+
+**Status (TASK-007): PARTLY RESOLVED.** `list_issues` names titles, labels and author names as untrusted; `get_issue` also the body and user names. List results carry no `body`. `get_repository` remains.
 
 | Field | Detail |
 |---|---|
@@ -293,6 +301,8 @@ Add `@Validated` to `GitHubProperties` with `@NotBlank` on `token` and `baseUrl`
 
 **Status (rev. 3): PARTLY RESOLVED.** The `list_repositories` description states its real scope (the token owner's own public and private repositories). `get_repository` still says "public" (`RepositoryTools.java` line 101); `list_issues` and `get_issue` do not state their scope.
 
+**Status (TASK-007): PARTLY RESOLVED.** `list_issues` and `get_issue` say "that the configured token can read, public or private". Only `get_repository` remains (TASK-008).
+
 | Field | Detail |
 |---|---|
 | Severity | **Medium** |
@@ -318,6 +328,8 @@ Add `@Validated` to `GitHubProperties` with `@NotBlank` on `token` and `baseUrl`
 ### ARCH-08: `list_issues` returns pull requests as issues
 
 **Status: UNCHANGED**
+
+**Status (TASK-007): RESOLVED.** `list_issues` removes items with a `pull_request` object and reports their number in `excludedPullRequests`; `get_issue` rejects a pull request number with "Issue number refers to a pull request." Live: 14 pull requests removed, 9 issues returned; `get_issue` on pull request #3 rejected (TASK-007 feature SDD §17.3).
 
 | Field | Detail |
 |---|---|
@@ -539,6 +551,8 @@ Use validation as in ARCH-06 and ARCH-10. Either use Lombok or remove it *(pom c
 **Status: UNCHANGED**
 
 **Status (rev. 3): CHANGED.** Still valid; the line moved to `RepositoryTools.java` line 177. It is the only case conversion in `src/main` without `Locale.ROOT`.
+
+**Status (TASK-007): RESOLVED.** `IssueTools` uses `toLowerCase(Locale.ROOT)`; B-LI-04 and T-ISS-09 run under `tr-TR`. The allowed values contain no `i`, so the old code never produced a wrong value for them.
 
 | Field | Detail |
 |---|---|

@@ -12,8 +12,8 @@ All tools are read-only.
 |---|---|---|
 | `list_repositories` | all optional: `visibility` = `all` (default), `public` or `private`; `page` (default 1); `perPage` (default 30, maximum 35) | `GET /user/repos?visibility={visibility}&affiliation=owner&sort=full_name&direction=asc&per_page={perPage}&page={page}` |
 | `get_repository` | `owner`, `repo` (required) | `GET /repos/{owner}/{repo}` |
-| `list_issues` | `owner`, `repo` (required); `state` = `open` (default), `closed` or `all` | `GET /repos/{owner}/{repo}/issues?state={state}&per_page=100` |
-| `get_issue` | `owner`, `repo`, `issueNumber` (required) | `GET /repos/{owner}/{repo}/issues/{issueNumber}` |
+| `list_issues` | `owner`, `repo` (required); `state` = `open` (default), `closed` or `all`; `page` (default 1); `perPage` (default 30, maximum 35) | `GET /repos/{owner}/{repo}/issues?state={state}&per_page={perPage}&page={page}`; pull requests removed from the result |
+| `get_issue` | `owner`, `repo`, `issueNumber` (required) | `GET /repos/{owner}/{repo}/issues/{issueNumber}`; a pull request number is rejected |
 
 GitHub errors are turned into clear messages: authentication failure (401), missing permissions (403), not found (404), and primary or secondary rate limits (403/429, with the retry time when GitHub gives one). Short outages (HTTP 502, 503, 504 or a refused connection) are retried a few times before an error is returned; rate limits are reported, never retried.
 
@@ -141,6 +141,7 @@ $env:GITHUB_TOKEN = "<your-token>"      # PowerShell
 | `GitHubApiClientIntegrationTest` | Real authentication against GitHub. Skipped when `GITHUB_TOKEN` is not set. |
 | `RepositoryToolsTest` | `list_repositories`: endpoint, paging, validation, result format; also end to end against a stub server |
 | `RepositoryToolsBaselineTest`, `IssueToolsBaselineTest` | Endpoints and validation of `get_repository`, `list_issues` and `get_issue` |
+| `IssueToolsTest`, `IssueMapperTest`, `IssueToolContractTest` | `list_issues` and `get_issue`: paging, pull-request removal, compact results, published contract |
 | `PageRequestTest`, `LinkHeaderTest`, `RepositoryMapperTest`, `RepositoryVisibilityTest` | Paging rules, `Link` header parsing, JSON mapping, visibility parsing |
 | `StdioProtocolChannelTest` | Starts the server as a separate process and checks that standard output carries only JSON-RPC, logs go to standard error, and the log file location |
 | `GitHubPropertiesValidationTest` | Startup checks of `github.api.*`; the token never appears in a failure |
@@ -161,7 +162,7 @@ src/main/java/com/aditya/github/mcp/
 │   └── GitHubResponse.java           # Status, body and response headers of a call
 ├── pagination/                       # Shared: page request, page info, Link header parsing
 ├── repository/                       # Feature: list_repositories, get_repository, DTOs, JSON mapping
-└── issue/                            # Feature: list_issues, get_issue
+└── issue/                            # Feature: list_issues, get_issue, DTOs, JSON mapping
 sdd/                                  # Software Design Document, architecture review, diagrams
 .claude/                              # Claude Code agent and skills for this project
 ```
@@ -170,10 +171,9 @@ The code is packaged by feature. A feature package (`repository`, `issue`) holds
 
 ## Known limitations
 
-- `list_issues` returns at most 100 items and has no pagination yet.
-- `get_repository`, `list_issues` and `get_issue` return GitHub's raw JSON, which can be large.
+- `get_repository` returns GitHub's raw JSON, which can be large.
+- `list_issues` removes pull requests after GitHub has paged the results, so a page can hold fewer than `perPage` issues, or none, while `hasNextPage` is still true.
 - `list_repositories` lists only your own repositories (no organisations, no other users).
-- `list_issues` includes pull requests, as the GitHub issues endpoint does.
 - Send tool calls one at a time: with several calls in flight, replies have been lost (see the SDD, L20).
 - A missing token is caught at startup, but an invalid or expired one shows up only on the first call.
 

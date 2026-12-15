@@ -2,7 +2,7 @@
 
 Part of the [Software Design Document](../SDD.md).
 
-Diagrams 1–4 show **current behaviour**, including the TASK-002 `list_repositories` (diagram 2). Steps marked [Verified] were observed at runtime (SDD §14.3). Diagram 5 shows decision AD-02 in general form: **implemented** for `list_repositories` (diagram 2), **[Proposed]** for `list_issues`.
+Diagrams 1–4 show **current behaviour**, including the TASK-002 `list_repositories` (diagram 2). Steps marked [Verified] were observed at runtime (SDD §14.3). Diagram 5 shows decision AD-02 in general form: **implemented** for `list_repositories` (diagram 2, TASK-002) and `list_issues` (TASK-007).
 
 ## 1. Application startup
 
@@ -73,12 +73,12 @@ sequenceDiagram
 
 Before TASK-002 this tool called `get("/users/{owner}/repos?type=public&per_page=100")` and returned GitHub's raw array (about 450 KB for 75 repositories).
 
-The other three tools still take the simple path: `get(endpoint)` returns the raw body as a `String`, which the tool returns unchanged. Their endpoints:
+`get_repository` still takes the simple path: `get(endpoint)` returns the raw body, which the tool returns unchanged. `get_issue` (TASK-007) also calls `get` and maps the body with `IssueMapper.toDetail`, rejecting a pull request; `list_issues` follows diagram 5. Endpoints:
 
 | Tool | Endpoint built by `RepositoryTools` (`get_repository`) or `IssueTools` (issue tools) |
 |---|---|
 | `get_repository` | `/repos/{owner}/{repo}` |
-| `list_issues` | `/repos/{owner}/{repo}/issues?state={state}&per_page=100` |
+| `list_issues` | `/repos/{owner}/{repo}/issues?state={state}&per_page={perPage}&page={page}` (through `getResponse`) |
 | `get_issue` | `/repos/{owner}/{repo}/issues/{issueNumber}` |
 
 ## 3. Tool call, error paths
@@ -155,7 +155,7 @@ flowchart TD
 
 ## 5. Client-controlled pagination (AD-02), general form
 
-**Implemented for `list_repositories`** (diagram 2, TASK-002), with `page` default 1, `perPage` default 30 and maximum 35, larger values rejected (SDD Appendix A, A10). **[Proposed] for `list_issues`**, which is the instance shown below; it would reuse the `pagination` package.
+**Implemented for `list_repositories`** (diagram 2, TASK-002), with `page` default 1, `perPage` default 30 and maximum 35, larger values rejected (SDD Appendix A, A10). **Implemented for `list_issues`** (TASK-007), the instance shown below; it reuses the `pagination` package unchanged and removes pull requests after the page arrives.
 
 ```mermaid
 sequenceDiagram
@@ -173,8 +173,8 @@ sequenceDiagram
     A->>G: GET
     G-->>A: 200 OK, JSON array, Link header
     A-->>T: GitHubResponse(body, headers)
-    T->>T: map to compact records, LinkHeader.hasNext(headers)
-    T-->>S: items plus page info, hasNextPage true or false
+    T->>T: IssueMapper: drop items with pull_request, map to IssueSummary; LinkHeader.hasNext(headers)
+    T-->>S: items, page info, hasNextPage, excludedPullRequests
     S-->>C: tool result
     opt hasNextPage is true and more data is needed
         C->>S: tools/call list_issues with page + 1
