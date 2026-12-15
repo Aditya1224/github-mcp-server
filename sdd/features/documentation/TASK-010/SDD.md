@@ -62,7 +62,7 @@ Bring `sdd/SDD.md` to the standard an enterprise architecture board expects for 
 | FR-05 | `SDD.md` has a failure-mode table, a trade-off table, and non-functional requirements | S5 |
 | FR-06 | `[ASSUMPTION]` and `[TBD]` are defined in the label table and used for every unverified or undecided item | S6 |
 | FR-07 | New gaps become proposed findings in the architecture review, with roadmap rows (OQ-02) | S7 |
-| NFR-01 | `SDD.md` is at most 1,000 lines (OQ-01); the review is at most 500 lines (450 in v0.2; raised by D-010-01) | |
+| NFR-01 | `SDD.md` is at most 1,150 lines (1,000 per OQ-01; raised by D-010-02); the review is at most 500 lines (450 in v0.2; raised by D-010-01) | |
 | NFR-02 | No stale state (sdd-workflow §7); every link resolves; only files under `sdd/` change | |
 
 ## 4. Design

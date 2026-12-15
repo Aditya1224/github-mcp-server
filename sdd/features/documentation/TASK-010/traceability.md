@@ -41,6 +41,8 @@
 | ID | Summary | Approved |
 |---|---|---|
 | D-010-01 | NFR-01: the `architecture-review.md` limit is raised from 450 to 500 lines. The four new findings ARCH-26 to ARCH-29, written as compact paragraphs, bring the review to 466 lines. | Owner, 2026-12-15 |
+| D-010-02 | NFR-01: the `SDD.md` limit is raised from 1,000 to 1,150 lines. The owner asked for an ARB-structured SDD (executive summary, diagrams, ADR index, SLOs, risk register); v3.0 has 1,132 lines, including a section map for references written against v2.1. | Owner, 2026-12-15 |
+| D-010-03 | R-1 (only `sdd/` changes): `.claude/arch-snapshot.md` is added at the owner's request, as a digest of structural facts derived from `SDD.md` v3.0; `SDD.md` stays the source of truth. | Owner, 2026-12-15 |
 
 ## 6. Gaps and follow-ups
 
