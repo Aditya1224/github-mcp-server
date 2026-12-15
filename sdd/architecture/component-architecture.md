@@ -91,8 +91,15 @@ classDiagram
         +GitHubApiClient(GitHubProperties)
         +get(String endpoint) String
         +getResponse(String endpoint) GitHubResponse
+        -send(String endpoint) HttpResponse~String~
+        -toResult(HttpResponse~String~) GitHubResponse
+        ~isRetryable(int)$ boolean
+        ~isRetryable(IOException)$ boolean
+        -pause(int attempt) void
+        ~backoffMillis(long, int, double)$ long
         -isRateLimitExceeded(HttpResponse~String~) boolean
         -createRateLimitException(HttpResponse~String~) IllegalStateException
+        ~retryAfterText(String)$ String
     }
 
     class GitHubResponse {
@@ -164,6 +171,8 @@ classDiagram
         -String token
         -Duration connectTimeout
         -Duration readTimeout
+        -int maxAttempts
+        -Duration retryBackoff
         +getBaseUrl() String
         +setBaseUrl(String) void
         +getToken() String
@@ -172,6 +181,10 @@ classDiagram
         +setConnectTimeout(Duration) void
         +getReadTimeout() Duration
         +setReadTimeout(Duration) void
+        +getMaxAttempts() int
+        +setMaxAttempts(int) void
+        +getRetryBackoff() Duration
+        +setRetryBackoff(Duration) void
     }
 
     RepositoryTools --> GitHubApiClient : uses

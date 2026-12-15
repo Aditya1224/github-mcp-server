@@ -5,7 +5,7 @@
 | Project | `github-mcp-server` (Maven `com.aditya:github-mcp-server:0.0.1`) |
 | Description in `pom.xml` | GitHub Requirements Engineering MCP Server |
 | Branch analysed | `feature/task002-list-repositories` at `a359e6a` (TASK-002 code committed as `9e1bc78`; not yet merged into `develop`) |
-| Document version | 1.6 |
+| Document version | 1.7 |
 | Document date | 2026-12-15 |
 | Related documents | [Architecture review](architecture-review.md) (finding IDs `ARCH-nn`) · Feature SDD [TASK-002 repository listing](features/repository-listing/TASK-002/SDD.md) and its [implementation plan](features/repository-listing/TASK-002/implementation-plan.md) |
 | Diagrams | [Architecture decisions](architecture/architecture-decisions.md) · [System architecture](architecture/system-architecture.md) · [Component architecture](architecture/component-architecture.md) · [Sequence diagrams](architecture/sequence-diagrams.md) |
@@ -20,6 +20,7 @@
 | 1.4 | 2026-12-15 | TASK-003: CI workflow and branch protection (§14.6); `.mcp.json` uses a relative JAR path, L13 resolved; `HELP.md` removed and `.vscode/` untracked. |
 | 1.5 | 2026-12-15 | TASK-004: console logs to stderr and stable log location (§11, L11 resolved); startup validation of `github.api.*` (§7.2, §10.3, L6 resolved); validation starter now used (L12 partly); new process and validation tests (§14.1). |
 | 1.6 | 2026-12-15 | TASK-005: packages by feature (`github`, `pagination`, `repository`, `issue`); `RepositoryTools` split into `RepositoryTools` and `IssueTools`; application class `GitHubMcpServerApplication`; package rules and tool snapshot tests (§5, §6, §7, §14). |
+| 1.7 | 2026-12-15 | TASK-006: bounded retry of 502, 503, 504 and connection failures with jittered backoff; settings `max-attempts`, `retry-backoff`; `Retry-After` parsed as seconds or HTTP date and never echoed (§7.2, §7.3, §11, §13.2, §14.1; L4 partly resolved). |
 
 ### How to read this document
 Every statement about the system has one of four statuses. Where it matters, the status is shown as a label.
@@ -290,12 +291,16 @@ A mutable JavaBean bound to the `github.api` prefix and validated when Spring bi
 | `token` | `String` | none (`null`) | `${GITHUB_TOKEN:}` | `@NotBlank` ("must be set (GITHUB_TOKEN)") |
 | `connectTimeout` | `Duration` | 10 s | `10s` | `@NotNull`, `@DurationMin(nanos = 1)` ("must be positive") |
 | `readTimeout` | `Duration` | 20 s | `20s` | `@NotNull`, `@DurationMin(nanos = 1)` ("must be positive") |
+| `maxAttempts` | `int` | 3 | `3` | `@Min(1)`, `@Max(5)` ("must be between 1 and 5"). 1 turns retry off (TASK-006) |
+| `retryBackoff` | `Duration` | 500 ms | `500ms` | `@NotNull`, `@DurationMin(0)`, `@DurationMax(5 s)` ("must be between 0 and 5 seconds") (TASK-006) |
 
 **[Verified]** An invalid value stops startup before the MCP transport starts (§10.3). The empty default in `${GITHUB_TOKEN:}` matters: without it, an undefined variable binds as the literal text `${GITHUB_TOKEN}` and passes `@NotBlank`. Tests that build `GitHubProperties` with `new` (stub-server tests with `http://localhost`) bypass validation on purpose.
 
 ### 7.3 `GitHubApiClient`
 - **Construction:** builds one `HttpClient` with `connectTimeout`. The client is reused for every request, since the bean is a singleton.
 - **`GitHubResponse getResponse(String endpoint)`** (TASK-002): sends the request and maps the status. On HTTP 200 it returns status, body and **response** headers.
+- **[Implemented] Bounded retry (TASK-006, ARCH-21).** `getResponse` makes up to `maxAttempts` attempts. It retries only HTTP **502, 503, 504**, a refused connection (`ConnectException`) and a connect timeout (`HttpConnectTimeoutException`, checked before the generic `HttpTimeoutException`, which is its superclass). It does **not** retry 401, 403, 404, 429, rate limits, 500, other statuses, read timeouts or other I/O errors. Before retry *n* it waits a random time between half and all of `min(retryBackoff × 2^(n−1), 4 × retryBackoff)` (`Thread.sleep`, jitter from `ThreadLocalRandom`); with the defaults a failing call waits at most 1.5 s extra. When the attempts run out the last failure is mapped as usual, so the message is the one a single attempt would give. An interrupt during a wait gives "GitHub API request interrupted." and keeps the interrupt flag. A `Retry-After` header on a 502–504 does not change the wait. Retries are not logged (ARCH-22).
+- Private methods: `send` builds and sends one request; `toResult` holds the status mapping of §13.2, unchanged by TASK-006.
 - **`String get(String endpoint)`:** returns `getResponse(endpoint).body()`. Used by `get_repository`, `list_issues` and `get_issue`; its behaviour is unchanged.
 - Request handling, shared by both methods:
   - Builds the URI as `baseUrl + endpoint` by string concatenation.
@@ -311,7 +316,7 @@ A mutable JavaBean bound to the `github.api` prefix and validated when Spring bi
 
   - Succeeds on **HTTP 200 only**. Every other status becomes an exception (section 13). Response headers reach callers only through `getResponse`.
 - **`isRateLimitExceeded(response)`** (private): true if the status is 429, or `X-RateLimit-Remaining` is `0`, or a `Retry-After` header is present, or the lower-cased body contains `secondary rate limit` or `abuse detection`.
-- **`createRateLimitException(response)`** (private): builds the message from `Retry-After` (seconds), or from `X-RateLimit-Reset` as a UTC instant when remaining is `0`, or falls back to "wait at least 60 seconds". It handles a non-numeric reset header.
+- **`createRateLimitException(response)`** (private): builds the message from `Retry-After` through `retryAfterText` (TASK-006, ARCH-24: 1–9 digits give "Retry after N seconds."; an RFC 1123 date gives "Retry after *instant* UTC."; anything else gives "Wait at least 60 seconds before retrying."; the raw value is never copied), or from `X-RateLimit-Reset` as a UTC instant when remaining is `0`, or falls back to "wait at least 60 seconds". It handles a non-numeric reset header.
 
 ### 7.4 `RepositoryTools` and `IssueTools`
 - Since TASK-005 the four `@McpTool` methods (section 8) are split by feature: `repository.RepositoryTools` holds `listRepositories` and `getRepository`; `issue.IssueTools` holds `listIssues` and `getIssue`. The methods were moved unchanged.
@@ -648,6 +653,7 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
 | `github.api.base-url` | `https://api.github.com` | GitHub endpoint |
 | `github.api.token` | `${GITHUB_TOKEN:}` | Token from the environment; empty when undefined, which fails validation (§7.2) |
 | `github.api.connect-timeout` / `read-timeout` | `10s` / `20s` | HTTP timeouts |
+| `github.api.max-attempts` / `retry-backoff` | `3` / `500ms` | Bounded retry of temporary failures (TASK-006, §7.3) |
 | `logging.file.name` | `${GITHUB_MCP_LOG_DIR:${user.home}/.github-mcp-server/logs}/github-mcp-server.log` | File log, independent of the working directory (TASK-004, ARCH-23) |
 
 `src/main/resources/logback-spring.xml` (TASK-004): Spring Boot's logback defaults and file appender, plus a console appender with `<target>System.err</target>`. No log line is written to stdout.
@@ -713,6 +719,8 @@ Consequences:
 | HTTP 404 | `IllegalArgumentException` | GitHub resource not found. |
 | Any other status (including 201, 204, 3xx, 5xx) | `IllegalStateException` | GitHub API request failed. HTTP status: *code* |
 | `IOException` (DNS, connect, TLS, timeout) | `IllegalStateException` (cause kept) | Unable to communicate with GitHub API. |
+
+Since TASK-006, 502, 503, 504 and connection failures are retried first (§7.3); the table applies to the last attempt. In the rate-limit message, a `Retry-After` value that is neither whole seconds nor an HTTP date gives "Wait at least 60 seconds before retrying." instead of being copied.
 | `InterruptedException` | `IllegalStateException` (cause kept); interrupt flag restored | GitHub API request interrupted. |
 
 This mapping is checked by unit tests (§14.1). It was not exercised in the runtime probe, which made no GitHub calls.
@@ -738,6 +746,10 @@ This mapping is checked by unit tests (§14.1). It was not exercised in the runt
 | `ToolContractTest` (TASK-002) | Spring context test | Reads the registered tools from `McpSyncServer.listTools()`: exactly 4 tools; `list_repositories` schema, description, title and annotations; the other three tools' published parameters and descriptions unchanged: **5 tests** | Automates part of the manual probe in §14.3 |
 | `ToolSnapshotTest` (TASK-005) | Spring context test | T-SNAP-01: every published tool (name, title, description, input and output schema, annotations) equals `src/test/resources/contract/tools-list.json`, compared sorted by name. On a mismatch the actual list is written to `target/tool-snapshot/`; a story that changes a tool on purpose replaces the file: **1 test** | Snapshot taken before the TASK-005 move |
 | `PackageDependencyTest` (TASK-005) | Unit, source scan | T-ARCH-01: the 5 known packages, the package rules of §6, no `System.out`/`System.err` in `src/main`: **3 tests** | Plain JDK code, no ArchUnit |
+| `GitHubApiClientBaselineTest` (TASK-006) | Component test with a counting HTTP stub | T-BASE-01/02: 200, 401, 403, 404, 429 and 500 are each sent once, with the exact message of every error and rate-limit form: **11 tests** | Written before the retry change, kept unchanged |
+| `GitHubApiClientRetryTest` (TASK-006) | Component test with a scripted HTTP stub | T-RETRY-01–06: 502/503/504 then 200; stop at `max-attempts` with the existing message; last status mapped; refused connection retried; read timeout not retried; wait limits; interrupt during a wait: **16 tests** | Waits of a few milliseconds |
+| `GitHubApiClientRetryAfterTest` (TASK-006) | Component test with an HTTP stub | T-RA-01–03: `Retry-After` seconds, HTTP date, and malformed or hostile values (never copied): **15 tests** | |
+| `GitHubPropertiesRetrySettingsTest` (TASK-006) | Spring binding test (`ApplicationContextRunner`) | T-CFG-01: defaults, limits and fixed messages of `max-attempts` and `retry-backoff`: **11 tests** | |
 | `GitHubApiClientResponseTest` (TASK-002) | Component test with a local HTTP stub | `getResponse` returns the `Link` header; same status mapping as `get`; `get` equals `getResponse().body()`; request headers (`Authorization`, `Accept`, `X-GitHub-Api-Version`) are sent; no token in errors: **21 tests** | |
 | `PageRequestTest`, `LinkHeaderTest` (TASK-002) | Unit | Defaults, limits and messages; `Link` parsing including malformed values: **25 + 31 tests** | |
 | `RepositoryMapperTest`, `RepositoryVisibilityTest` (TASK-002) | Unit | Field mapping, unknown and missing fields, invalid bodies, golden JSON, size of a full page; visibility parsing including a Turkish default locale: **28 + 21 tests** | Fixture `src/test/resources/github/user-repos-page.json` is synthetic |
@@ -818,7 +830,7 @@ Each item is grounded in the current code. Items marked **[Verified]** were conf
 | L1 | **No pagination in `list_issues`.** It stops at 100 items without saying so. Target design: AD-02. *Resolved for `list_repositories` in TASK-002.* | Incomplete data for large repositories, and nothing tells the caller | ARCH-03 |
 | L2 | **Raw, unfiltered JSON returned** by `get_repository`, `list_issues` and `get_issue`. Full GitHub objects, with dozens of URL fields each. **[Verified]** about 450 KB for 75 repositories with the old `list_repositories`. *Resolved for `list_repositories` in TASK-002: 59.2 KB → 2.9 KB for 11 repositories.* | Tool results exceed client output limits and waste model context | ARCH-04 |
 | L3 | **Synchronous, one request at a time** (`SYNC` mode, blocking `HttpClient.send`). | Acceptable for one local client. Does not scale to concurrent use. | ARCH-20 |
-| L4 | **No retry, backoff or caching.** | Rate limits and short-lived 5xx errors go straight back to the user. Repeated reads cost API quota. | — |
+| L4 | **No caching; rate limits are not retried.** *Bounded retry of 502, 503, 504 and connection failures since TASK-006 (§7.3).* | Rate limits go straight back to the user (by design). Repeated reads cost API quota. | ARCH-21 (resolved) |
 | L5 | **STDIO-only, single-tenant deployment.** One process per client, one token per process. | Cannot be shared as a remote service as built | ARCH-20 |
 | L6 | ~~**No startup check on configuration.**~~ *Resolved in TASK-004: `GitHubProperties` is validated at startup (§7.2).* | A bad or missing token is found only on the first call | ARCH-06 |
 | L7 | **Concrete-class coupling.** Tools depend on `GitHubApiClient` directly. DTOs exist only for repository listing (TASK-002). | Harder to change the response shape of the other tools; tests must mock a concrete class | ARCH-15 |
@@ -865,7 +877,7 @@ Each item is grounded in the current code. Items marked **[Verified]** were conf
    - Tell timeouts apart from other I/O failures.
    - Consider returning clean error text without the framework's method-name prefix. *(L18)*
 10. **Introduce a port:** define a `GitHubClient` interface implemented by `GitHubApiClient`. *(L7; the move out of `config` is done: package `github`, TASK-005)*
-11. **Resilience:** bounded retry with backoff for 5xx and secondary rate limits, using `Retry-After`. Optional ETag/`If-None-Match` caching. *(L4)*
+11. **Resilience:** *Done (TASK-006): bounded retry with jittered backoff for 502, 503, 504 and connection failures; `Retry-After` parsed (ARCH-21, ARCH-24).* Remaining: optional ETag/`If-None-Match` caching. Rate limits are deliberately not retried. *(L4)*
 12. **Redirect handling:** `HttpClient.Redirect.NORMAL`, and accept 2xx rather than only 200. *(L10)*
 13. **Observability:** log tool calls and GitHub status at DEBUG to the file only, never the token. *(L9)*
 14. **Test hygiene:**

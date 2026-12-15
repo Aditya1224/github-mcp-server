@@ -27,7 +27,7 @@
 | **CHANGED** | Still valid; evidence, severity or recommendation changed (the finding says what changed) |
 | **UNCHANGED** | Re-verified against current code; still valid as written in revision 1 |
 | **PARTLY RESOLVED** | Fixed for some tools or parts; the finding says which remain (rev. 3; ARCH-15 in TASK-005) |
-| **RESOLVED** | No longer present (ARCH-19 in TASK-003; ARCH-01, -06, -23, -25 in TASK-004) |
+| **RESOLVED** | No longer present (ARCH-19 in TASK-003; ARCH-01, -06, -23, -25 in TASK-004; ARCH-21, -24 in TASK-006) |
 
 ### Evidence types
 
@@ -83,10 +83,10 @@ Since revision 1 nothing has been fixed. Revision 2 adds smaller observations on
 | ARCH-18 | Server advertises capabilities it does not provide | Informational | MCP auto-configuration | P3 | UNCHANGED | UNCHANGED |
 | ARCH-19 | Key code uncommitted; client registration not portable; local settings not ignored | Informational | Repository / `.mcp.json` / `.gitignore` | P2 | CHANGED | RESOLVED (TASK-003) |
 | ARCH-20 | Synchronous, single-client design | Informational | Architecture | — | UNCHANGED | UNCHANGED |
-| ARCH-21 | No retry or backoff for transient failures | Low | `GitHubApiClient` | P3 | NEW | UNCHANGED |
+| ARCH-21 | No retry or backoff for transient failures | Low | `GitHubApiClient` | P3 | NEW | RESOLVED (TASK-006) |
 | ARCH-22 | No application-level logging or diagnostics | Low | All `src/main` classes | P2 | NEW | UNCHANGED |
 | ARCH-23 | Log file path depends on the launching process's working directory | Low | `application.yml`, `.mcp.json` | P3 | NEW | RESOLVED (TASK-004) |
-| ARCH-24 | `Retry-After` assumed to be in seconds | Informational | `GitHubApiClient.createRateLimitException` | P3 | NEW | UNCHANGED |
+| ARCH-24 | `Retry-After` assumed to be in seconds | Informational | `GitHubApiClient.createRateLimitException` | P3 | NEW | RESOLVED (TASK-006) |
 | ARCH-25 | Token sent to any configured base URL, including plain HTTP | Low | `GitHubApiClient`, `GitHubProperties` | P3 | NEW | RESOLVED (TASK-004) |
 
 **Priority key.** P1: fix in the next iteration. P2: plan soon. P3: backlog.
@@ -634,6 +634,8 @@ Keep as is. Revisit only if remote use becomes a requirement (Streamable HTTP tr
 
 **Status: NEW**
 
+**Status (TASK-006): RESOLVED.** `GitHubApiClient.getResponse` retries HTTP 502, 503, 504, refused connections and connect timeouts up to `github.api.max-attempts` (default 3, 1–5), with jittered exponential backoff from `github.api.retry-backoff` (default 500 ms, capped at 4×; at most 1.5 s extra with the defaults). 401, 403, 404, 429, rate limits, 500 and read timeouts are not retried, as recommended. When attempts run out the message is unchanged. No new dependency. Retries are not logged (ARCH-22). ETag caching was not added.
+
 | Field | Detail |
 |---|---|
 | Severity | **Low** |
@@ -700,6 +702,8 @@ Use an absolute or user-scoped location, for example `logging.file.name: ${user.
 ### ARCH-24: `Retry-After` assumed to be in seconds
 
 **Status: NEW**
+
+**Status (TASK-006): RESOLVED.** `retryAfterText` accepts 1–9 digits ("Retry after N seconds.", unchanged) or an RFC 1123 date ("Retry after *instant* UTC."); anything else gives "Wait at least 60 seconds before retrying." and is never copied into the message (T-RA-03, including injected text). The quirk that any non-blank `Retry-After` on a 403 marks a rate limit is unchanged.
 
 | Field | Detail |
 |---|---|
@@ -773,8 +777,8 @@ All items need developer approval before any change to source, configuration or 
 | 7 | ARCH-03: pagination per AD-02 | Source | M |
 | 8 | ARCH-07: descriptions and `list_repositories` endpoint per AD-01 | Source | S–M |
 | 9 | ARCH-10, ARCH-17: shared validator | Source | S |
-| 10 | ARCH-09, ARCH-14, ARCH-24: error type, 2xx, redirects, `Retry-After` parsing | Source | S |
-| 11 | ARCH-22, ARCH-21: request logging, limited retry | Source | S |
+| 10 | ARCH-09, ARCH-14, ARCH-24: error type, 2xx, redirects, `Retry-After` parsing (ARCH-24 **done**, TASK-006) | Source | S |
+| 11 | ARCH-22, ARCH-21: request logging, limited retry (ARCH-21 **done**, TASK-006) | Source | S |
 | 12 | ARCH-05: untrusted-content guidance | Source + documentation | S |
 | 13 | ARCH-15 (package part **done**, TASK-005), ARCH-16, ARCH-18: housekeeping | Source, `pom.xml`, configuration | S |
 
