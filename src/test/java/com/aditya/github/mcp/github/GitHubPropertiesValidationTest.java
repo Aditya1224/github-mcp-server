@@ -1,4 +1,4 @@
-package com.aditya.github.mcp.config;
+package com.aditya.github.mcp.github;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

@@ -7,8 +7,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-import com.aditya.github.mcp.config.GitHubApiClient;
-import com.aditya.github.mcp.config.GitHubResponse;
+import com.aditya.github.mcp.github.GitHubApiClient;
+import com.aditya.github.mcp.github.GitHubResponse;
 import com.aditya.github.mcp.pagination.LinkHeader;
 import com.aditya.github.mcp.pagination.PageInfo;
 import com.aditya.github.mcp.pagination.PageRequest;

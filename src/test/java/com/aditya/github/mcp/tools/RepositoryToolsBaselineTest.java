@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import com.aditya.github.mcp.config.GitHubApiClient;
+import com.aditya.github.mcp.github.GitHubApiClient;
 
 /**
  * Baseline regression tests (TASK-002, implementation plan step 1A).

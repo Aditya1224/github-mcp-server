@@ -1,4 +1,4 @@
-package com.aditya.github.mcp.config;
+package com.aditya.github.mcp.github;
 
 import java.net.http.HttpHeaders;
 
