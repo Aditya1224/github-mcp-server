@@ -5,8 +5,8 @@
 | Task | TASK-003 |
 | GitHub issue | [#7](https://github.com/Aditya1224/github-mcp-server/issues/7) |
 | Branch | `feature/task003-ci-and-hygiene` |
-| Status | **Approved** (project owner, 2026-12-15) |
-| Document version | 0.2 |
+| Status | **Implemented and verified** (approved by the project owner 2026-12-15) |
+| Document version | 1.0 |
 | Document date | 2026-12-15 |
 | Parent documents | [SDD.md](../../../SDD.md) · [Architecture review](../../../architecture-review.md) · [Architecture decisions](../../../architecture/architecture-decisions.md) |
 | Related | [Implementation plan](implementation-plan.md) · [Traceability](traceability.md) · [Feature overview](../SDD.md) |
@@ -16,9 +16,10 @@
 |---|---|---|
 | 0.1 | 2026-12-15 | First draft |
 | 0.2 | 2026-12-15 | Approved. OQ-01 to OQ-04 decided as proposed. |
+| 1.0 | 2026-12-15 | Implemented and verified (§17). No deviations. |
 
 ### How to read this document
-Status labels: **[Implemented]**, **[Verified]**, **[Limitation]**, **[Proposed]** (see `.claude/rules/sdd-workflow.md`). Everything in this document is **[Proposed]** until implemented. Sections of the template that do not apply to a change without MCP tools are marked *Not applicable*.
+Status labels: **[Implemented]**, **[Verified]**, **[Limitation]**, **[Proposed]** (see `.claude/rules/sdd-workflow.md`). Since v1.0 everything in §1–§16 is implemented as designed; runtime evidence is in §17.3. Sections of the template that do not apply to a change without MCP tools are marked *Not applicable*.
 
 ---
 

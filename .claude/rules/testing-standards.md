@@ -42,3 +42,4 @@
 
 - Run `./mvnw test`.
 - On Windows, stop any MCP client that is running the JAR before `./mvnw package`, otherwise `spring-boot:repackage` fails.
+- CI (`.github/workflows/ci.yml`) runs `./mvnw -B test` on every pull request to `develop` and `main`, without `GITHUB_TOKEN`, so `GitHubApiClientIntegrationTest` is skipped there. A green CI check is required to merge; it does not replace running the suite locally after every plan step.

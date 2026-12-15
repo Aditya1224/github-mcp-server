@@ -5,8 +5,8 @@
 | Task | TASK-003 |
 | GitHub issue | [#7](https://github.com/Aditya1224/github-mcp-server/issues/7) |
 | Branch | `feature/task003-ci-and-hygiene` |
-| Status | **Approved** (project owner, 2026-12-15) |
-| Plan version | 0.2 |
+| Status | **Done** (steps 0–5, each approved by the project owner, 2026-12-15) |
+| Plan version | 1.0 |
 | Parent documents | [Feature SDD](SDD.md) · [SDD.md](../../../SDD.md) · [Traceability](traceability.md) |
 
 ### Change history
@@ -14,6 +14,7 @@
 |---|---|---|
 | 0.1 | 2026-12-15 | First draft |
 | 0.2 | 2026-12-15 | Approved |
+| 1.0 | 2026-12-15 | All steps done |
 
 ## Rules for every step
 

@@ -5,7 +5,7 @@
 | Project | `github-mcp-server` (Maven `com.aditya:github-mcp-server:0.0.1`) |
 | Description in `pom.xml` | GitHub Requirements Engineering MCP Server |
 | Branch analysed | `feature/task002-list-repositories` at `a359e6a` (TASK-002 code committed as `9e1bc78`; not yet merged into `develop`) |
-| Document version | 1.3 |
+| Document version | 1.4 |
 | Document date | 2026-12-15 |
 | Related documents | [Architecture review](architecture-review.md) (finding IDs `ARCH-nn`) · Feature SDD [TASK-002 repository listing](features/repository-listing/TASK-002/SDD.md) and its [implementation plan](features/repository-listing/TASK-002/implementation-plan.md) |
 | Diagrams | [Architecture decisions](architecture/architecture-decisions.md) · [System architecture](architecture/system-architecture.md) · [Component architecture](architecture/component-architecture.md) · [Sequence diagrams](architecture/sequence-diagrams.md) |
@@ -17,6 +17,7 @@
 | 1.1 | 2026-12-13 | Added runtime-verified behaviour from the architecture review; resolved open questions A2–A4; added architectural decisions AD-01 (repository access) and AD-02 (pagination); added status labels |
 | 1.2 | 2026-12-15 | TASK-002: `list_repositories` now lists the authenticated user's own repositories through `GET /user/repos`, with visibility filter, pagination (default 30, maximum 35), compact results, and read-only annotations. AD-01 and AD-02 implemented for this tool; A9, A10, A11 resolved. New components, tests (234) and live verification added. New limitations L20–L22; A12 added. |
 | 1.3 | 2026-12-15 | Documentation corrections from the architecture review of the branch: git state (TASK-002 committed as `9e1bc78`, `.mcp.json` and `sdd/` tracked, rate-limit code committed in TASK-001); §10.2 token row relabelled `[Implemented]` with the live part marked separately; A5 closed. No design change. |
+| 1.4 | 2026-12-15 | TASK-003: CI workflow and branch protection (§14.6); `.mcp.json` uses a relative JAR path, L13 resolved; `HELP.md` removed and `.vscode/` untracked. |
 
 ### How to read this document
 Every statement about the system has one of four statuses. Where it matters, the status is shown as a label.
@@ -214,7 +215,8 @@ See [architecture/component-architecture.md](architecture/component-architecture
 github-mcp-server/
 ├── pom.xml
 ├── mvnw, mvnw.cmd, .mvn/wrapper/
-├── .mcp.json                         # local MCP client registration
+├── .github/workflows/ci.yml          # CI: ./mvnw test on pull requests (TASK-003)
+├── .mcp.json                         # Claude Code registration, relative JAR path
 ├── sdd/                              # this documentation
 ├── src/main/java/com/aditya/github/mcp/
 │   ├── GithubMcpServerApplication.java
@@ -728,7 +730,7 @@ This mapping is checked by unit tests (§14.1). It was not exercised in the runt
 ### 14.2 Automated test results
 `./mvnw test` with `GITHUB_TOKEN` set, on the TASK-002 working tree (2026-12-15): **234 tests, 0 failures, 0 errors, 0 skipped.** Before TASK-002 the suite had 11 tests; those 11 are unchanged and still pass.
 
-Surefire also reported: *"Surefire is going to kill self fork JVM. The exit has elapsed 30 seconds after System.exit(0)."* The likely cause is that `@SpringBootTest` starts the real STDIO MCP server, which keeps non-daemon threads alive. This adds about 30 seconds to every build.
+Surefire also reported: *"Surefire is going to kill self fork JVM. The exit has elapsed 30 seconds after System.exit(0)."* The likely cause is that `@SpringBootTest` starts the real STDIO MCP server, which keeps non-daemon threads alive. This adds about 30 seconds to every local build on Windows. It did not occur on the Linux CI runner (§14.6).
 
 ### 14.3 Runtime verification (manual, not part of the test suite)
 #### 14.3.1 Architecture-review probe (TASK-001 build)
@@ -783,6 +785,11 @@ A JAR built from the TASK-002 working tree, and one built from commit `3bd69ab`,
 | Rate-limit reset parsing (valid instant, invalid header), 60-second fallback | Partly: the primary-limit test checks only the prefix |
 | A coverage tool (JaCoCo) | Not configured |
 
+### 14.6 Continuous integration (TASK-003)
+**[Verified]** `.github/workflows/ci.yml` runs `./mvnw -B test` on Temurin JDK 21 (`ubuntu-latest`) for every pull request to `develop` or `main` and every push to them. It has read-only repository permissions and no secrets, so `GitHubApiClientIntegrationTest` is skipped and CI makes no GitHub API call. Surefire reports are uploaded as an artifact when the job fails.
+
+**[Verified]** Branch protection on `develop` and `main`: the `test` job must pass and 1 approving review is required. Administrators are not included, so the owner, working alone, merges with an admin override and only when `test` is green (TASK-003 OQ-02). Current results are shown on each pull request; they are not copied into this document.
+
 ---
 
 ## 15. Architectural limitations
@@ -803,7 +810,7 @@ Each item is grounded in the current code. Items marked **[Verified]** were conf
 | L10 | **Only HTTP 200 counts as success; redirects are not followed.** | Renamed repositories (301) fail | ARCH-14 |
 | L11 | **[Verified] Console logs written to the STDIO protocol channel.** 14 of 20 stdout lines were logs, some between responses. | Breaks the MCP STDIO rule. Clients that do not skip bad lines may fail. | ARCH-01 |
 | L12 | **Unused dependencies** (`spring-boot-starter-validation`, Lombok). | Extra dependencies and confusion about how validation is meant to work | ARCH-16 |
-| L13 | **Machine-specific `.mcp.json`** (absolute path). | Not portable for other developers | ARCH-19 |
+| L13 | ~~**Machine-specific `.mcp.json`** (absolute path).~~ *Resolved in TASK-003: relative path `target/github-mcp-server-0.0.1.jar`, which works when Claude Code is started in the project folder.* | Not portable for other developers | ARCH-19 |
 | L14 | **Third-party text reaches the model unchanged**, including private content under AD-01. | Exposure to prompt injection from issue and repository content | ARCH-05 |
 | L15 | **[Verified] Read-only tools advertised as destructive:** `get_repository`, `list_issues`, `get_issue` (`readOnlyHint: false`, `destructiveHint: true`, `idempotentHint: false`, empty `title`). *Resolved for `list_repositories` in TASK-002.* | Clients may ask for unnecessary confirmation and avoid retries; misleading safety metadata | ARCH-02 |
 | L16 | **[Verified] Unused capabilities advertised.** `resources`, `prompts`, `completions` and `logging` are advertised with no content behind them. | Noise for clients; misleading server description | ARCH-18 |
@@ -857,7 +864,7 @@ Each item is grounded in the current code. Items marked **[Verified]** were conf
 17. **Remote transport:** Streamable HTTP or SSE transport with per-user authentication, for shared deployment. *(L5)*
 18. **Async/reactive mode** if concurrent use becomes a requirement. *(L3)*
 19. **Prompt-injection mitigation:** clearly mark untrusted fields in tool output, and document the risk for client users. *(L14)*
-20. **Portable client registration:** a relative path or a documented build-and-register step in `README.md`, plus a fuller README. *(L13)*
+20. **Portable client registration:** *Done (TASK-003): relative JAR path in `.mcp.json`, build-and-register steps in `README.md`.* *(L13)*
 
 ---
 

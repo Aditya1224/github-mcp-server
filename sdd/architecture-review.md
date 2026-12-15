@@ -27,7 +27,7 @@
 | **CHANGED** | Still valid; evidence, severity or recommendation changed (the finding says what changed) |
 | **UNCHANGED** | Re-verified against current code; still valid as written in revision 1 |
 | **PARTLY RESOLVED** | Fixed for some tools or parts; the finding says which remain (rev. 3) |
-| **RESOLVED** | No longer present in the code (none so far) |
+| **RESOLVED** | No longer present (ARCH-19, TASK-003) |
 
 ### Evidence types
 
@@ -81,7 +81,7 @@ Since revision 1 nothing has been fixed. Revision 2 adds smaller observations on
 | ARCH-16 | Declared but unused dependencies | Low | `pom.xml` | P3 | UNCHANGED | UNCHANGED |
 | ARCH-17 | Locale-sensitive `toLowerCase()` | Low | `RepositoryTools.listIssues` | P3 | UNCHANGED | CHANGED |
 | ARCH-18 | Server advertises capabilities it does not provide | Informational | MCP auto-configuration | P3 | UNCHANGED | UNCHANGED |
-| ARCH-19 | Key code uncommitted; client registration not portable; local settings not ignored | Informational | Repository / `.mcp.json` / `.gitignore` | P2 | CHANGED | PARTLY RESOLVED (only `.mcp.json` path open) |
+| ARCH-19 | Key code uncommitted; client registration not portable; local settings not ignored | Informational | Repository / `.mcp.json` / `.gitignore` | P2 | CHANGED | RESOLVED (TASK-003) |
 | ARCH-20 | Synchronous, single-client design | Informational | Architecture | — | UNCHANGED | UNCHANGED |
 | ARCH-21 | No retry or backoff for transient failures | Low | `GitHubApiClient` | P3 | NEW | UNCHANGED |
 | ARCH-22 | No application-level logging or diagnostics | Low | All `src/main` classes | P2 | NEW | UNCHANGED |
@@ -579,7 +579,9 @@ Disable unused capabilities through Spring AI server properties *(configuration 
 **Status (rev. 3): PARTLY RESOLVED.**
 - *Resolved:* the rate-limit code and its test are committed (TASK-001), TASK-002 is committed as `9e1bc78`, and `README.md` documents build and registration.
 - *Resolved (`5eb2716`):* `.gitignore` now ignores `.claude/settings.local.json`, and the entry ` .vscode/` lost its leading space so it matches. `.vscode/launch.json` and `.vscode/settings.json` were already tracked and stay tracked; the rule only stops new files there from being added.
-- *Still open:* `.mcp.json` uses an absolute path to the JAR, so the registration is not portable.
+- *Resolved (TASK-003):* `.mcp.json` uses the relative path `target/github-mcp-server-0.0.1.jar`; `HELP.md` removed; `.vscode/` untracked.
+
+**Status (TASK-003): RESOLVED.**
 
 | Field | Detail |
 |---|---|
@@ -752,7 +754,7 @@ All items need developer approval before any change to source, configuration or 
 
 | Step | Items | Type of change | Effort |
 |---|---|---|---|
-| 1 | ARCH-19: commit current work, ignore `settings.local.json`, README. **Done in rev. 3** except a portable path in `.mcp.json` | Git + documentation | XS |
+| 1 | ARCH-19: commit current work, ignore `settings.local.json`, README. **Done** (rev. 3 and TASK-003) | Git + documentation | XS |
 | 2 | ARCH-01, ARCH-23: logging off stdout, stable log location, stdout-is-JSON test | Configuration + test | S |
 | 3 | ARCH-02: tool annotations and titles | Source (annotations) | XS |
 | 4 | ARCH-06, ARCH-25: `@Validated` properties incl. token and base URL | Source | XS |
