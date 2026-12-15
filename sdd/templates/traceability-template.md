@@ -1,5 +1,7 @@
 # Traceability: TASK-nnn, <Feature title>
 
+<!-- TEMPLATE. Copy to sdd/features/<feature>/ and rename (feature-sdd-template.md -> SDD.md, implementation-plan-template.md -> implementation-plan.md, traceability-template.md -> traceability.md). Then fix the links: change "../" to "../../" and drop "-template" from the three sibling file names (feature-sdd-template.md -> SDD.md). Delete this comment. -->
+
 | Item | Value |
 |---|---|
 | Task | TASK-nnn |
@@ -8,7 +10,7 @@
 | Pull request | #<pr> (description contains `Closes #<n>`) |
 | Commits | `<sha>` … |
 | Status | Not started / In progress / Implemented / Verified |
-| Related | [Feature SDD](SDD.md) · [Implementation plan](implementation-plan.md) |
+| Related | [Feature SDD](feature-sdd-template.md) · [Implementation plan](implementation-plan-template.md) |
 
 ## 1. Issue to requirements
 

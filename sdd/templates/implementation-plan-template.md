@@ -1,5 +1,7 @@
 # Implementation Plan: TASK-nnn, <Feature title>
 
+<!-- TEMPLATE. Copy to sdd/features/<feature>/ and rename (feature-sdd-template.md -> SDD.md, implementation-plan-template.md -> implementation-plan.md, traceability-template.md -> traceability.md). Then fix the links: change "../" to "../../" and drop "-template" from the three sibling file names (feature-sdd-template.md -> SDD.md). Delete this comment. -->
+
 | Item | Value |
 |---|---|
 | Task | TASK-nnn |
@@ -7,7 +9,7 @@
 | Branch | `feature/task<nnn>-<short-name>` |
 | Status | Draft / Approved / Done |
 | Plan version | 0.1 |
-| Parent documents | [Feature SDD](SDD.md) · [SDD.md](../../SDD.md) · [Traceability](traceability.md) |
+| Parent documents | [Feature SDD](feature-sdd-template.md) · [SDD.md](../SDD.md) · [Traceability](traceability-template.md) |
 
 ### Change history
 | Version | Date | Change |

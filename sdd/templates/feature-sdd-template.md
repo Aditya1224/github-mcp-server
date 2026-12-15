@@ -1,5 +1,7 @@
 # Feature SDD: TASK-nnn, <Feature title>
 
+<!-- TEMPLATE. Copy to sdd/features/<feature>/ and rename (feature-sdd-template.md -> SDD.md, implementation-plan-template.md -> implementation-plan.md, traceability-template.md -> traceability.md). Then fix the links: change "../" to "../../" and drop "-template" from the three sibling file names (feature-sdd-template.md -> SDD.md). Delete this comment. -->
+
 | Item | Value |
 |---|---|
 | Task | TASK-nnn |
@@ -8,8 +10,8 @@
 | Status | Draft / Approved / Implemented |
 | Document version | 0.1 |
 | Document date | YYYY-MM-DD |
-| Parent documents | [SDD.md](../../SDD.md) · [Architecture review](../../architecture-review.md) · [Architecture decisions](../../architecture/architecture-decisions.md) |
-| Related | [Implementation plan](implementation-plan.md) · [Traceability](traceability.md) |
+| Parent documents | [SDD.md](../SDD.md) · [Architecture review](../architecture-review.md) · [Architecture decisions](../architecture/architecture-decisions.md) |
+| Related | [Implementation plan](implementation-plan-template.md) · [Traceability](traceability-template.md) |
 
 ### Change history
 | Version | Date | Change |
@@ -93,7 +95,7 @@ Status labels: **[Implemented]**, **[Verified]**, **[Limitation]**, **[Proposed]
 ### 12.3 Prerequisites and follow-ups
 
 ## 13. Requirements traceability
-See [traceability.md](traceability.md).
+See [Traceability](traceability-template.md).
 
 ## 14. Test strategy
 ### 14.1 Unit tests
