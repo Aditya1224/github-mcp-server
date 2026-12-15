@@ -1,6 +1,6 @@
 # Feature: Wiki management
 
-Feature overview. Each user story of this feature has its own folder `TASK-nnn/` with its own `SDD.md`, `implementation-plan.md` and `traceability.md`, created from `sdd/templates/`. A story edits only its own folder, so stories developed in parallel do not conflict (see `.claude/rules/sdd-workflow.md` §6).
+Feature overview. Each task of this feature has its own folder `TASK-nnn/` with one `SDD.md`, created from `sdd/templates/task-sdd-template.md` (folders up to TASK-011 also hold `implementation-plan.md` and `traceability.md`). A task edits only its own folder while in progress (see `.claude/rules/sdd-workflow.md` §7).
 
 | Item | Value |
 |---|---|

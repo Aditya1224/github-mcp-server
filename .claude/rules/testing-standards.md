@@ -14,7 +14,7 @@
 ## 2. Test IDs
 
 - Each test that covers a feature requirement carries a test ID in its display name or comment, using the prefixes from the feature SDD (for example `T-TOOL-01`, `T-PAGE-04`, `T-LINK-02`).
-- Every test ID appears in the story's `traceability.md` (`sdd/features/<feature>/TASK-nnn/traceability.md`).
+- Every test ID appears in the task SDD's requirements table (`sdd/features/<feature>/TASK-nnn/SDD.md`; up to TASK-011, the story's `traceability.md`).
 - Every functional requirement (FR) has at least one automated test (NFR-09 of TASK-002).
 
 ## 3. Required coverage for a new or changed tool
@@ -32,14 +32,15 @@
 
 ## 4. Regression rules
 
-- **Existing tests are not modified** to make a change pass. If an existing test must change, the feature SDD records why and the owner approves it.
+- **Existing tests are not modified** to make a change pass. If an existing test must change, the task SDD records why and the owner approves it.
 - Before changing shared code, add baseline tests that pin the current behaviour of the other tools (as `RepositoryToolsBaselineTest` did for TASK-002), and keep them unchanged afterwards.
 - Before moving code between packages, snapshot what clients see (as `ToolSnapshotTest` did for TASK-005), so a move cannot change a tool unnoticed.
 - The full suite (`./mvnw test`) passes after every implementation step.
+- **Failures stay visible.** Every test run during a task is a row in the task SDD's progress log (sdd-workflow §5). A failed run is never removed: it is followed by a row for the fix and a row for the retest. A fix to a regression is retested with the full suite, not only the failing test.
 
 ## 5. Live verification
 
-- Live checks against `api.github.com` are manual, read-only, and recorded in the story's `traceability.md` ("Verification evidence") with counts only, not repository content. Test-suite counts are not recorded (sdd-workflow §7).
+- Live checks against `api.github.com` are manual, read-only, and recorded in the task SDD ("Acceptance and evidence", dated) with counts only, not repository content. Test-suite counts are not recorded (sdd-workflow §9).
 - `GitHubApiClientIntegrationTest` is the only automated test that calls GitHub. Do not add more without approval (ARCH-12).
 
 ## 6. Running tests

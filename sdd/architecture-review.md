@@ -8,7 +8,7 @@
 | Companion document | [SDD.md](SDD.md) |
 | Reviewer role | `github-mcp-architect` agent |
 
-This document is the only place where a finding's status is written (`.claude/rules/sdd-workflow.md` §7). Other documents name findings by ID.
+This document is the only place where a finding's status is written (`.claude/rules/sdd-workflow.md` §9). Other documents name findings by ID.
 
 ---
 
@@ -29,7 +29,7 @@ This document is the only place where a finding's status is written (`.claude/ru
 | **OPEN** | Still present |
 | **PARTLY RESOLVED** | Fixed in part; the status line says what remains |
 | **RESOLVED** | No longer present; listed in §4.2 with the story that resolved it |
-| **PROPOSED** | Number reserved by a story (sdd-workflow §6.5) until the story writes the full finding |
+| **PROPOSED** | Number reserved by a story (sdd-workflow §7.5) until the story writes the full finding |
 
 ---
 
@@ -432,7 +432,7 @@ One row per finding. The finding's full text, evidence and recommendation are in
 
 ## 6. Recommended roadmap
 
-The only list of future work (`.claude/rules/sdd-workflow.md` §7). Every item needs approval before any change to source, configuration or `pom.xml`.
+The only list of future work (`.claude/rules/sdd-workflow.md` §9). Every item needs approval before any change to source, configuration or `pom.xml`.
 
 | Step | Items | Type of change | Effort |
 |---|---|---|---|

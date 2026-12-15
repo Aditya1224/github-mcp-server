@@ -27,9 +27,14 @@
 
 ## 3. Verification evidence
 
+| Date | Step | Result |
+|---|---|---|
+| 2026-12-16 | 1 | Links resolve (28); `./mvnw test` passed |
+
 ## 4. Deviations
 | ID | Summary | Approved |
 |---|---|---|
+| D-011-01 | Plan rule R-1 lists the files that change; step 1 also edits `.claude/agents/github-mcp-architect.md` (folder diagram, template name, two section references) and `.claude/skills/regression-impact-analysis/SKILL.md` (task SDD instead of `traceability.md`), so they do not contradict the new rules. Consistency only; agent slimming (G7) stays out of scope. | Owner, 2026-12-16 |
 
 ## 5. Gaps and follow-ups
 | Gap | Action |

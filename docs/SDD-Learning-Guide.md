@@ -65,7 +65,7 @@ This guide is about the **system SDD**.
 
 1. **It describes the system as it is.** Not plans, not history. Future work lives in the roadmap.
 2. **Every fact lives in one place.** If something is written twice, one copy will become wrong. Link instead.
-3. **It never copies state that changes on its own:** branch names, "PR is open", test counts. Git and CI already show those. (Project rule: `sdd-workflow.md` §7.)
+3. **It never copies state that changes on its own:** branch names, "PR is open", test counts. Git and CI already show those. (Project rule: `sdd-workflow.md` §9.)
 
 ---
 
@@ -81,7 +81,7 @@ An SDD rarely stands alone. Here is what usually surrounds it, and where each fi
 | `sdd/architecture/system-architecture.md`, `component-architecture.md`, `sequence-diagrams.md` | Mermaid diagrams | Pictures of context, components and message flows, kept as text so they can be reviewed like code | Developers, reviewers |
 | `src/test/resources/contract/tools-list.json` | MCP schema snapshot | The exact tool list that clients see (names, parameters, annotations). A test fails if any of it changes by accident | Developers, client teams |
 | `sdd/features/<feature>/TASK-nnn/` | Story folder | `SDD.md` (design of one change), `implementation-plan.md` (ordered steps), `traceability.md` (issue → code → tests, evidence, deviations) | The story's author and reviewer |
-| `sdd/templates/` | Templates | Starting points for the three story files | Anyone starting a story |
+| `sdd/templates/task-sdd-template.md` | Template | Starting point for a task SDD, with sections marked by tier | Anyone starting a task |
 | `.claude/arch-snapshot.md` | Architecture snapshot | A one-page digest of structural facts (packages, tools, configuration), derived from `SDD.md` for quick orientation. `SDD.md` wins if they differ | New team members, AI assistants |
 | `.claude/rules/*.md` | Working rules | How we code, test and write SDDs (`coding-standards.md`, `testing-standards.md`, `sdd-workflow.md`) | Everyone writing code or documents |
 | `README.md` | Front door | How to build, configure and run; short tool list | First-time users |

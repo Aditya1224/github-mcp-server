@@ -925,7 +925,7 @@ These decisions were made by the project owner after the architecture review. Th
 | AD-01 | Repository access scope | Accepted | 2026-12-13 | TASK-002, TASK-007, TASK-008 | ARCH-07 |
 | AD-02 | Client-controlled pagination with a server-enforced maximum | Accepted | 2026-12-13 | TASK-002, TASK-007 | ARCH-03 |
 
-New decisions take the next free `AD-nn` number, reserved first (sdd-workflow §6.5), and are recorded here and in the [decision register](architecture/architecture-decisions.md).
+New decisions take the next free `AD-nn` number, reserved first (sdd-workflow §7.5), and are recorded here and in the [decision register](architecture/architecture-decisions.md).
 
 ### 8.2 AD-01: Repository access scope
 | Field | Value |
