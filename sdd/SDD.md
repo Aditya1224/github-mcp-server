@@ -1023,7 +1023,7 @@ Test results are shown by the CI check on each pull request (Appendix A.6); they
 Surefire also reported: *"Surefire is going to kill self fork JVM. The exit has elapsed 30 seconds after System.exit(0)."* The likely cause is that `@SpringBootTest` starts the real STDIO MCP server, which keeps non-daemon threads alive. This adds about 30 seconds to every local build on Windows. It did not occur on the Linux CI runner (Appendix A.6).
 
 ### A.3 Runtime verification (manual, not part of the test suite)
-Each story that changes runtime behaviour runs the built JAR over STDIO and, where needed, makes read-only live calls to GitHub. Only counts, sizes and booleans are recorded, in the story's `traceability.md` ("Verification evidence"); stories up to TASK-002 recorded them in their story SDD. The first probe, of the TASK-001 build, is described in the [architecture review](architecture-review.md#2-review-method-and-evidence).
+Each story that changes runtime behaviour runs the built JAR over STDIO and, where needed, makes read-only live calls to GitHub. Only counts, sizes and booleans are recorded, dated, in the task SDD ("Acceptance and evidence"); TASK-003 to TASK-011 recorded them in their `traceability.md`, and stories up to TASK-002 in their story SDD. The first probe, of the TASK-001 build, is described in the [architecture review](architecture-review.md#2-review-method-and-evidence).
 
 These checks are **not automated**. The parts that can run without GitHub are also checked on every build: the published tools by the contract and snapshot tests, and the STDIO channel by `StdioProtocolChannelTest`.
 

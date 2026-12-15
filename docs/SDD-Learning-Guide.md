@@ -35,7 +35,7 @@ You would not let builders start without plans, and you would not approve plans 
 | **Decide before you build** | Mistakes are cheapest to fix on paper | No production code is written before its design is approved (project rule) |
 | **Shared understanding** | Everyone, not only the author, can understand the system | §1.1 says the goal: "a senior developer can understand, run, change and extend it without a walkthrough" |
 | **Reviewable risk** | Security, cost and failure risks are visible before release | §5 (threat model), §6.5 (failure modes), §9.1 (risk register) |
-| **Traceability** | Every requirement can be followed to design, code and tests | Each story has a `traceability.md` linking issue → requirements → code → tests |
+| **Traceability** | Every requirement can be followed to design, code and tests | Each task SDD links issue → requirements → tests → commits in its requirements table and logs (stories up to TASK-011: `traceability.md`) |
 | **Long life** | People leave; the document stays | Decisions (AD-01, AD-02) keep their reasons, not only their outcome |
 | **Governance** | A board can approve or reject a design in one meeting | §1.4 "ARB assessment" is written for exactly that meeting |
 
@@ -80,9 +80,9 @@ An SDD rarely stands alone. Here is what usually surrounds it, and where each fi
 | `sdd/architecture/architecture-decisions.md` | Decision register (ADRs) | The only full record of each decision (`AD-nn`): context, decision, rationale, consequences | Anyone asking "why is it like this?" |
 | `sdd/architecture/system-architecture.md`, `component-architecture.md`, `sequence-diagrams.md` | Mermaid diagrams | Pictures of context, components and message flows, kept as text so they can be reviewed like code | Developers, reviewers |
 | `src/test/resources/contract/tools-list.json` | MCP schema snapshot | The exact tool list that clients see (names, parameters, annotations). A test fails if any of it changes by accident | Developers, client teams |
-| `sdd/features/<feature>/TASK-nnn/` | Story folder | `SDD.md` (design of one change), `implementation-plan.md` (ordered steps), `traceability.md` (issue → code → tests, evidence, deviations) | The story's author and reviewer |
+| `sdd/features/<feature>/TASK-nnn/SDD.md` | Task SDD | The one document per task: design, plan, progress log, approvals log, scope changes, deviations and evidence. Folders up to TASK-011 split this into `SDD.md`, `implementation-plan.md` and `traceability.md` | The owner and reviewers of that task |
 | `sdd/templates/task-sdd-template.md` | Template | Starting point for a task SDD, with sections marked by tier | Anyone starting a task |
-| `.claude/arch-snapshot.md` | Architecture snapshot | A one-page digest of structural facts (packages, tools, configuration), derived from `SDD.md` for quick orientation. `SDD.md` wins if they differ | New team members, AI assistants |
+| `CLAUDE.md` | Session instructions for Claude Code | The session-start procedure, where each kind of information lives, and the approval gates. Holds no system facts; it points to `SDD.md` and the rules | Claude Code at the start of every session; the owner |
 | `.claude/rules/*.md` | Working rules | How we code, test and write SDDs (`coding-standards.md`, `testing-standards.md`, `sdd-workflow.md`) | Everyone writing code or documents |
 | `README.md` | Front door | How to build, configure and run; short tool list | First-time users |
 | `docs/SDD-Learning-Guide.md` | This guide | Teaches how to read the SDD | Learners |
@@ -276,7 +276,7 @@ Answers: *what could still go wrong, and what are we not sure about?*
 |---|---|---|---|
 | A.1 Test inventory | Each test class, its type and what it covers | Shows how the design is protected | Tool, contract, snapshot, client, retry, process and package-rule tests |
 | A.2 Test run notes | Where test results are shown | Results change every run, so they are not copied | Results are on each pull request's CI check |
-| A.3 Runtime verification | Manual checks of the built JAR and live calls | Proof behind every [Verified] label | Evidence recorded in each story's `traceability.md` |
+| A.3 Runtime verification | Manual checks of the built JAR and live calls | Proof behind every [Verified] label | Evidence recorded, dated, in each task SDD (stories up to TASK-011: `traceability.md`) |
 | A.4 Mocking strategy | How external systems are faked in tests | Realistic but fast and safe tests | JDK `HttpServer` stub for HTTP; Mockito for tool tests |
 | A.5 Coverage gaps | What is not tested | Honest view of test risk | Concurrent requests over STDIO; no coverage tool |
 | A.6 Continuous integration | The automatic build and test on every pull request | A green check is required to merge | `./mvnw -B test` on Java 21; branch protection with one review |
