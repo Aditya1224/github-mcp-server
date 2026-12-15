@@ -1,0 +1,22 @@
+{
+  "url": "https://api.github.com/repos/example-owner/example-repo/issues/12",
+  "html_url": "https://github.com/example-owner/example-repo/issues/12",
+  "id": 9000012,
+  "number": 12,
+  "title": "Synthetic issue with two labels",
+  "user": {"login": "example-user", "id": 1001},
+  "labels": [{"name": "bug"}, {"name": "help wanted"}],
+  "state": "closed",
+  "locked": false,
+  "assignees": [{"login": "example-user", "id": 1001}, {"login": "helper-user", "id": 1002}],
+  "milestone": {"title": "Synthetic milestone", "number": 1, "state": "open"},
+  "comments": 3,
+  "created_at": "2026-12-01T10:00:00Z",
+  "updated_at": "2026-12-14T09:00:00Z",
+  "closed_at": "2026-12-14T09:00:00Z",
+  "author_association": "OWNER",
+  "body": "Synthetic body.\nSecond line with \"quotes\".",
+  "reactions": {"total_count": 0},
+  "state_reason": "completed",
+  "closed_by": {"login": "example-user"}
+}
