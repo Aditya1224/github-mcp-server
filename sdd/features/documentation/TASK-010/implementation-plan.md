@@ -22,4 +22,5 @@
 | 3 | Architecture review: full text of the new findings and their roadmap rows; `SDD.md` references them by ID |
 | 3b | `SDD.md` v3.0 in the ARB layout and `.claude/arch-snapshot.md` (owner request, D-010-02, D-010-03) |
 | 3c | Section references in the review, decision register, feature overviews and diagrams updated to v3.0 numbers |
+| 3d | `docs/SDD-Learning-Guide.md` (owner request, D-010-04) |
 | 4 | Verification, traceability, PR to `develop` with `Closes #29`, merge, release to `main`; then ask before deleting the branch |
