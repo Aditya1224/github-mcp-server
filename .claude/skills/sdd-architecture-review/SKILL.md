@@ -1,5 +1,5 @@
 ---
-name: architecture-review
+name: sdd-architecture-review
 description: Reviews GitHub MCP architecture and updates SDD documentation.
 ---
 

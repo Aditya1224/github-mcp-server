@@ -53,4 +53,9 @@ replay_pid*
 # ==========================================
 .mtj.tmp/
 
- .vscode/
+.vscode/
+
+# ==========================================
+# Claude Code per-user settings
+# ==========================================
+.claude/settings.local.json

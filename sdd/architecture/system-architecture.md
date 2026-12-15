@@ -52,7 +52,7 @@ Notes:
 
 - No HTTP port is opened: `spring.main.web-application-type: none`.
 - One server process serves one MCP client. There is no shared or remote deployment in the current implementation.
-- The architectural decisions AD-01 (repository access) and AD-02 (pagination) in SDD §2.3 do not change this topology. They change tool behaviour only.
+- The architectural decisions AD-01 (repository access) and AD-02 (pagination) in SDD §2.3 do not change this topology. They change tool behaviour only; TASK-002 implemented them for `list_repositories` without changing the deployment.
 
 ## 3. Logical layers
 
@@ -60,8 +60,12 @@ Notes:
 flowchart TB
     L1["Transport and protocol layer<br/>Spring AI MCP server auto-configuration<br/>(framework, not project code)"]
     L2["Tool layer<br/>tools.RepositoryTools<br/>@McpTool methods, input validation"]
-    L3["Integration layer<br/>config.GitHubApiClient<br/>HTTP, auth headers, status mapping"]
+    L2b["Mapping and paging (TASK-002, list_repositories)<br/>repository.*: visibility, DTOs, JSON mapping<br/>pagination.*: PageRequest, PageInfo, LinkHeader"]
+    L3["Integration layer<br/>config.GitHubApiClient, GitHubResponse<br/>HTTP, auth headers, status mapping"]
     L4["Configuration layer<br/>config.GitHubProperties<br/>application.yml, github.api.*"]
     L1 --> L2 --> L3
+    L2 --> L2b
     L4 -.-> L3
 ```
+
+The mapping and paging layer is used only by `list_repositories`. The other tools pass GitHub's body through unchanged.
