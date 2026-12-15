@@ -15,7 +15,7 @@ Section numbers in rows before 3.0 refer to the layout of that version; Appendix
 
 | Version | Date | Change |
 |---|---|---|
-| 3.1 | 2026-12-16 | TASK-011: §8 reduced to the ADR index; full decision records only in the decision register. Trade-offs renumbered §8.4 → §8.2. |
+| 3.1 | 2026-12-16 | TASK-011: §8 reduced to the ADR index; full decision records only in the decision register. Trade-offs renumbered §8.4 → §8.2. One ID per weakness: §9.1 keyed by source instead of `R-nn`; §9.2 keeps accepted limitations only (L4, L14, L22), the rest map to findings (Appendix B). |
 | 3.0 | 2026-12-15 | TASK-010: restructured to the ARB layout (executive summary, system context with diagrams, component design, contracts, security, resiliency, observability and SLOs, ADRs, risks). New: executive summary and ARB assessment (§1.3–§1.4), context, deployment, layer and sequence diagrams (§2.1–§2.4), ADR index (§8.1), SLO table (§7.3), risk register (§9.1), section map (Appendix B). No design change. |
 | 1.0 | 2026-12-13 | First version, based on reading the source code |
 | 1.1 | 2026-12-13 | Added runtime-verified behaviour from the architecture review; resolved open questions A2–A4; added architectural decisions AD-01 (repository access) and AD-02 (pagination); added status labels |
@@ -377,7 +377,7 @@ A mutable JavaBean bound to the `github.api` prefix and validated when Spring bi
 - Since TASK-005 the four `@McpTool` methods (§4) are split by feature: `repository.RepositoryTools` holds `listRepositories` and `getRepository`; `issue.IssueTools` holds `listIssues` and `getIssue`. The methods were moved unchanged.
 - `getRepository`, `listIssues` and `getIssue` check that their inputs are present, trim them, check them against a regular expression, build a relative endpoint path, call `GitHubApiClient.get` (`getResponse` for `listIssues`), and return the compact result written by their mapper.
 - `listRepositories` (TASK-002) parses `visibility` with `RepositoryVisibility`, `page` and `perPage` with `PageRequest`, calls `GitHubApiClient.getResponse("/user/repos?…")`, maps the body with `RepositoryMapper`, reads `hasNextPage` with `LinkHeader`, and returns the serialised `RepositoryPage`.
-- `RepositoryTools` holds one `RepositoryMapper`, created in a field initialiser. Both constructors take only `GitHubApiClient`. The owner and repository checks are written out in both classes (L8).
+- `RepositoryTools` holds one `RepositoryMapper`, created in a field initialiser. Both constructors take only `GitHubApiClient`. The owner and repository checks are written out in both classes (ARCH-10).
 - All four tools declare `name`, `title`, `description` and read-only annotations (§4.5).
 
 #### 3.5.5 Repository and paging types
@@ -612,7 +612,7 @@ The nine `list_issues` item fields, then `stateReason`, `closedAt`, `assignees` 
 | `list_repositories` | None since TASK-002: the tool takes no owner. Its inputs are checked against allow-lists and integer ranges. |
 | `get_repository`, `list_issues`, `get_issue` | `[A-Za-z0-9-]{1,39}`: lenient; accepts `-bad-` |
 
-The check is the same in all three tools but is written out in both tool classes (L8). The repository regex `[A-Za-z0-9._-]{1,100}` accepts `.` and `..` (L21).
+The check is the same in all three tools but is written out in both tool classes. The repository regex `[A-Za-z0-9._-]{1,100}` accepts `.` and `..` (both ARCH-10).
 
 ### 4.4 [Verified] Tool schemas as clients see them
 `tools/list` returns the four tools with input schemas generated from the method signatures (JSON Schema draft 2020-12). Each tool's parameters, types and `required` list are the input tables above; parameter descriptions are the `@McpToolParam` texts. Checked on every build by `ToolContractTest`, `IssueToolContractTest` and `ToolSnapshotTest` (the snapshot `src/test/resources/contract/tools-list.json` is the exact published list).
@@ -637,7 +637,7 @@ The `initialize` response reports server `github-mcp-server` version `0.0.1`, an
 | `completions` | No |
 | `logging` | No project use |
 
-The unused capabilities are turned on by the Spring AI auto-configuration defaults (startup log: "Enable resources capabilities", "Enable prompts capabilities", and so on) (L16).
+The unused capabilities are turned on by the Spring AI auto-configuration defaults (startup log: "Enable resources capabilities", "Enable prompts capabilities", and so on) (ARCH-18).
 
 ### 4.7 Tool contract and compatibility policy
 **Result transport [Verified].** Every tool returns its result as one MCP `text` content item holding a JSON document. No tool publishes an `outputSchema` (`null` for all four in `tools-list.json`) or returns `structuredContent`, so the field contracts in this section are documentation, not machine-checked by clients. **[TBD]** Whether to publish output schemas (ARCH-26); **[ASSUMPTION]** Spring AI 2.0.0 can generate them from a return type, which needs checking.
@@ -796,7 +796,7 @@ Trust boundaries:
 
 **[TBD]** The MCP client's own tool-call timeout. If it is shorter than these bounds, the client gives up while the server keeps working (§6.5, F14; ARCH-28).
 
-**Concurrency.** `SYNC` mode with blocking I/O. Requests sent without waiting for replies can lose replies (L20), so clients should send one call at a time. **[ASSUMPTION]** Spring AI 2.0.0 handles one STDIO request at a time in `SYNC` mode.
+**Concurrency.** `SYNC` mode with blocking I/O. Requests sent without waiting for replies can lose replies (ARCH-30), so clients should send one call at a time. **[ASSUMPTION]** Spring AI 2.0.0 handles one STDIO request at a time in `SYNC` mode.
 
 ---
 
@@ -853,7 +853,7 @@ Consequences:
 | F10 | Repository renamed (301) | Status | Not followed | `HTTP status: 301` | Use the new name (ARCH-14) |
 | F11 | 200 with an unexpected body | Mapper | No retry; the body is not quoted | `Unexpected response from GitHub API.` | Report it |
 | F12 | Very large response | — | The body is read whole into memory (`BodyHandlers.ofString`) with no size cap | Normal result, or `OutOfMemoryError` in an extreme case | [TBD] Body size cap (ARCH-27). **[ASSUMPTION]** Bounded in practice by `per_page` ≤ 35 and GitHub's field limits. |
-| F13 | Several calls in flight | — | Replies lost (L20) [Verified] | The client waits for a reply that never comes | Send one call at a time |
+| F13 | Several calls in flight | — | Replies lost (ARCH-30) [Verified] | The client waits for a reply that never comes | Send one call at a time |
 | F14 | Client cancels or times out | — | **[TBD]** Cancellation not handled; the call runs to completion (ARCH-28) | Nothing more | — |
 | F15 | Log directory not writable | Logback | **[ASSUMPTION]** Logback reports the error on stderr and the server keeps running without a file log | Nothing | Set `GITHUB_MCP_LOG_DIR` |
 | F16 | Client closes stdin | Transport | **[ASSUMPTION]** The process ends | — | — |
@@ -933,8 +933,8 @@ New decisions follow the register's "Adding a decision" steps.
 
 | Area | Chosen | Alternatives considered | Why | Cost accepted |
 |---|---|---|---|---|
-| Transport | STDIO, one process per client | Streamable HTTP or SSE | No network listener; client-managed lifecycle; one token per user | No sharing or central control (L5, ARCH-20) |
-| Execution | `SYNC`, blocking JDK `HttpClient` | `ASYNC` with Reactor | Simple code and stack traces; one user | No parallel calls (L3, L20) |
+| Transport | STDIO, one process per client | Streamable HTTP or SSE | No network listener; client-managed lifecycle; one token per user | No sharing or central control (ARCH-20) |
+| Execution | `SYNC`, blocking JDK `HttpClient` | `ASYNC` with Reactor | Simple code and stack traces; one user | No parallel calls (ARCH-20, ARCH-30) |
 | HTTP client | JDK `java.net.http` | Spring `RestClient`, a GitHub SDK such as hub4j | No extra dependency; full control of headers and status mapping | Mapping and retry written by hand |
 | JSON | Jackson 3 tree with an allow-list | Data binding to classes; passing raw JSON through | Unknown GitHub fields cannot leak; tolerant of missing fields | Each field mapped by hand |
 | Page size | Maximum 35; reject larger values | Clamp silently; maximum 100 | The client knows exactly what it received; a full page under 100 KB (D-01) | More calls for large lists |
@@ -950,40 +950,29 @@ New decisions follow the register's "Adding a decision" steps.
 ## 9. Risks, limitations and assumptions
 
 ### 9.1 Risk register
-Ratings come from the source named in the last column; "[TBD]" means no rating has been agreed. The finding IDs carry their status in the [architecture review](architecture-review.md).
+Each risk is identified by its source: a finding (`ARCH-nn`), an accepted limitation (`Lnn`, §9.2) or a section of this document. Ratings come from that source; "[TBD]" means no rating has been agreed. Finding status is in the [architecture review](architecture-review.md).
 
-| ID | Risk | Rating | Mitigation in place | Source |
-|---|---|---|---|---|
-| R-01 | Prompt injection through issue and repository text written by third parties | Medium (residual) | Allow-listed fields; untrusted fields named in every description; read-only tools | §5.6, L14 |
-| R-02 | Private repository data sent to the model provider | [TBD] | Intended under AD-01; token scopes limit reach | §5.6, AD-01 |
-| R-03 | Token leak | Low in code | Never output; environment only; HTTPS only | §5.4, §5.6 |
-| R-04 | Hourly quota used up by a model loop | [TBD] | Rate limits reported, not retried; page size capped | §6.1, §5.6 |
-| R-05 | Replies lost when calls overlap | [Verified] defect | Send one call at a time | §6.5 F13, L20 |
-| R-06 | Unbounded response size | Low | Bounded in practice by page size and GitHub limits [ASSUMPTION] | §6.5 F12, ARCH-27 |
-| R-07 | Cancelled calls keep running | Low | None | §6.5 F14, ARCH-28 |
-| R-08 | Failures cannot be diagnosed after the fact | Low | Error messages; framework logs | §7.2, ARCH-22 |
-| R-09 | Incompatible tool changes reach clients unannounced | Informational | Snapshot test catches every change | §4.7, ARCH-29 |
-| R-10 | External behaviour differs from the [ASSUMPTION] statements | [TBD] | Each is marked; verify before relying on it | §1, §9.3 |
-
-### 9.2 Architectural limitations
-Open limitations only; a resolved limitation is removed (its number is not reused). Items marked **[Verified]** were confirmed at runtime. The finding's status is in the [architecture review](architecture-review.md).
-
-| # | Limitation | Impact | Review ID |
+| Source | Risk | Rating | Mitigation in place |
 |---|---|---|---|
-| L3 | **Synchronous, one request at a time** (`SYNC` mode, blocking `HttpClient.send`). | Acceptable for one local client. Does not scale to concurrent use. | ARCH-20 |
-| L4 | **No caching; rate limits are not retried** (by design; temporary failures are retried, §3.5.3). | Rate limits go straight back to the user. Repeated reads cost API quota. | — |
-| L5 | **STDIO-only, single-tenant deployment.** One process per client, one token per process. | Cannot be shared as a remote service as built | ARCH-20 |
-| L7 | **Concrete-class coupling.** Tools depend on `GitHubApiClient` directly; there is no client interface. | Tests must mock a concrete class; the client cannot be swapped | ARCH-15 |
-| L8 | **Owner and repository validation written out in both tool classes.** The lenient owner regex accepts `-bad-`. | Risk that the rules drift apart | ARCH-10 |
-| L9 | **No observability.** No logging in project code, no metrics, no request IDs. | Hard to diagnose failures in the field | ARCH-22 |
-| L10 | **Only HTTP 200 counts as success; redirects are not followed.** | Renamed repositories (301) fail | ARCH-14 |
-| L12 | **Unused dependency:** Lombok. | Extra dependencies and confusion about how validation is meant to work | ARCH-16 |
+| L14, §5.6 | Prompt injection through issue and repository text written by third parties | Medium (residual) | Allow-listed fields; untrusted fields named in every description; read-only tools |
+| AD-01, §5.6 | Private repository data sent to the model provider | [TBD] | Intended under AD-01; token scopes limit reach |
+| §5.4, §5.6 | Token leak | Low in code | Never output; environment only; HTTPS only |
+| §6.1, §5.6 | Hourly quota used up by a model loop | [TBD] | Rate limits reported, not retried; page size capped |
+| ARCH-30, §6.5 F13 | Replies lost when calls overlap | [Verified] defect | Send one call at a time |
+| ARCH-27, §6.5 F12 | Unbounded response size | Low | Bounded in practice by page size and GitHub limits [ASSUMPTION] |
+| ARCH-28, §6.5 F14 | Cancelled calls keep running | Low | None |
+| ARCH-22, §7.2 | Failures cannot be diagnosed after the fact | Low | Error messages; framework logs |
+| ARCH-29, §4.7 | Incompatible tool changes reach clients unannounced | Informational | Snapshot test catches every change |
+| §9.3 | External behaviour differs from the [ASSUMPTION] statements | [TBD] | Each is marked; verify before relying on it |
+
+### 9.2 Accepted limitations
+Limitations accepted by design, with nothing to fix. Every weakness that should be fixed is a finding (`ARCH-nn`) in the [architecture review](architecture-review.md), which holds its evidence and status; Appendix B maps the retired limitation numbers to those findings.
+
+| # | Limitation | Impact | Related |
+|---|---|---|---|
+| L4 | **No caching; rate limits are not retried** (by design; temporary failures are retried, §3.5.3). | Rate limits go straight back to the user. Repeated reads cost API quota. | §8.2 (caching trade-off) |
 | L14 | **Third-party text reaches the model unchanged**, including private content under AD-01. Every tool description names its untrusted fields (§5.3). | Exposure to prompt injection from issue and repository content | ARCH-05 |
-| L16 | **[Verified] Unused capabilities advertised.** `resources`, `prompts`, `completions` and `logging` are advertised with no content behind them. | Noise for clients; misleading server description | ARCH-18 |
-| L18 | **[Verified] Tool error text exposes Java method names** (`Error invoking method: ...`), and GitHub's own error detail is dropped. | Less helpful errors for the model; internal names leak | ARCH-09 |
-| L20 | **[Verified] Replies lost when requests are not sent one at a time.** With several `tools/call` requests in flight, only one reply arrived; the server logged `Failed to enqueue message` (mcp-core 2.0.0 STDIO transport). Found during TASK-002. | A client that sends parallel tool calls may wait forever for the missing replies | — |
-| L21 | **Repository names `.` and `..` are accepted** by `get_repository`, `list_issues` and `get_issue`; the regex `[A-Za-z0-9._-]{1,100}` allows names made only of dots, giving endpoints such as `/repos/o/..`. Source-code observation pinned by `RepositoryToolsBaselineTest`; the GitHub response was not tested. | A request path that does not name a repository | Related to ARCH-10 |
-| L22 | **`list_repositories` cannot list other users' or organisations' repositories** (TASK-002 scope), and silently ignores an `owner` argument. | A request for someone else's repositories returns the caller's own | Accepted (TASK-002 R1, R2) |
+| L22 | **`list_repositories` cannot list other users' or organisations' repositories** (TASK-002 scope), and silently ignores an `owner` argument. | A request for someone else's repositories returns the caller's own | TASK-002 R1, R2 |
 
 ### 9.3 Assumptions and open questions
 Open items only; resolved items are removed (their numbers are not reused).
@@ -993,7 +982,7 @@ Open items only; resolved items are removed (their numbers are not reused).
 | A1 | The business objectives in §1.5 are summarised from the GitHub issues; there is no separate requirements document. | Assumption |
 | A6 | The token's type and scopes are not known from the repository. Under AD-01 they are the only access control (§5.1). | Unknown |
 | A8 | Runtime results come from manual runs on the author's machine, recorded with each story (Appendix A.3). | Assumption |
-| A12 | Whether the lost replies with concurrent requests (L20) are a defect of mcp-core 2.0.0 or of how the probe used the transport | Open question |
+| A12 | Whether the lost replies with concurrent requests (ARCH-30) are a defect of mcp-core 2.0.0 or of how the probe used the transport | Open question |
 
 ### 9.4 Future enhancements
 Future work is listed only in the [architecture review roadmap](architecture-review.md#6-recommended-roadmap), with the limitation each item addresses.
@@ -1008,7 +997,7 @@ Future work is listed only in the [architecture review roadmap](architecture-rev
 | `GitHubMcpServerApplicationTests` | Spring context test (`@SpringBootTest`) | The full context starts, including MCP auto-configuration and tool registration | No assertions besides startup |
 | `GitHubApiClientMockTest` | Component test with a local HTTP stub | `GitHubApiClient` mapping for 200, 401, 403, 404, 500, primary rate limit, secondary rate limit, 429, and 403 versus rate-limit distinction | Uses the JDK `HttpServer` on a random port. No external dependency, no mocking library. |
 | `GitHubApiClientIntegrationTest` | Live integration test | Real authentication against `GET /user` | **Skipped** through `Assumptions` when `GITHUB_TOKEN` is missing. Asserts the hard-coded login `Aditya1224`, so it passes only with the author's token. |
-| `RepositoryToolsBaselineTest` (TASK-002 step 1A) | Unit, Mockito | Exact endpoints, defaults, allowed values and validation messages of `list_issues`, `get_repository` and `get_issue` (TASK-005 split them: `repository/RepositoryToolsBaselineTest` 16 for `get_repository`, `issue/IssueToolsBaselineTest` 45 for the issue tools). Written before the TASK-002 changes. TASK-007 changed the issue part on purpose, as listed in its feature SDD Appendix A.2 (new `list_issues` signature and endpoint, compact results); all validation tests kept their inputs and messages. | Pins current quirks on purpose: owner `-bad-` and repository `..` are accepted (L8, L21) |
+| `RepositoryToolsBaselineTest` (TASK-002 step 1A) | Unit, Mockito | Exact endpoints, defaults, allowed values and validation messages of `list_issues`, `get_repository` and `get_issue` (TASK-005 split them: `repository/RepositoryToolsBaselineTest` 16 for `get_repository`, `issue/IssueToolsBaselineTest` 45 for the issue tools). Written before the TASK-002 changes. TASK-007 changed the issue part on purpose, as listed in its feature SDD Appendix A.2 (new `list_issues` signature and endpoint, compact results); all validation tests kept their inputs and messages. | Pins current quirks on purpose: owner `-bad-` and repository `..` are accepted (ARCH-10) |
 | `RepositoryToolsTest` (TASK-002) | Unit, Mockito; end to end with a stub server | `list_repositories`: exact endpoint, one request, envelope, validation order and messages with no GitHub call, empty page, error propagation, token absent from results and errors | |
 | `ToolContractTest` (TASK-002) | Spring context test | Reads the registered tools from `McpSyncServer.listTools()`: exactly 4 tools; `list_repositories` schema, description, title and annotations; `get_repository` contract (T-CON-03, changed in TASK-008 per its Appendix A.2; the issue-tool assertions moved to `IssueToolContractTest` in TASK-007) | Automates part of the manual probe in Appendix A.3 |
 | `ToolSnapshotTest` (TASK-005) | Spring context test | T-SNAP-01: every published tool (name, title, description, input and output schema, annotations) equals `src/test/resources/contract/tools-list.json`, compared sorted by name. On a mismatch the actual list is written to `target/tool-snapshot/`; a story that changes a tool on purpose replaces the file: **1 test** | Snapshot taken before the TASK-005 move |
@@ -1038,7 +1027,7 @@ Each story that changes runtime behaviour runs the built JAR over STDIO and, whe
 
 These checks are **not automated**. The parts that can run without GitHub are also checked on every build: the published tools by the contract and snapshot tests, and the STDIO channel by `StdioProtocolChannelTest`.
 
-**[Verified]** When a client sent several `tools/call` requests without waiting for each reply, replies were lost and the server logged `RuntimeException: Failed to enqueue message` (`StdioServerTransportProvider`, mcp-core 2.0.0) (L20).
+**[Verified]** When a client sent several `tools/call` requests without waiting for each reply, replies were lost and the server logged `RuntimeException: Failed to enqueue message` (`StdioServerTransportProvider`, mcp-core 2.0.0) (ARCH-30).
 
 ### A.4 Mocking strategy
 - A real HTTP stub server (`com.sun.net.httpserver.HttpServer`) is used for `GitHubApiClient`. This tests real HTTP behaviour, headers and status codes end to end through the JDK client. That is a sound choice.
@@ -1053,7 +1042,7 @@ These checks are **not automated**. The parts that can run without GitHub are al
 | MCP over STDIO in a separate process; stdout carries only protocol messages | **Yes** (`StdioProtocolChannelTest`), without GitHub calls |
 | Request headers sent, such as the Authorization format | **Yes** (`GitHubApiClientResponseTest`) |
 | Retry, timeout, interrupt and `Retry-After` paths | **Yes** (`GitHubApiClientRetryTest`, `GitHubApiClientRetryAfterTest`, `GitHubApiClientBaselineTest`) |
-| Concurrent requests over STDIO | **No** (L20) |
+| Concurrent requests over STDIO | **No** (ARCH-30) |
 | A coverage tool (JaCoCo) | Not configured (ARCH-11) |
 
 ### A.6 Continuous integration (TASK-003)
@@ -1092,3 +1081,14 @@ These checks are **not automated**. The parts that can run without GitHub are al
 | Appendix A Assumptions | §9.3 |
 
 Limitation (`L`), failure-mode (`F`) and assumption (`A`) numbers are unchanged.
+
+### B.2 Retired weakness numbers (TASK-011)
+Each weakness has one ID. These numbers are no longer used; the finding named holds the weakness, its evidence and its status.
+
+| Retired | Now | Retired | Now |
+|---|---|---|---|
+| L3, L5 | ARCH-20 | L12 | ARCH-16 |
+| L7 | ARCH-15 | L16 | ARCH-18 |
+| L8, L21 | ARCH-10 | L18 | ARCH-09 |
+| L9 | ARCH-22 | L20 | ARCH-30 |
+| L10 | ARCH-14 | R-01 to R-10 | §9.1 rows, keyed by source |

@@ -26,7 +26,7 @@ Gaps that no story has taken yet. A story that takes one moves it into its own S
 |---|---|---|
 | `create_issue` is a write tool | issue #1 §5 | Needs an explicit approval flow, a least-privilege token (Issues: write), and correct `destructiveHint` |
 | `state` is a free string in the schema | SDD §4.2 | The allowed values are only in the description, not a schema `enum` |
-| Owner and repository checks written out per tool; lenient owner regex | ARCH-10, L8, L21 | Shared with `get_repository`; pinned by B-LI-10 and B-GI-07 |
+| Owner and repository checks written out per tool; lenient owner regex | ARCH-10 | Shared with `get_repository`; pinned by B-LI-10 and B-GI-07 |
 
 ## 3. Tests that pin current behaviour
 

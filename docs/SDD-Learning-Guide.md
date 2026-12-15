@@ -176,10 +176,10 @@ The **contract** is the promise the server makes to its clients. Breaking it bre
 |---|---|---|---|
 | 4.1 Common behaviour | Rules shared by all tools: output format, two-stage checks, common errors | Write once, not four times | JSON string output; the framework checks types first, then the tool checks values; one shared error table |
 | 4.2 Tool specifications | A full spec per tool (fields below) | Clients build against this | `list_repositories`, `get_repository`, `list_issues`, `get_issue` |
-| 4.3 Validation consistency | Whether all tools check inputs the same way | Inconsistent rules confuse users and hide bugs | Same owner and repository regex in three tools; the repository regex accepts `.` and `..` (L21) |
+| 4.3 Validation consistency | Whether all tools check inputs the same way | Inconsistent rules confuse users and hide bugs | Same owner and repository regex in three tools; the repository regex accepts `.` and `..` (ARCH-10) |
 | 4.4 Tool schemas | The JSON Schema clients receive | The machine-readable contract | Generated from method signatures; pinned by the snapshot test |
 | 4.5 Tool annotations | Safety hints sent with each tool | Clients use them to decide whether to ask the user for confirmation | All four: `readOnlyHint: true`, `destructiveHint: false` |
-| 4.6 Server capabilities | What the server says it can do at handshake | Advertising features you do not have misleads clients | Advertises tools, resources, prompts, completions, logging; only tools are real (L16) |
+| 4.6 Server capabilities | What the server says it can do at handshake | Advertising features you do not have misleads clients | Advertises tools, resources, prompts, completions, logging; only tools are real (ARCH-18) |
 | 4.7 Contract and compatibility policy | Result rules, size limits, error format, what counts as a breaking change | Lets clients upgrade safely | Size limits per tool; errors are text with no codes; versioning rule is [TBD] (ARCH-29) |
 | 4.8 GitHub REST API integration | How we call the outside API | External APIs are a major source of failures and cost | `GET` only, API version `2022-11-28`, only HTTP 200 is success, redirects not followed |
 
@@ -263,8 +263,8 @@ Answers: *what could still go wrong, and what are we not sure about?*
 
 | Subsection | (a) What it means | (b) Why architects care | (c) Our server |
 |---|---|---|---|
-| 9.1 Risk register | Risks with a rating, the mitigation in place and the source | The board decides which risks to accept | R-01 prompt injection (Medium), R-04 quota used up by a model loop ([TBD]), R-05 lost replies |
-| 9.2 Limitations | Known weaknesses (`L`-numbers), each linked to a finding | Users and reviewers see the real boundaries | L3 synchronous, L8 duplicated validation, L20 lost replies, L22 owned repositories only |
+| 9.1 Risk register | Risks with a rating and the mitigation in place, each identified by its source (a finding, a limitation or a section) | The board decides which risks to accept; one ID per weakness avoids the same risk under three numbers | L14 prompt injection (Medium), §6.1 quota used up by a model loop ([TBD]), ARCH-30 lost replies |
+| 9.2 Accepted limitations | Weaknesses accepted by design (`L`-numbers); anything to fix is a finding (`ARCH-nn`) instead | Users and reviewers see the real boundaries, without duplicate IDs | L4 no caching, L14 third-party text reaches the model, L22 owned repositories only |
 | 9.3 Assumptions and open questions | Things believed but unproven, and unanswered questions | Hidden assumptions cause surprises | A6 token scopes unknown; A12 cause of lost replies |
 | 9.4 Future enhancements | A pointer to the roadmap | Keeps future work in one place | Roadmap in `architecture-review.md` §6 |
 

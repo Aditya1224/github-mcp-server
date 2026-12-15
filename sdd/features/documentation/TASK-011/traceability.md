@@ -31,6 +31,7 @@
 |---|---|---|
 | 2026-12-16 | 1 | Links resolve (28); `./mvnw test` passed |
 | 2026-12-16 | 2 | Decision text in one document only (Rationale rows: SDD.md 0, register 2); links resolve; `./mvnw test` passed |
+| 2026-12-16 | 3 | Retired IDs appear only in SDD Appendix B.2 and in dated change-history rows; review: 30 IDs, 16 status lines; 85 links resolve; `./mvnw test` passed |
 
 ## 4. Deviations
 | ID | Summary | Approved |
