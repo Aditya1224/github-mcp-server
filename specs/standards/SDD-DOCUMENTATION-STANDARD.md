@@ -5,12 +5,12 @@
 | Document Title | SDD Documentation Standard |
 | Document Type | Standard |
 | Document ID | STD-SDD |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Approved |
 | Created Date | 2026-12-16 |
 | Last Updated | 2026-12-16 |
 | Author/Owner | Aditya1224 |
-| Related Issues | [#36](https://github.com/Aditya1224/github-mcp-server/issues/36) (TASK-012) |
+| Related Issues | [#36](https://github.com/Aditya1224/github-mcp-server/issues/36) (TASK-012), [#39](https://github.com/Aditya1224/github-mcp-server/issues/39) (TASK-013: §5.3, §11) |
 | Related ADRs | Not applicable |
 
 This standard is the **only** definition of how Software Design Documents (SDDs) are written in this project. It holds the only copy of the Main System SDD template (§10), the Feature SDD template (§11) and the ADR template (§12). A template found anywhere else is invalid. The process around the documents (gates, branches, approvals) is in `.claude/rules/sdd-workflow.md`.
@@ -151,7 +151,7 @@ Inside a document, a statement whose status matters carries a label:
 
 ### 5.3 Records
 - A Feature SDD's logs are append-only: rows are added, never edited or removed (§11).
-- After the task's merge, its Feature SDD is a dated record and is not edited, except to fix links when files move.
+- After the task's merge, its Feature SDD is a dated record and is not edited, with two exceptions: link fixes when files move, and appending gate C (release) and branch-deletion approval rows to its Approvals log (§11, §1.2), by the route in `.claude/rules/sdd-workflow.md` §2 step 10.
 
 ## 6. Writing standards
 - Clear, professional technical English; short sentences; one idea per paragraph.
@@ -381,7 +381,7 @@ Location `specs/features/TASK-NNN/design.md`. These 15 sections, with these name
 
 | § | Section | Required content | Before gate A | After gate A |
 |---|---|---|---|---|
-| 1 | Document Control and Metadata | Metadata (§3.1) with Tier, Branch, Pull Request; **1.1 Open questions** (question, proposed answer, owner decision with date); **1.2 Approvals log** (append-only: date, gate, what was approved, by, the owner's words) | Complete | Approvals appended |
+| 1 | Document Control and Metadata | Metadata (§3.1) with Tier, Branch, Pull Request; **1.1 Open questions** (question, proposed answer, owner decision with date); **1.2 Approvals log** (append-only: date, gate, what was approved, by, the owner's words) | Complete | Approvals appended; gate C and branch-deletion rows after the merge (§5.3) |
 | 2 | Objective | Problem; what is true afterwards; in scope (numbered `S1`, `S2`…); out of scope | Complete | — |
 | 3 | Requirements | FR and NFR tables (§9.2) with the source of each | Complete | Changed only through §14 |
 | 4 | Acceptance Criteria | Testable criteria, each linked to its requirements | Complete | Changed only through §14 |
