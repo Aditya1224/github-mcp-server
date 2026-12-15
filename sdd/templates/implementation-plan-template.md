@@ -35,7 +35,7 @@ Check `git status` before starting. Do not overwrite uncommitted work.
 |---|---|
 | Files changed | |
 | Tests added | |
-| Test result | `N tests, 0 failures` |
+| Test result | `./mvnw test` passed, or the failures (the count is reported in the conversation, not recorded in `sdd/`) |
 | Deviations | none / D-<task>-nn |
 
 ### R-6. Commits
@@ -55,7 +55,7 @@ One commit per step, message `TASK-nnn #<issue> <type>: <summary>`, only after a
 - Confirm no new dependency is needed.
 - Create the branch.
 
-**Done when:** findings recorded in the feature SDD.
+**Done when:** findings recorded in `traceability.md` ("Verification evidence") and, where they change the design, in the feature SDD as a decision.
 
 ## Step 1: Baseline regression tests
 Pin the current endpoints, defaults and validation of every tool this change must not affect.
@@ -74,6 +74,6 @@ Pin the current endpoints, defaults and validation of every tool this change mus
 - Run the `regression-impact-analysis` skill on the full diff.
 
 ## Step n: Documentation
-Update `sdd/SDD.md`, `sdd/architecture/*`, the decision register and `traceability.md`.
+Update `sdd/SDD.md`, `sdd/architecture/*` and the decision register to describe the system as it now is; finding status in `sdd/architecture-review.md` only; complete `traceability.md`. Do not record git, PR or issue state or test counts (sdd-workflow §7).
 
 ## Follow-up tasks (not part of TASK-nnn)

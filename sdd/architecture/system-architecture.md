@@ -26,7 +26,7 @@ flowchart LR
     Server -.->|"writes log file"| Log
 ```
 
-**[Verified]** Since TASK-004, stdout carries only JSON-RPC messages; console log lines go to stderr and to the log file (SDD §11.1). Before TASK-004, 14 of 20 stdout lines in the review probe were log lines (L11, resolved).
+**[Verified]** Since TASK-004, stdout carries only JSON-RPC messages; console log lines go to stderr and to the log file (SDD §11.1).
 
 **[Verified]** Since TASK-004, the server refuses to start when `GITHUB_TOKEN` is not set or the base URL is not HTTPS (SDD §10.3).
 
@@ -52,7 +52,7 @@ Notes:
 
 - No HTTP port is opened: `spring.main.web-application-type: none`.
 - One server process serves one MCP client. There is no shared or remote deployment in the current implementation.
-- The architectural decisions AD-01 (repository access) and AD-02 (pagination) in SDD §2.3 do not change this topology. They change tool behaviour only; TASK-002 implemented them for `list_repositories` without changing the deployment.
+- The architectural decisions AD-01 (repository access) and AD-02 (pagination) in SDD §2.3 do not change this topology. They change tool behaviour only.
 
 ## 3. Logical layers
 
