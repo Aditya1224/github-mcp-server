@@ -105,7 +105,9 @@ $env:GITHUB_TOKEN = "<your-token>"      # PowerShell
 
 ## Use with an MCP client
 
-Register the server in your client's MCP configuration, for example `.mcp.json` for Claude Code:
+**Claude Code:** the repository's `.mcp.json` already registers the server. Build the JAR (`./mvnw package`), set `GITHUB_TOKEN`, and start Claude Code in the project folder. The JAR path in `.mcp.json` is relative, so it works on any machine, but only when Claude Code is started in the project folder.
+
+**Other clients**, or Claude Code started elsewhere: register the server with an absolute path to the JAR:
 
 ```json
 {
@@ -120,8 +122,6 @@ Register the server in your client's MCP configuration, for example `.mcp.json` 
   }
 }
 ```
-
-The `.mcp.json` in this repository uses an absolute Windows path; change it to match your machine.
 
 ## Tests
 

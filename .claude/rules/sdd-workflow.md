@@ -19,7 +19,7 @@ Every change to the server follows Software Design Document (SDD) driven develop
 ## 2. Lifecycle of a feature
 
 1. **Issue.** A GitHub issue exists with a task ID (`TASK-nnn`) in its title.
-2. **Branch.** `feature/task<nnn>-<short-name>` from the current base branch.
+2. **Branch.** Every task gets its own branch `feature/task<nnn>-<short-name>`, created from the latest `develop`. Never work on `develop` or `main` directly, or on another task's branch.
 3. **Story folder and SDD.** Create `sdd/features/<feature>/TASK-nnn/` and copy the three templates into it (follow the note at the top of each template). Status `Draft`. Mark statements `[Proposed]`.
 4. **Open questions.** List them in the feature SDD. The project owner answers them. Record each decision with its date.
 5. **Implementation plan.** Copy `implementation-plan-template.md`. One step per reviewable change.
@@ -28,7 +28,8 @@ Every change to the server follows Software Design Document (SDD) driven develop
 8. **Verification.** Automated tests, then manual live checks. Record the evidence in the feature SDD's implementation record.
 9. **Traceability.** Fill in `traceability.md`: every requirement maps to code, tests and acceptance criteria. Record only facts that do not change: issue and PR **links**, IDs and commit hashes. Do **not** record GitHub state (open, merged, closed, merge commit); the links show it. `traceability.md` is complete when the story's PR is approved and is **not edited after the merge**. Housekeeping PRs are not recorded in it.
 10. **Documentation.** Update `sdd/SDD.md`, diagrams and the decision register (separate approval). Change `[Proposed]` to `[Implemented]` or `[Verified]`.
-11. **Pull request.** The PR description contains `Closes #<issue>` so GitHub links the issue. GitHub closes it automatically only when the change is merged into the default branch (`main`); after a merge into `develop`, close the issue by hand with a comment linking the PR.
+11. **Pull request to `develop`.** The PR description contains `Closes #<issue>` so GitHub links the issue. The CI check `test` (`.github/workflows/ci.yml`) must pass, and branch protection requires 1 approving review. Working alone, the owner merges with `gh pr merge --admin`, and only when `test` is green.
+12. **Release to `main`.** After the task is merged into `develop`, open a PR from `develop` to `main` whose description lists `Closes #<issue>` for every task it brings. GitHub closes issues automatically only on a merge into the default branch (`main`); closing keywords in commits or in PRs to `develop` do not close them.
 
 ## 3. Status labels
 

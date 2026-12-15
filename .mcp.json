@@ -5,7 +5,7 @@
       "command": "java",
       "args": [
         "-jar",
-        "E:\\aditya\\project_mcp\\github-requirements-mcp-server\\github-mcp-server\\target\\github-mcp-server-0.0.1.jar"
+        "target/github-mcp-server-0.0.1.jar"
       ],
       "env": {
         "GITHUB_TOKEN": "${GITHUB_TOKEN}"
