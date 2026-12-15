@@ -74,7 +74,7 @@ The documents under `sdd/` describe the design: problem, decisions, contracts, r
 ## 4. Non-functional requirements
 | ID | Category | Requirement | Measured by |
 |---|---|---|---|
-| NFR-01 | Size | `SDD.md` at most 700 lines; `architecture-review.md` at most 450 lines | `wc -l` |
+| NFR-01 | Size | `SDD.md` at most 800 lines (700 in v0.2; raised by D-009-01); `architecture-review.md` at most 450 lines | `wc -l` |
 | NFR-02 | Scope | Only files under `sdd/`, `.claude/rules/` and `README.md` change; merged story folders unchanged | `git diff --stat` |
 | NFR-03 | Build | `./mvnw test` and CI still pass (sanity: no code changes) | Suite, CI |
 

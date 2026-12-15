@@ -42,6 +42,7 @@
 
 | ID | Summary | Approved |
 |---|---|---|
+| D-009-01 | NFR-01: the `sdd/SDD.md` limit is raised from 700 to 800 lines. After removing all stale and duplicated content, `SDD.md` v2.0 has 787 lines of current design (tool contracts, configuration, security, error mapping); further cuts would remove design content. The review limit (450) is met. | Owner, 2026-12-15 |
 
 ## 5. Gaps and follow-ups
 
