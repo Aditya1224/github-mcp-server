@@ -26,9 +26,9 @@ flowchart LR
     Server -.->|"writes log file"| Log
 ```
 
-**[Verified]** Since TASK-004, stdout carries only JSON-RPC messages; console log lines go to stderr and to the log file (SDD §7.1).
+**[Verified]** Since TASK-004, stdout carries only JSON-RPC messages; console log lines go to stderr and to the log file (SDD §13.1).
 
-**[Verified]** Since TASK-004, the server refuses to start when `GITHUB_TOKEN` is not set or the base URL is not HTTPS (SDD §5.3).
+**[Verified]** Since TASK-004, the server refuses to start when `GITHUB_TOKEN` is not set or the base URL is not HTTPS (SDD §11.5).
 
 ## 2. Deployment view
 

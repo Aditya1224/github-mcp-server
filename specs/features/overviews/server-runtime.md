@@ -7,4 +7,4 @@ Feature overview. Each task of this feature has its own folder `TASK-nnn/` with 
 | Purpose | How the server process starts, logs and checks its configuration, independent of any single tool |
 | MCP tools | None directly; affects all four through the STDIO channel |
 | Stories | [TASK-004](../TASK-004/design.md): STDIO-safe logging and startup checks |
-| Related | [SDD.md](../../architecture/SDD.md) §3.6, §7.1 · [Architecture review](../../reviews/architecture-review.md) (ARCH-01, ARCH-06, ARCH-23, ARCH-25) |
+| Related | [SDD.md](../../architecture/SDD.md) §15.2, §13.1 · [Architecture review](../../reviews/architecture-review.md) (ARCH-01, ARCH-06, ARCH-23, ARCH-25) |

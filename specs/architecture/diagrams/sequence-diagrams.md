@@ -2,7 +2,7 @@
 
 Part of the [Software Design Document](../SDD.md).
 
-Diagrams 1–4 show **current behaviour**, including the TASK-002 `list_repositories` (diagram 2). Steps marked [Verified] were observed at runtime; the evidence is recorded with the story that observed it (SDD Appendix A.3). Diagram 5 shows decision AD-02 in general form: **implemented** for `list_repositories` (diagram 2, TASK-002) and `list_issues` (TASK-007).
+Diagrams 1–4 show **current behaviour**, including the TASK-002 `list_repositories` (diagram 2). Steps marked [Verified] were observed at runtime; the evidence is recorded with the story that observed it (SDD §14.3). Diagram 5 shows decision AD-02 in general form: **implemented** for `list_repositories` (diagram 2, TASK-002) and `list_issues` (TASK-007).
 
 ## 1. Application startup
 
@@ -132,7 +132,7 @@ sequenceDiagram
     end
 ```
 
-**[Verified]** Spring AI turns every exception thrown by a tool into a normal JSON-RPC response whose result has `isError: true`. It never produces a JSON-RPC protocol error. The client sees only the message text, not the exception type (SDD §6.2).
+**[Verified]** Spring AI turns every exception thrown by a tool into a normal JSON-RPC response whose result has `isError: true`. It never produces a JSON-RPC protocol error. The client sees only the message text, not the exception type (SDD §12.1).
 
 ## 4. Rate-limit decision (GitHubApiClient)
 

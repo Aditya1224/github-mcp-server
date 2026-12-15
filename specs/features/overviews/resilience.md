@@ -7,4 +7,4 @@ Feature overview. Each task of this feature has its own folder `TASK-nnn/` with 
 | Purpose | How the server behaves when GitHub or the network fails for a short time, and what it tells the client about waiting |
 | MCP tools | All four, through `GitHubApiClient`; no tool contract changes |
 | Stories | [TASK-006](../TASK-006/design.md): bounded retry and `Retry-After` parsing |
-| Related | [SDD.md](../../architecture/SDD.md) §3.5.3, §6 · [Architecture review](../../reviews/architecture-review.md) (ARCH-21, ARCH-24) |
+| Related | [SDD.md](../../architecture/SDD.md) §8.6.3, §10.5 · [Architecture review](../../reviews/architecture-review.md) (ARCH-21, ARCH-24) |

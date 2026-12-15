@@ -372,31 +372,31 @@ After ARCH-01 has moved console output off stdout, add SLF4J logging in `GitHubA
 
 **Status: OPEN.** First reported in revision 5. Low · MCP tools · P3.
 
-**Evidence:** `outputSchema` is `null` for all four tools in `src/test/resources/contract/tools-list.json`; results are a JSON document in one `text` item; errors are text only (SDD §4.7). **Impact:** clients cannot validate results or tell error kinds apart except by matching message text. **Recommendation** *(source change: needs approval)*: check whether Spring AI 2.0.0 can publish output schemas and `structuredContent`; add a stable error code per condition together with ARCH-09.
+**Evidence:** `outputSchema` is `null` for all four tools in `src/test/resources/contract/tools-list.json`; results are a JSON document in one `text` item; errors are text only (SDD §9.7). **Impact:** clients cannot validate results or tell error kinds apart except by matching message text. **Recommendation** *(source change: needs approval)*: check whether Spring AI 2.0.0 can publish output schemas and `structuredContent`; add a stable error code per condition together with ARCH-09.
 
 ### ARCH-27: Response bodies read whole with no size cap
 
 **Status: OPEN.** First reported in revision 5. Low · `GitHubApiClient`, `get_issue` · P3.
 
-**Evidence:** `GitHubApiClient` reads every body with `HttpResponse.BodyHandlers.ofString()`; `get_issue` passes `body` on whole (SDD §4.7, §6.5 F12). **Impact:** memory use and result size depend on GitHub's limits, not the server's; a long issue body fills model context. **Recommendation** *(source change: needs approval)*: a body-size cap in the client with a fixed error, and a decision on truncating `body`.
+**Evidence:** `GitHubApiClient` reads every body with `HttpResponse.BodyHandlers.ofString()`; `get_issue` passes `body` on whole (SDD §9.7, §12.2 F12). **Impact:** memory use and result size depend on GitHub's limits, not the server's; a long issue body fills model context. **Recommendation** *(source change: needs approval)*: a body-size cap in the client with a fixed error, and a decision on truncating `body`.
 
 ### ARCH-28: A call cancelled by the client keeps running
 
 **Status: OPEN.** First reported in revision 5. Low · framework, `GitHubApiClient` · P3.
 
-**Evidence:** No project code handles MCP cancellation; with retries a call can take up to about 90 s (SDD §6.1, §6.5 F14). **Impact:** after a client timeout the server keeps the request, and in `SYNC` mode it may delay the next call. **Recommendation:** find out how Spring AI 2.0.0 reports `notifications/cancelled` to tool code, and the MCP client's tool timeout; then decide on cancellation or a shorter retry budget.
+**Evidence:** No project code handles MCP cancellation; with retries a call can take up to about 90 s (SDD §10.4, §12.2 F14). **Impact:** after a client timeout the server keeps the request, and in `SYNC` mode it may delay the next call. **Recommendation:** find out how Spring AI 2.0.0 reports `notifications/cancelled` to tool code, and the MCP client's tool timeout; then decide on cancellation or a shorter retry budget.
 
 ### ARCH-29: No versioning or deprecation rule for tool changes
 
 **Status: OPEN.** First reported in revision 5. Informational · tool contract · P3.
 
-**Evidence:** The server always reports version `0.0.1`; TASK-002 changed `list_repositories` incompatibly without a version change (SDD §4.7). **Impact:** clients cannot tell when a tool contract changed. **Recommendation** *(process and configuration: needs approval)*: adopt the breaking and additive rules of SDD §4.7, a semantic version in `spring.ai.mcp.server.version`, and a deprecation period.
+**Evidence:** The server always reports version `0.0.1`; TASK-002 changed `list_repositories` incompatibly without a version change (SDD §9.7). **Impact:** clients cannot tell when a tool contract changed. **Recommendation** *(process and configuration: needs approval)*: adopt the breaking and additive rules of SDD §9.7, a semantic version in `spring.ai.mcp.server.version`, and a deprecation period.
 
 ### ARCH-30: Replies lost when several calls are in flight
 
 **Status: OPEN.** First reported in revision 6 (found during TASK-002). Low · STDIO transport · P3.
 
-**Evidence:** **[Verified]** With several `tools/call` requests sent without waiting for each reply, only one reply arrived and the server logged `RuntimeException: Failed to enqueue message` (`StdioServerTransportProvider`, mcp-core 2.0.0); SDD §6.5 F13. **Impact:** a client that sends parallel tool calls may wait forever for the missing replies. Claude Code sends one call at a time, so the usual client is not affected. **Recommendation** *(investigation)*: find out whether the cause is the probe's client pattern, mcp-core 2.0.0 or configuration (SDD A12); fix it or document the one-call-at-a-time rule as a contract.
+**Evidence:** **[Verified]** With several `tools/call` requests sent without waiting for each reply, only one reply arrived and the server logged `RuntimeException: Failed to enqueue message` (`StdioServerTransportProvider`, mcp-core 2.0.0); SDD §12.2 F13. **Impact:** a client that sends parallel tool calls may wait forever for the missing replies. Claude Code sends one call at a time, so the usual client is not affected. **Recommendation** *(investigation)*: find out whether the cause is the probe's client pattern, mcp-core 2.0.0 or configuration (SDD A12); fix it or document the one-call-at-a-time rule as a contract.
 
 ---
 
@@ -463,7 +463,7 @@ The only list of future work (`.claude/rules/sdd-workflow.md` §9). Every item n
 | New requirements-engineering tools: issue comments, labels, milestones, search, pull request details | Project purpose | New features | M each |
 | Release and CI readiness (governance assessment 2026-12-15): CI also builds the JAR; release version and tags (GOV-09); secret scanning (GOV-10; dependency scanning is in the next row); automated documentation checks for links, stale state and IDs (GOV-11); PR template with the gate-B checklist (GOV-12) | Governance | CI, process | M |
 | Process tooling (governance assessment): slim the `github-mcp-architect` agent and merge the `sdd-architecture-review` skill into it (G7); feature overviews link to this roadmap instead of listing open items (CX-07); optional `SessionStart` hook running the `CLAUDE.md` checks (G9) | Governance | `.claude/`, docs | S |
-| Enterprise operations (SDD [TBD] items): per-session call budget (SDD §6.1), token rotation and leak runbook (§5.4), proxy and custom CA support (§5.4), data-classification policy for AI access (§5.6), dependency scanning and SBOM in CI (§7.3) | SDD §5.4, §5.6, §6.1, §7.3 | Process, source, CI | M |
+| Enterprise operations (SDD [TBD] items): per-session call budget (SDD §10.4), token rotation and leak runbook (§11.1.2), proxy and custom CA support (§11.1.2), data-classification policy for AI access (§11.4), dependency scanning and SBOM in CI (§4.2) | SDD §11.1.2, §11.4, §10.4, §4.2 | Process, source, CI | M |
 
 ---
 

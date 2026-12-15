@@ -65,7 +65,7 @@ flowchart LR
 
 Only `list_repositories` uses the `repository` and `pagination` packages. The other three tools call `GitHubApiClient.get` and return GitHub's body unchanged.
 
-**[Verified]** The framework checks tool arguments against the generated JSON schema before calling `RepositoryTools` or `IssueTools`. It also turns exceptions thrown by the tools into tool results with `isError: true` (SDD §6.2). The tool input validator's WARN log lines go to stderr and the log file (TASK-004, SDD §7.1).
+**[Verified]** The framework checks tool arguments against the generated JSON schema before calling `RepositoryTools` or `IssueTools`. It also turns exceptions thrown by the tools into tool results with `isError: true` (SDD §12.1). The tool input validator's WARN log lines go to stderr and the log file (TASK-004, SDD §13.1).
 
 ## 2. Class diagram
 

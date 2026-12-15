@@ -8,7 +8,7 @@ Feature overview. Each task of this feature has its own folder `TASK-nnn/` with 
 | MCP tools | `list_issues`, `get_issue` (implemented), `create_issue` (not implemented) |
 | Code today | package `issue`: `IssueTools` (`listIssues`, `getIssue`) since TASK-005; `IssueMapper`, `IssueSummary`, `IssueDetail`, `IssuePage` (package-private) since TASK-007 |
 | Stories | The `TASK-*` folders in this directory |
-| Related | [SDD.md §4](../../architecture/SDD.md#4-mcp-tool-and-api-contracts) · [Architecture review](../../reviews/architecture-review.md) · [Repository listing TASK-002](../TASK-002/design.md) (the standard the issue tools follow) |
+| Related | [SDD.md §4](../../architecture/SDD.md#94-input-and-output-contracts) · [Architecture review](../../reviews/architecture-review.md) · [Repository listing TASK-002](../TASK-002/design.md) (the standard the issue tools follow) |
 
 ## 1. Origin requirements and current state
 
@@ -25,7 +25,7 @@ Gaps that no story has taken yet. A story that takes one moves it into its own S
 | Gap | Source | Notes |
 |---|---|---|
 | `create_issue` is a write tool | issue #1 §5 | Needs an explicit approval flow, a least-privilege token (Issues: write), and correct `destructiveHint` |
-| `state` is a free string in the schema | SDD §4.2 | The allowed values are only in the description, not a schema `enum` |
+| `state` is a free string in the schema | SDD §9.5 | The allowed values are only in the description, not a schema `enum` |
 | Owner and repository checks written out per tool; lenient owner regex | ARCH-10 | Shared with `get_repository`; pinned by B-LI-10 and B-GI-07 |
 
 ## 3. Tests that pin current behaviour
