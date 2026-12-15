@@ -39,6 +39,7 @@ All were answered by the owner's approval of the Phase 1 proposal on 2026-12-16 
 |---|---|---|---|
 | 2026-12-16 | A: design | The Phase 1 proposal (inventory, target structure, standard contents, both templates, alignment matrix, enforcement changes, file lists, risks) with every recommendation C1–C9; Phase 2 implementation; creating issue #36 and this branch; local commits per step. Owner's words: "approved". Not approved: push, pull request, merge. | Aditya1224 |
 | 2026-12-16 | Outward-facing | Push of this branch to `origin` and a pull request to `develop` ("Closes #36"). Owner's words: "yes" (to: push the branch and open a pull request to `develop`). Not approved: merge. | Aditya1224 |
+| 2026-12-16 | B: merge to `develop` | Merge of [#37](https://github.com/Aditya1224/github-mcp-server/pull/37) into `develop` after CI `test` passes on its head commit. Owner's words: "yes" (to: merge PR #37 into `develop`). | Aditya1224 |
 
 ## 2. Objective
 The documentation had no single standard: the Main System SDD, ten task SDDs (four different layouts) and the architect agent each followed their own structure, and a new task SDD template existed beside them. Claude Code had no rule that made it read a template before writing an SDD.
@@ -168,6 +169,7 @@ All checks were run on 2026-12-16 on branch `feature/task012-sdd-documentation-s
 | 2026-12-16 | AC-006, TC-002 | Pass | Link check of all tracked Markdown files: 59 files, 288 relative links and anchors, 0 broken |
 | 2026-12-16 | AC-007, TC-004 | Pass | `git diff develop --stat` over `src`, `pom.xml`, `src/main/resources`, `.github`, Maven wrapper: one line in `RepositoryTools.java` (comment, C5) |
 | 2026-12-16 | NFR-001, TC-005 | Pass | `./mvnw test` without `GITHUB_TOKEN` after every step (§12.2) |
+| 2026-12-16 | NFR-001 | Pass | CI check `test` on [#37](https://github.com/Aditya1224/github-mcp-server/pull/37): [run 49638615580](https://github.com/Aditya1224/github-mcp-server/actions/runs/49638615580) |
 
 Not verified: that a **new** Claude Code session applies `sdd-workflow` §11 without a reminder. The rule is loaded automatically, but its effect can only be observed in a later session; ARCH-31 proposes an automatic check.
 
