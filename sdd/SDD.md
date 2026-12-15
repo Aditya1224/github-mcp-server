@@ -5,7 +5,7 @@
 | Project | `github-mcp-server` (Maven `com.aditya:github-mcp-server:0.0.1`) |
 | Description in `pom.xml` | GitHub Requirements Engineering MCP Server |
 | Branch analysed | `feature/task002-list-repositories` at `a359e6a` (TASK-002 code committed as `9e1bc78`; not yet merged into `develop`) |
-| Document version | 1.5 |
+| Document version | 1.6 |
 | Document date | 2026-12-15 |
 | Related documents | [Architecture review](architecture-review.md) (finding IDs `ARCH-nn`) · Feature SDD [TASK-002 repository listing](features/repository-listing/TASK-002/SDD.md) and its [implementation plan](features/repository-listing/TASK-002/implementation-plan.md) |
 | Diagrams | [Architecture decisions](architecture/architecture-decisions.md) · [System architecture](architecture/system-architecture.md) · [Component architecture](architecture/component-architecture.md) · [Sequence diagrams](architecture/sequence-diagrams.md) |
@@ -19,6 +19,7 @@
 | 1.3 | 2026-12-15 | Documentation corrections from the architecture review of the branch: git state (TASK-002 committed as `9e1bc78`, `.mcp.json` and `sdd/` tracked, rate-limit code committed in TASK-001); §10.2 token row relabelled `[Implemented]` with the live part marked separately; A5 closed. No design change. |
 | 1.4 | 2026-12-15 | TASK-003: CI workflow and branch protection (§14.6); `.mcp.json` uses a relative JAR path, L13 resolved; `HELP.md` removed and `.vscode/` untracked. |
 | 1.5 | 2026-12-15 | TASK-004: console logs to stderr and stable log location (§11, L11 resolved); startup validation of `github.api.*` (§7.2, §10.3, L6 resolved); validation starter now used (L12 partly); new process and validation tests (§14.1). |
+| 1.6 | 2026-12-15 | TASK-005: packages by feature (`github`, `pagination`, `repository`, `issue`); `RepositoryTools` split into `RepositoryTools` and `IssueTools`; application class `GitHubMcpServerApplication`; package rules and tool snapshot tests (§5, §6, §7, §14). |
 
 ### How to read this document
 Every statement about the system has one of four statuses. Where it matters, the status is shown as a label.
@@ -177,14 +178,15 @@ See [architecture/system-architecture.md](architecture/system-architecture.md) f
 
 | Component | Kind | Responsibility | Depends on |
 |---|---|---|---|
-| `GithubMcpServerApplication` | Spring Boot entry point | Starts the context; turns on scanning for `@ConfigurationProperties` | Spring Boot |
+| `GitHubMcpServerApplication` | Spring Boot entry point | Starts the context; turns on scanning for `@ConfigurationProperties` | Spring Boot |
 | Spring AI MCP server (framework) | Auto-configuration | Finds `@McpTool` methods, builds tool schemas, checks arguments against them, registers tools, runs the STDIO JSON-RPC loop, sends calls to tools, turns exceptions into error results | `spring-ai-starter-mcp-server` |
-| `RepositoryTools` | `@Component`, tool provider | Defines the 4 MCP tools, checks input, builds GitHub endpoint paths | `GitHubApiClient`, `RepositoryMapper`, `pagination` |
-| `GitHubApiClient` | `@Component`, integration client | Sends authenticated HTTP GET requests, turns HTTP status codes into exceptions, detects rate limits; returns the body (`get`) or body and headers (`getResponse`) | `GitHubProperties`, JDK `HttpClient` |
+| `repository.RepositoryTools` | `@Component`, tool provider | Defines `list_repositories` and `get_repository`, checks input, builds GitHub endpoint paths | `GitHubApiClient`, `RepositoryMapper`, `pagination` |
+| `issue.IssueTools` | `@Component`, tool provider (TASK-005) | Defines `list_issues` and `get_issue`, checks input, builds GitHub endpoint paths | `GitHubApiClient` |
+| `github.GitHubApiClient` | `@Component`, integration client | Sends authenticated HTTP GET requests, turns HTTP status codes into exceptions, detects rate limits; returns the body (`get`) or body and headers (`getResponse`) | `GitHubProperties`, JDK `HttpClient` |
 | `GitHubResponse` | record (TASK-002) | Status, body and response headers of one successful call | JDK `HttpHeaders` |
 | `GitHubProperties` | `@ConfigurationProperties("github.api")` | Holds the base URL, token and timeouts | `application.yml`, environment |
 | `pagination` package: `PageRequest`, `PageInfo`, `LinkHeader` | records, utility (TASK-002) | Validated page and page size with defaults and maximum; page metadata; `rel="next"` detection. Generic, nothing repository-specific. | JDK `HttpHeaders` only |
-| `repository` package: `RepositoryVisibility`, `RepositorySummary`, `RepositoryPage`, `RepositoryMapper` | enum, records, plain class (TASK-002) | Visibility filter parsing; the 8-field summary; the result envelope; JSON parsing and writing | Jackson 3, `pagination` |
+| `repository` package: `RepositoryVisibility`, `RepositorySummary`, `RepositoryPage`, `RepositoryMapper` | enum, records, plain class (TASK-002); package-private since TASK-005 | Visibility filter parsing; the 8-field summary; the result envelope; JSON parsing and writing | Jackson 3, `pagination` |
 
 The startup log confirms registration: `McpServerAutoConfiguration : Registered tools: 4`.
 
@@ -193,7 +195,7 @@ See [architecture/component-architecture.md](architecture/component-architecture
 ### 5.1 Design patterns in use
 | Pattern | Where |
 |---|---|
-| Dependency injection (constructor injection) | `RepositoryTools` ← `GitHubApiClient` ← `GitHubProperties`. `RepositoryMapper` is not a bean; `RepositoryTools` creates it. |
+| Dependency injection (constructor injection) | `RepositoryTools` and `IssueTools` ← `GitHubApiClient` ← `GitHubProperties`. `RepositoryMapper` is not a bean; `RepositoryTools` creates it. |
 | Data transfer objects, allow-list mapping | `RepositorySummary`, `RepositoryPage`, built by `RepositoryMapper` from a JSON tree |
 | Gateway / API client | `GitHubApiClient` hides HTTP and authentication details from the tools |
 | Externalised configuration | `GitHubProperties` bound from `application.yml` and environment variables |
@@ -203,11 +205,11 @@ See [architecture/component-architecture.md](architecture/component-architecture
 ### 5.2 SOLID assessment
 | Principle | Observation |
 |---|---|
-| Single responsibility | Mostly followed. `GitHubApiClient` does both transport and error translation, which is acceptable at this size. `RepositoryTools` holds both repository and issue tools, despite its name. |
+| Single responsibility | Mostly followed. `GitHubApiClient` does both transport and error translation, which is acceptable at this size. Since TASK-005 each feature package has its own tool class (`RepositoryTools`, `IssueTools`). |
 | Open/closed | A new tool can be added without changing the client. A new HTTP method, such as POST, would require changing `GitHubApiClient`. |
 | Liskov substitution | Not applicable: there is no inheritance. |
 | Interface segregation | Not applicable: there are no interfaces. |
-| Dependency inversion | Not followed. `RepositoryTools` depends on the concrete class `GitHubApiClient`. Tool tests mock the concrete class with Mockito; client tests build it directly against a stub server. |
+| Dependency inversion | Not followed. `RepositoryTools` and `IssueTools` depend on the concrete class `GitHubApiClient`. Tool tests mock the concrete class with Mockito; client tests build it directly against a stub server. |
 
 ---
 
@@ -221,53 +223,60 @@ github-mcp-server/
 ├── .mcp.json                         # Claude Code registration, relative JAR path
 ├── sdd/                              # this documentation
 ├── src/main/java/com/aditya/github/mcp/
-│   ├── GithubMcpServerApplication.java
-│   ├── config/
+│   ├── GitHubMcpServerApplication.java
+│   ├── github/                       # shared GitHub infrastructure (was config/, TASK-005)
 │   │   ├── GitHubApiClient.java      # HTTP client to GitHub
 │   │   ├── GitHubProperties.java     # github.api.* settings
 │   │   └── GitHubResponse.java       # status, body, headers (TASK-002)
-│   ├── pagination/                   # TASK-002, generic
+│   ├── pagination/                   # shared, generic (TASK-002)
 │   │   ├── LinkHeader.java
 │   │   ├── PageInfo.java
 │   │   └── PageRequest.java
-│   ├── repository/                   # TASK-002
-│   │   ├── RepositoryMapper.java
-│   │   ├── RepositoryPage.java
-│   │   ├── RepositorySummary.java
-│   │   └── RepositoryVisibility.java
-│   └── tools/
-│       └── RepositoryTools.java      # 4 @McpTool methods
+│   ├── repository/                   # feature: repositories
+│   │   ├── RepositoryTools.java      # list_repositories, get_repository
+│   │   ├── RepositoryMapper.java     # package-private (TASK-005)
+│   │   ├── RepositoryPage.java       # package-private
+│   │   ├── RepositorySummary.java    # package-private
+│   │   └── RepositoryVisibility.java # package-private
+│   └── issue/                        # feature: issues (TASK-005)
+│       └── IssueTools.java           # list_issues, get_issue
 ├── src/main/resources/
 │   ├── application.yml
 │   └── logback-spring.xml            # console logs to stderr, file log (TASK-004)
 ├── src/test/resources/
-│   ├── config/application.yml        # test token and test log path (TASK-004)
+│   ├── config/application.yml        # test token and test log path (TASK-004); a config location, not a package
+│   ├── contract/tools-list.json      # snapshot of the published tools (TASK-005)
 │   └── github/user-repos-page.json   # synthetic GitHub fixture (TASK-002)
 └── src/test/java/com/aditya/github/mcp/
-    ├── GithubMcpServerApplicationTests.java
+    ├── GitHubMcpServerApplicationTests.java
     ├── ToolContractTest.java          # TASK-002
-    ├── config/
+    ├── ToolSnapshotTest.java          # TASK-005
+    ├── PackageDependencyTest.java     # TASK-005
+    ├── StdioProtocolChannelTest.java  # TASK-004
+    ├── github/
     │   ├── GitHubApiClientIntegrationTest.java
     │   ├── GitHubApiClientMockTest.java
-    │   └── GitHubApiClientResponseTest.java   # TASK-002
-    ├── pagination/                    # TASK-002
+    │   ├── GitHubApiClientResponseTest.java   # TASK-002
+    │   └── GitHubPropertiesValidationTest.java # TASK-004
+    ├── pagination/
     │   ├── LinkHeaderTest.java
     │   └── PageRequestTest.java
-    ├── repository/                    # TASK-002
+    ├── repository/
     │   ├── RepositoryMapperTest.java
-    │   └── RepositoryVisibilityTest.java
-    └── tools/                         # TASK-002
-        ├── RepositoryToolsBaselineTest.java
-        └── RepositoryToolsTest.java
+    │   ├── RepositoryVisibilityTest.java
+    │   ├── RepositoryToolsBaselineTest.java   # get_repository baseline
+    │   └── RepositoryToolsTest.java
+    └── issue/
+        └── IssueToolsBaselineTest.java        # list_issues, get_issue baseline
 ```
 
-**Observation:** `GitHubApiClient` is in the `config` package but is an integration client, not configuration. A `client` or `github` package would describe it better (see section 16).
+**[Implemented] Packages by feature (TASK-005).** Each GitHub area (`repository`, `issue`) has one package holding its tool class, DTOs and mapping; shared infrastructure lives in `github` and `pagination`. Rules, checked on every build by `PackageDependencyTest`: `github` and `pagination` use no other project package; a feature package may use `github` and `pagination` but never another feature package; production code never writes to `System.out` or `System.err`. A new feature adds one package and one entry in that test. The package name `repository` means GitHub repositories, not Spring Data repositories.
 
 ---
 
 ## 7. Class responsibilities
 
-### 7.1 `GithubMcpServerApplication`
+### 7.1 `GitHubMcpServerApplication`
 - `@SpringBootApplication`: component scanning from `com.aditya.github.mcp`.
 - `@ConfigurationPropertiesScan`: registers `GitHubProperties` without an explicit `@EnableConfigurationProperties`.
 - `main` calls `SpringApplication.run`.
@@ -304,11 +313,11 @@ A mutable JavaBean bound to the `github.api` prefix and validated when Spring bi
 - **`isRateLimitExceeded(response)`** (private): true if the status is 429, or `X-RateLimit-Remaining` is `0`, or a `Retry-After` header is present, or the lower-cased body contains `secondary rate limit` or `abuse detection`.
 - **`createRateLimitException(response)`** (private): builds the message from `Retry-After` (seconds), or from `X-RateLimit-Reset` as a UTC instant when remaining is `0`, or falls back to "wait at least 60 seconds". It handles a non-numeric reset header.
 
-### 7.4 `RepositoryTools`
-- Holds the four `@McpTool` methods (section 8).
+### 7.4 `RepositoryTools` and `IssueTools`
+- Since TASK-005 the four `@McpTool` methods (section 8) are split by feature: `repository.RepositoryTools` holds `listRepositories` and `getRepository`; `issue.IssueTools` holds `listIssues` and `getIssue`. The methods were moved unchanged.
 - `getRepository`, `listIssues` and `getIssue` check that their inputs are present, trim them, check them against a regular expression, build a relative endpoint path, call `GitHubApiClient.get`, and return the raw GitHub JSON unchanged.
 - `listRepositories` (TASK-002) parses `visibility` with `RepositoryVisibility`, `page` and `perPage` with `PageRequest`, calls `GitHubApiClient.getResponse("/user/repos?…")`, maps the body with `RepositoryMapper`, reads `hasNextPage` with `LinkHeader`, and returns the serialised `RepositoryPage`.
-- Holds one `RepositoryMapper`, created in a field initialiser; the constructor takes only `GitHubApiClient`.
+- `RepositoryTools` holds one `RepositoryMapper`, created in a field initialiser. Both constructors take only `GitHubApiClient`. The owner and repository checks are written out in both classes (L8).
 - Only `list_repositories` declares a `title` and tool annotations. The other three set only `name` and `description` (see §8.5).
 
 ### 7.5 TASK-002 types
@@ -445,7 +454,7 @@ Lists issues in a repository, filtered by state.
 
 **Processing flow:**
 1. The MCP client calls `list_issues`.
-2. The framework checks the arguments against the schema and sends the call to `RepositoryTools.listIssues(owner, repo, state)`.
+2. The framework checks the arguments against the schema and sends the call to `IssueTools.listIssues(owner, repo, state)`.
 3. The tool checks `owner` and `repo` as `get_repository` does. If `state` is null or blank it becomes `open`. It is trimmed, lower-cased, and must be `open`, `closed` or `all`.
 4. It calls `GitHubApiClient.get("/repos/{owner}/{repo}/issues?state={state}&per_page=100")`.
 5. The client sends the authenticated GET and maps the status code.
@@ -467,7 +476,7 @@ The JSON array of issue objects from GitHub, unchanged, for one page of up to 10
 **[Limitation]**
 - The GitHub issues endpoint also returns **pull requests**, which carry a `pull_request` field. The tool does not filter them out.
 - More than 100 results are cut off silently, as in `list_repositories` (L1).
-- `toLowerCase()` uses the default locale. `RepositoryTools` does not use `Locale.ROOT`, unlike `GitHubApiClient`.
+- `toLowerCase()` uses the default locale. `IssueTools` does not use `Locale.ROOT`, unlike `GitHubApiClient`.
 - The schema declares `state` as a free string. The allowed values appear only in the description, not as a schema `enum`.
 
 **[Proposed]** Pagination as in AD-02, a pull-request filter, and a description that mentions private repositories (AD-01).
@@ -486,7 +495,7 @@ Returns one issue, or a pull request, since GitHub exposes pull requests through
 
 **Processing flow:**
 1. The MCP client calls `get_issue`.
-2. The framework checks the arguments against the schema, including the integer type of `issueNumber`, and sends the call to `RepositoryTools.getIssue(owner, repo, issueNumber)`.
+2. The framework checks the arguments against the schema, including the integer type of `issueNumber`, and sends the call to `IssueTools.getIssue(owner, repo, issueNumber)`.
 3. The tool checks `owner` and `repo` as above, and that `issueNumber > 0`.
 4. It calls `GitHubApiClient.get("/repos/{owner}/{repo}/issues/{issueNumber}")`.
 5. The client sends the authenticated GET and maps the status code.
@@ -662,7 +671,7 @@ Since TASK-004, `logback-spring.xml` sends console logging to stderr. **[Verifie
 1. The MCP client reads `.mcp.json` and runs `java -jar …/github-mcp-server-0.0.1.jar` with `GITHUB_TOKEN` in the environment.
 2. Spring Boot starts without a web server or banner and loads `application.yml`. **[Verified]** Startup log lines are written to stderr and to the log file, never to stdout.
 3. `@ConfigurationPropertiesScan` binds and validates `GitHubProperties`. **[Verified]** An invalid or missing setting stops the process here, before the STDIO transport starts (§10.3).
-4. Beans are created: `GitHubApiClient` (which builds the `HttpClient`), then `RepositoryTools`.
+4. Beans are created: `GitHubApiClient` (which builds the `HttpClient`), then `RepositoryTools` and `IssueTools`.
 5. The Spring AI annotation scanner finds the 4 `@McpTool` methods. `McpServerAutoConfiguration` logs `Registered tools: 4`, turns on the tools, resources, prompts and completions capabilities, and starts the STDIO transport.
 6. The client sends `initialize`. The server replies with its name, version and capabilities, negotiating the protocol version: `2025-11-25` with Claude Code, `2025-06-18` in the probe. The client then calls `tools/list`.
 7. For each `tools/call`:
@@ -721,12 +730,14 @@ This mapping is checked by unit tests (§14.1). It was not exercised in the runt
 ### 14.1 Test inventory
 | Test class | Type | What it covers | Notes |
 |---|---|---|---|
-| `GithubMcpServerApplicationTests` | Spring context test (`@SpringBootTest`) | The full context starts, including MCP auto-configuration and tool registration | No assertions besides startup |
+| `GitHubMcpServerApplicationTests` | Spring context test (`@SpringBootTest`) | The full context starts, including MCP auto-configuration and tool registration | No assertions besides startup |
 | `GitHubApiClientMockTest` | Component test with a local HTTP stub | `GitHubApiClient` mapping for 200, 401, 403, 404, 500, primary rate limit, secondary rate limit, 429, and 403 versus rate-limit distinction: **9 tests** | Uses the JDK `HttpServer` on a random port. No external dependency, no mocking library. |
 | `GitHubApiClientIntegrationTest` | Live integration test | Real authentication against `GET /user` | **Skipped** through `Assumptions` when `GITHUB_TOKEN` is missing. Asserts the hard-coded login `Aditya1224`, so it passes only with the author's token. |
-| `RepositoryToolsBaselineTest` (TASK-002 step 1A) | Unit, Mockito | Exact endpoints, defaults, allowed values and validation messages of `list_issues`, `get_repository` and `get_issue`: **61 tests**. Written before the TASK-002 changes and not modified since, so it guards the three tools against regressions. | Pins current quirks on purpose: owner `-bad-` and repository `..` are accepted (L8, L21) |
+| `RepositoryToolsBaselineTest` (TASK-002 step 1A) | Unit, Mockito | Exact endpoints, defaults, allowed values and validation messages of `list_issues`, `get_repository` and `get_issue`: **61 tests** (TASK-005 split them: `repository/RepositoryToolsBaselineTest` 16 for `get_repository`, `issue/IssueToolsBaselineTest` 45 for the issue tools). Written before the TASK-002 changes and not modified since, so it guards the three tools against regressions. | Pins current quirks on purpose: owner `-bad-` and repository `..` are accepted (L8, L21) |
 | `RepositoryToolsTest` (TASK-002) | Unit, Mockito; end to end with a stub server | `list_repositories`: exact endpoint, one request, envelope, validation order and messages with no GitHub call, empty page, error propagation, token absent from results and errors: **31 tests** | |
 | `ToolContractTest` (TASK-002) | Spring context test | Reads the registered tools from `McpSyncServer.listTools()`: exactly 4 tools; `list_repositories` schema, description, title and annotations; the other three tools' published parameters and descriptions unchanged: **5 tests** | Automates part of the manual probe in §14.3 |
+| `ToolSnapshotTest` (TASK-005) | Spring context test | T-SNAP-01: every published tool (name, title, description, input and output schema, annotations) equals `src/test/resources/contract/tools-list.json`, compared sorted by name. On a mismatch the actual list is written to `target/tool-snapshot/`; a story that changes a tool on purpose replaces the file: **1 test** | Snapshot taken before the TASK-005 move |
+| `PackageDependencyTest` (TASK-005) | Unit, source scan | T-ARCH-01: the 5 known packages, the package rules of §6, no `System.out`/`System.err` in `src/main`: **3 tests** | Plain JDK code, no ArchUnit |
 | `GitHubApiClientResponseTest` (TASK-002) | Component test with a local HTTP stub | `getResponse` returns the `Link` header; same status mapping as `get`; `get` equals `getResponse().body()`; request headers (`Authorization`, `Accept`, `X-GitHub-Api-Version`) are sent; no token in errors: **21 tests** | |
 | `PageRequestTest`, `LinkHeaderTest` (TASK-002) | Unit | Defaults, limits and messages; `Link` parsing including malformed values: **25 + 31 tests** | |
 | `RepositoryMapperTest`, `RepositoryVisibilityTest` (TASK-002) | Unit | Field mapping, unknown and missing fields, invalid bodies, golden JSON, size of a full page; visibility parsing including a Turkish default locale: **28 + 21 tests** | Fixture `src/test/resources/github/user-repos-page.json` is synthetic |
@@ -779,7 +790,7 @@ A JAR built from the TASK-002 working tree, and one built from commit `3bd69ab`,
 ### 14.5 Coverage gaps
 | Area | Covered? |
 |---|---|
-| `RepositoryTools` input validation (blank, regex, state, issue number, visibility, page, perPage) | **Yes** (TASK-002: `RepositoryToolsBaselineTest`, `RepositoryToolsTest`) |
+| Tool input validation (blank, regex, state, issue number, visibility, page, perPage) | **Yes** (TASK-002: `RepositoryToolsBaselineTest`, `RepositoryToolsTest`; TASK-005 split the baseline into `RepositoryToolsBaselineTest` and `IssueToolsBaselineTest`) |
 | Endpoint paths built by each tool | **Yes** (same tests) |
 | Tool registration by name, description and parameter schema | **Yes** (`ToolContractTest`) |
 | Tool annotations | `list_repositories` only (`ToolContractTest`) |
@@ -844,7 +855,7 @@ Each item is grounded in the current code. Items marked **[Verified]** were conf
 5. **Tool annotations:** *Done for `list_repositories` (TASK-002).* Remaining: declare `readOnlyHint = true`, `destructiveHint = false`, `idempotentHint = true`, `openWorldHint = true` and a readable `title` on the other three `@McpTool`s. *(L15)*
 6. **Fail fast on configuration:** *Done (TASK-004): `@Validated` `GitHubProperties` with token, HTTPS base URL and positive timeouts.* *(L6, L12)*
 7. **Tool and contract tests:**
-   - *Done (TASK-002): unit tests for all four `RepositoryTools` methods (validation, endpoint paths), and an in-process contract test of `tools/list` names, schemas and annotations (`ToolContractTest`).*
+   - *Done (TASK-002): unit tests for all four tool methods (validation, endpoint paths), and an in-process contract test of `tools/list` names, schemas and annotations (`ToolContractTest`).*
    - *Done (TASK-004): automated STDIO process test for stdout purity and a rejected tool call.* Remaining: concurrent requests (L20). *(§14.5)*
 
 ### 16.2 Medium priority
@@ -853,7 +864,7 @@ Each item is grounded in the current code. Items marked **[Verified]** were conf
    - A `GitHubApiException` carrying the status, GitHub's `message`, `documentation_url` and retry hint.
    - Tell timeouts apart from other I/O failures.
    - Consider returning clean error text without the framework's method-name prefix. *(L18)*
-10. **Introduce a port:** define a `GitHubClient` interface implemented by `GitHubApiClient`, and move it to a `client` package. *(L7, §6)*
+10. **Introduce a port:** define a `GitHubClient` interface implemented by `GitHubApiClient`. *(L7; the move out of `config` is done: package `github`, TASK-005)*
 11. **Resilience:** bounded retry with backoff for 5xx and secondary rate limits, using `Retry-After`. Optional ETag/`If-None-Match` caching. *(L4)*
 12. **Redirect handling:** `HttpClient.Redirect.NORMAL`, and accept 2xx rather than only 200. *(L10)*
 13. **Observability:** log tool calls and GitHub status at DEBUG to the file only, never the token. *(L9)*

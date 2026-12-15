@@ -4,8 +4,9 @@
 
 - JUnit 5 and Mockito, both from `spring-boot-starter-test`. No new test dependency without approval.
 - **HTTP-level tests** use a JDK `com.sun.net.httpserver.HttpServer` stub on a random port, as in `GitHubApiClientMockTest` and `GitHubApiClientResponseTest`. No external services.
-- **Tool-level tests** stub `GitHubApiClient` with Mockito (`RepositoryToolsTest`).
-- **Contract tests** read the published tool list through `McpSyncServer.listTools()` (`ToolContractTest`).
+- **Tool-level tests** stub `GitHubApiClient` with Mockito (`RepositoryToolsTest`) and live in the tool's feature package.
+- **Contract tests** read the published tool list through `McpSyncServer.listTools()` (`ToolContractTest`). `ToolSnapshotTest` compares every published tool with `src/test/resources/contract/tools-list.json`. A story that changes a tool on purpose replaces that file with the one the failing test writes to `target/tool-snapshot/`, and its SDD records the change.
+- **Architecture tests** (`PackageDependencyTest`) read the source under `src/main/java` and check the package rules of `coding-standards.md` §2 and the no-console-output rule.
 - **Process tests** start the server as a separate JVM and talk MCP over STDIO (`StdioProtocolChannelTest`). They use only the production `application.yml` (`--spring.config.location=classpath:/application.yml`), a synthetic token, a temporary `GITHUB_MCP_LOG_DIR`, and make no GitHub request.
 - **Spring context tests** get their token and log path from `src/test/resources/config/application.yml`, so they run without `GITHUB_TOKEN` and never write logs outside `target/`.
 - Test fixtures under `src/test/resources/github/` contain **synthetic data only**, never copies of real account data.
@@ -33,6 +34,7 @@
 
 - **Existing tests are not modified** to make a change pass. If an existing test must change, the feature SDD records why and the owner approves it.
 - Before changing shared code, add baseline tests that pin the current behaviour of the other tools (as `RepositoryToolsBaselineTest` did for TASK-002), and keep them unchanged afterwards.
+- Before moving code between packages, snapshot what clients see (as `ToolSnapshotTest` did for TASK-005), so a move cannot change a tool unnoticed.
 - The full suite (`./mvnw test`) passes after every implementation step.
 
 ## 5. Live verification

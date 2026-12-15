@@ -16,7 +16,7 @@ package com.aditya.github.mcp.repository;
  * @param openIssuesCount open issues, including open pull requests, as GitHub counts them ({@code open_issues_count})
  * @param updatedAt       ISO-8601 UTC timestamp, passed through unchanged ({@code updated_at})
  */
-public record RepositorySummary(
+record RepositorySummary(
         String name,
         String fullName,
         String description,

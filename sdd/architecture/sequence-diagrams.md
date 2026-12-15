@@ -13,7 +13,7 @@ sequenceDiagram
     participant J as JVM / Spring Boot
     participant P as GitHubProperties
     participant A as GitHubApiClient
-    participant T as RepositoryTools
+    participant T as RepositoryTools, IssueTools
     participant S as Spring AI MCP server
 
     C->>J: spawn "java -jar github-mcp-server-0.0.1.jar" with GITHUB_TOKEN
@@ -39,7 +39,7 @@ sequenceDiagram
     autonumber
     participant C as MCP client
     participant S as Spring AI MCP server
-    participant T as RepositoryTools
+    participant T as repository.RepositoryTools
     participant A as GitHubApiClient
     participant G as GitHub REST API
 
@@ -75,7 +75,7 @@ Before TASK-002 this tool called `get("/users/{owner}/repos?type=public&per_page
 
 The other three tools still take the simple path: `get(endpoint)` returns the raw body as a `String`, which the tool returns unchanged. Their endpoints:
 
-| Tool | Endpoint built by `RepositoryTools` |
+| Tool | Endpoint built by `RepositoryTools` (`get_repository`) or `IssueTools` (issue tools) |
 |---|---|
 | `get_repository` | `/repos/{owner}/{repo}` |
 | `list_issues` | `/repos/{owner}/{repo}/issues?state={state}&per_page=100` |
@@ -88,7 +88,7 @@ sequenceDiagram
     autonumber
     participant C as MCP client
     participant S as Spring AI MCP server
-    participant T as RepositoryTools
+    participant T as RepositoryTools or IssueTools
     participant A as GitHubApiClient
     participant G as GitHub REST API
 

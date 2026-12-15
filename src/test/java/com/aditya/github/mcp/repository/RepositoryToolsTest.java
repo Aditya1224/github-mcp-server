@@ -1,4 +1,4 @@
-package com.aditya.github.mcp.tools;
+package com.aditya.github.mcp.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -32,9 +32,9 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
-import com.aditya.github.mcp.config.GitHubApiClient;
-import com.aditya.github.mcp.config.GitHubProperties;
-import com.aditya.github.mcp.config.GitHubResponse;
+import com.aditya.github.mcp.github.GitHubApiClient;
+import com.aditya.github.mcp.github.GitHubProperties;
+import com.aditya.github.mcp.github.GitHubResponse;
 import com.sun.net.httpserver.HttpServer;
 
 import tools.jackson.databind.JsonNode;

@@ -10,20 +10,26 @@ These rules apply to all production code under `src/main`. They describe how the
 
 ## 2. Package layout
 
-| Package | Contents |
-|---|---|
-| `com.aditya.github.mcp` | Application entry point only |
-| `config` | `GitHubProperties`, `GitHubApiClient`, `GitHubResponse` |
-| `pagination` | Generic paging types. **Must not import** from `repository`, `tools` or any feature package (NFR-08 of TASK-002). |
-| `repository` | Repository-specific DTOs, mapper and enums |
-| `tools` | `@McpTool` classes. No HTTP or JSON parsing logic of their own beyond calling mappers. |
+The code is packaged **by feature** (TASK-005).
 
-A new feature gets its own package for its DTOs and mapper (for example `issue`), and reuses `pagination`.
+| Package | Kind | Contents | May use (project packages) |
+|---|---|---|---|
+| `com.aditya.github.mcp` | Root | `GitHubMcpServerApplication` only | none |
+| `github` | Shared | `GitHubApiClient`, `GitHubProperties`, `GitHubResponse` | none |
+| `pagination` | Shared | Generic paging types | none (NFR-08 of TASK-002) |
+| `repository` | Feature | `RepositoryTools` and the repository DTOs, mapper and enums. "Repository" means a GitHub repository, not a Spring Data repository. | `github`, `pagination` |
+| `issue` | Feature | `IssueTools` | `github`, `pagination` |
+
+- A feature package holds its `@McpTool` class, its DTOs and its mapper. A feature package **never** uses another feature package; shared code goes into `github` or `pagination`, or into a new shared package approved in the feature SDD.
+- Tool classes have no HTTP or JSON parsing logic of their own beyond calling mappers.
+- Classes used only inside their feature package are **package-private**; only the tool class is `public`.
+- A new feature adds one package and one entry in `PackageDependencyTest.ALLOWED`. The test fails on an unknown package or a forbidden dependency.
+- `src/test/resources/config/` is a Spring Boot config location, not a Java package.
 
 ## 3. Types
 
 - Prefer **records** for immutable data (`PageRequest`, `PageInfo`, `RepositorySummary`, `GitHubResponse`).
-- Stateless helpers are `public final class` with no Spring annotation (`LinkHeader`, `RepositoryMapper`).
+- Stateless helpers are `final class` with no Spring annotation (`LinkHeader`, `RepositoryMapper`); `public` only when another package uses them.
 - Only classes that need injection are `@Component`.
 - Use enums for closed sets of values (`RepositoryVisibility`).
 

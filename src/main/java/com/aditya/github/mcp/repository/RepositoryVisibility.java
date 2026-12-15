@@ -7,7 +7,7 @@ import java.util.Locale;
  *
  * <p>Each value maps to GitHub's {@code visibility} query parameter of {@code GET /user/repos}.
  */
-public enum RepositoryVisibility {
+enum RepositoryVisibility {
 
     PUBLIC("public"),
     PRIVATE("private"),

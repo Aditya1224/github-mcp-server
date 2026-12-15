@@ -133,15 +133,17 @@ $env:GITHUB_TOKEN = "<your-token>"      # PowerShell
 
 | Test class | What it covers |
 |---|---|
-| `GithubMcpServerApplicationTests` | The Spring context starts and the MCP tools register |
+| `GitHubMcpServerApplicationTests` | The Spring context starts and the MCP tools register |
 | `ToolContractTest` | The tool names, parameter schemas, descriptions and annotations that MCP clients receive |
 | `GitHubApiClientMockTest`, `GitHubApiClientResponseTest` | Status-code and rate-limit handling, response headers and request headers of `GitHubApiClient`, against a local JDK `HttpServer` stub |
 | `GitHubApiClientIntegrationTest` | Real authentication against GitHub. Skipped when `GITHUB_TOKEN` is not set. |
 | `RepositoryToolsTest` | `list_repositories`: endpoint, paging, validation, result format; also end to end against a stub server |
-| `RepositoryToolsBaselineTest` | Endpoints and validation of `get_repository`, `list_issues` and `get_issue` |
+| `RepositoryToolsBaselineTest`, `IssueToolsBaselineTest` | Endpoints and validation of `get_repository`, `list_issues` and `get_issue` |
 | `PageRequestTest`, `LinkHeaderTest`, `RepositoryMapperTest`, `RepositoryVisibilityTest` | Paging rules, `Link` header parsing, JSON mapping, visibility parsing |
 | `StdioProtocolChannelTest` | Starts the server as a separate process and checks that standard output carries only JSON-RPC, logs go to standard error, and the log file location |
 | `GitHubPropertiesValidationTest` | Startup checks of `github.api.*`; the token never appears in a failure |
+| `ToolSnapshotTest` | Everything MCP clients see in `tools/list` matches `src/test/resources/contract/tools-list.json` |
+| `PackageDependencyTest` | Package rules (below) and no console output in production code |
 
 The tests use Mockito, a local stub server and a local server process; only `GitHubApiClientIntegrationTest` calls GitHub. Tests do not need `GITHUB_TOKEN`: `src/test/resources/config/application.yml` provides a test token and keeps test logs in `target/test-logs/`. CI runs the suite on every pull request.
 
@@ -149,18 +151,19 @@ The tests use Mockito, a local stub server and a local server process; only `Git
 
 ```
 src/main/java/com/aditya/github/mcp/
-├── GithubMcpServerApplication.java   # Spring Boot entry point
-├── config/
+├── GitHubMcpServerApplication.java   # Spring Boot entry point
+├── github/                           # Shared: GitHub client, settings, response
 │   ├── GitHubApiClient.java          # Authenticated GitHub REST client and error mapping
 │   ├── GitHubProperties.java         # github.api.* configuration properties
 │   └── GitHubResponse.java           # Status, body and response headers of a call
-├── pagination/                       # Page request, page info, Link header parsing
-├── repository/                       # Visibility filter, repository summary, JSON mapping
-└── tools/
-    └── RepositoryTools.java          # The four MCP tools
+├── pagination/                       # Shared: page request, page info, Link header parsing
+├── repository/                       # Feature: list_repositories, get_repository, DTOs, JSON mapping
+└── issue/                            # Feature: list_issues, get_issue
 sdd/                                  # Software Design Document, architecture review, diagrams
 .claude/                              # Claude Code agent and skills for this project
 ```
+
+The code is packaged by feature. A feature package (`repository`, `issue`) holds its tools and DTOs and may use the shared packages `github` and `pagination`, but not another feature package. `PackageDependencyTest` checks this on every build; a new feature adds one package and one entry in that test.
 
 ## Known limitations
 
