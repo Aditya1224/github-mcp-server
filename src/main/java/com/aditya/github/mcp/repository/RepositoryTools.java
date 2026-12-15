@@ -29,7 +29,7 @@ public class RepositoryTools {
 
     // TASK-002: lists only repositories owned by the authenticated user (GET /user/repos),
     // with a visibility filter and client-controlled pagination (decisions AD-01, AD-02).
-    // See sdd/features/repository-listing/SDD.md.
+    // See specs/features/overviews/repository-listing.md.
 
     @McpTool(
         name = "list_repositories",

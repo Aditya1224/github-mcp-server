@@ -13,8 +13,8 @@
 
 ## 2. Test IDs
 
-- Each test that covers a feature requirement carries a test ID in its display name or comment, using the prefixes from the feature SDD (for example `T-TOOL-01`, `T-PAGE-04`, `T-LINK-02`).
-- Every test ID appears in the task SDD's requirements table (`sdd/features/<feature>/TASK-nnn/SDD.md`; up to TASK-011, the story's `traceability.md`).
+- Each test that covers a feature requirement carries its test ID in its display name or comment: `TASK-NNN TC-nnn` for Feature SDDs written to the SDD documentation standard (§7); tests of TASK-002 to TASK-011 keep their prefixes (for example `T-TOOL-01`, `T-PAGE-04`, `T-LINK-02`).
+- Every test ID appears in the Feature SDD's Testing Strategy (§11 of `specs/features/TASK-NNN/design.md`; up to TASK-011, the story's `traceability.md`).
 - Every functional requirement (FR) has at least one automated test (NFR-09 of TASK-002).
 
 ## 3. Required coverage for a new or changed tool
@@ -40,7 +40,7 @@
 
 ## 5. Live verification
 
-- Live checks against `api.github.com` are manual, read-only, and recorded in the task SDD ("Acceptance and evidence", dated) with counts only, not repository content. Test-suite counts are not recorded (sdd-workflow §9).
+- Live checks against `api.github.com` are manual, read-only, and recorded in the Feature SDD (§13 Verification Evidence, dated) with counts only, not repository content. Test-suite counts are not recorded (sdd-workflow §9).
 - `GitHubApiClientIntegrationTest` is the only automated test that calls GitHub. Do not add more without approval (ARCH-12).
 
 ## 6. Running tests
