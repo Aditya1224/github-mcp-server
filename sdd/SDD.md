@@ -4,7 +4,7 @@
 |---|---|
 | Project | `github-mcp-server` (Maven `com.aditya:github-mcp-server:0.0.1`) |
 | Description in `pom.xml` | GitHub Requirements Engineering MCP Server |
-| Document version | 2.0 |
+| Document version | 2.1 |
 | Document date | 2026-12-15 |
 | Related documents | [Architecture review](architecture-review.md) (finding IDs `ARCH-nn`, their status and the roadmap) · Story designs under `features/<feature>/TASK-nnn/` |
 | Diagrams | [Architecture decisions](architecture/architecture-decisions.md) · [System architecture](architecture/system-architecture.md) · [Component architecture](architecture/component-architecture.md) · [Sequence diagrams](architecture/sequence-diagrams.md) |
@@ -22,6 +22,7 @@
 | 1.7 | 2026-12-15 | TASK-006: bounded retry of 502, 503, 504 and connection failures with jittered backoff; settings `max-attempts`, `retry-backoff`; `Retry-After` parsed as seconds or HTTP date and never echoed (§7.2, §7.3, §11, §13.2, §14.1; L4 partly resolved). |
 | 1.8 | 2026-12-15 | TASK-007: `list_issues` paginated per AD-02 with compact `IssueSummary` items and pull requests removed; `get_issue` returns a compact `IssueDetail` and rejects pull requests; both issue tools have titles, read-only annotations and descriptions per AD-01 with untrusted-field notes; `state` uses `Locale.ROOT` (§2.3, §7, §8, §14, §15). L1, L19 resolved; L2, L14, L15, L17 partly resolved. |
 | 1.9 | 2026-12-15 | TASK-008: `get_repository` returns a compact `RepositoryDetail` (19 fields) instead of raw JSON, declares the title "Get repository" and read-only annotations, and its description follows AD-01 and names its untrusted fields. AD-01 implemented for all four tools; no tool returns raw GitHub JSON. L2, L15, L17 resolved; L14 partly (§2.3, §7, §8, §10.3, §14, §15). |
+| 2.1 | 2026-12-15 | TASK-010, enterprise review: tool contract and compatibility policy (§8.5), quota and retry budget (§9.1), token lifecycle, permissions and threat model (§10.4–§10.6), observability (§11.2), failure-mode analysis (§13.4), design trade-offs (§17), non-functional requirements (§18). Missing details marked [ASSUMPTION] or [TBD]. No code change. |
 | 2.0 | 2026-12-15 | TASK-009: describes the current system only. Removed git state (§1.4, "Branch analysed"), test counts and finding statuses (status lives in the architecture review); §8 comparison tables, §14.3 probe logs, §16 future work (now the review roadmap), resolved limitations and resolved assumptions removed; outdated statements corrected (§1.3, §3, §7.4, §9, §10.1, §11, §14.5). |
 
 ### How to read this document
@@ -33,6 +34,9 @@ Every statement about the system has one of four statuses. Where it matters, the
 | **[Verified]** | Behaviour observed by running the built JAR over STDIO or with live read-only calls to GitHub. The evidence is recorded with the story that produced it (§14.3). Shows what the system *does*, not only what the code says. |
 | **[Limitation]** | A known weakness of the current implementation (§15) |
 | **[Proposed]** | Not implemented. Future work is listed in the [architecture review roadmap](architecture-review.md#6-recommended-roadmap) (§16). |
+
+| **[ASSUMPTION]** | Believed true but not verified in this project, usually external behaviour (GitHub, JDK, Spring AI, the MCP client). Verify before relying on it. |
+| **[TBD]** | A detail an enterprise deployment needs that is not yet decided or designed. Each needs an owner decision; work items go to the [roadmap](architecture-review.md#6-recommended-roadmap). |
 
 Text without a label describes the current implementation.
 
@@ -538,6 +542,46 @@ The `initialize` response reports server `github-mcp-server` version `0.0.1`, an
 
 The unused capabilities are turned on by the Spring AI auto-configuration defaults (startup log: "Enable resources capabilities", "Enable prompts capabilities", and so on) (L16).
 
+### 8.5 Tool contract and compatibility policy
+
+**Result transport [Verified].** Every tool returns its result as one MCP `text` content item holding a JSON document. No tool publishes an `outputSchema` (`null` for all four in `tools-list.json`) or returns `structuredContent`, so the field contracts in this section are documentation, not machine-checked by clients. **[TBD]** Whether to publish output schemas; **[ASSUMPTION]** Spring AI 2.0.0 can generate them from a return type, which needs checking.
+
+**Field contract [Implemented].**
+- The fields of each result are exactly those listed in the tool sections, in a fixed order. Nothing else from GitHub is passed on (allow-list).
+- A missing or wrongly typed GitHub value becomes `null`, `0`, `false` or `[]`; the tool does not fail.
+- Timestamps are GitHub's ISO-8601 UTC strings, passed on unchanged.
+
+**Size bounds.**
+
+| Tool | Bound | Status |
+|---|---|---|
+| `list_repositories` | Full page of 35 under 100 KB | [Implemented] by design (D-01), checked by `RepositoryMapperTest` |
+| `list_issues` | Full page of 35 under 30 KB | [Implemented], checked by `IssueMapperTest` |
+| `get_repository` | Worst case under 4 KB | [Implemented], checked by `RepositoryDetailMapperTest` |
+| `get_issue` | Not bounded by the server: `body` is passed on whole | [ASSUMPTION] GitHub caps an issue body at 65,536 characters. [TBD] Whether to truncate. |
+
+**Error contract [Verified].** A failure is a successful JSON-RPC response with `isError: true`. Its text is `Error invoking method: <javaMethod>\r\n<message>`, or the framework's schema-validation text. The messages are the fixed strings of §8 and §13.2. There is no machine-readable error code, so a client can only match text. **[TBD]** A stable error code per condition (ARCH-09).
+
+**Semantics.** All tools are read-only and idempotent (§8.3). The same call can still return different data later, because GitHub data changes. Pages are not snapshots: an item can be repeated or skipped between pages.
+
+**Compatibility policy.**
+- **[Implemented]** Any change to what clients see in `tools/list` fails `ToolSnapshotTest`. A story that changes a tool on purpose replaces the snapshot and records the change in its SDD.
+- **[Proposed]** These changes are **breaking**:
+  - removing or renaming a tool, a parameter or a result field;
+  - changing a type or a default;
+  - making an optional parameter required;
+  - tightening validation;
+  - changing a result's meaning.
+- **[Proposed]** These changes are **additive**:
+  - a new tool;
+  - a new optional parameter;
+  - a new result field;
+  - looser validation.
+- Precedent: TASK-002 made a breaking change (it removed `owner` from `list_repositories`) and documented it in `README.md`.
+- **[TBD]** Versioning: the server reports `0.0.1` in `initialize`, and that version is not changed by tool changes. A semantic-versioning rule (major version for a breaking change) and a deprecation period are not decided.
+
+---
+
 ---
 
 ## 9. GitHub API integration
@@ -559,6 +603,35 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
 | Conditional requests (ETag) | Not implemented |
 | Rate-limit detection | Implemented: see section 13 and [sequence-diagrams.md §4](architecture/sequence-diagrams.md#4-rate-limit-decision-githubapiclient) |
 | URL encoding | Not applied. Input checks limit values to safe characters, which stops path and query injection for the current tools. `list_repositories` puts only allow-listed values and validated integers in the URL. |
+
+### 9.1 Quota, retry budget and latency
+
+**GitHub quota.**
+- **[ASSUMPTION]** The primary REST limit for a personal access token is 5,000 requests per hour, or 15,000 for an Enterprise Cloud organisation. Secondary limits (concurrency, requests per minute, content creation) are not published as fixed numbers.
+- Each tool call costs exactly one request, plus up to two retries of a temporary failure. **[ASSUMPTION]** Retried 5xx responses count against the quota.
+- A model that calls tools in a loop can use up the hourly quota. **[TBD]** A per-session call budget.
+- The remaining quota (`X-RateLimit-Remaining`) is read only when deciding whether a failure is a rate limit. It is not reported on success. **[TBD]** Return or log it.
+
+**Rate limits [Implemented].** Rate limits are reported, never retried. The message carries a wait hint taken from `Retry-After` or `X-RateLimit-Reset` (§13.2). This keeps the server from making a limit worse, and leaves the decision to the client and the model.
+
+**Retry budget [Implemented].**
+- Retried: 502, 503 and 504, a refused connection, and a connect timeout.
+- Attempts: at most `max-attempts` (default 3).
+- Waits: jittered and capped; at most 1.5 s in total with the defaults (§7.3).
+
+**Worst-case time per call with the defaults [ASSUMPTION].** This assumes the JDK request timeout (20 s) runs from sending the request until the response headers arrive, separately from the connect timeout (10 s).
+
+| Path | Bound |
+|---|---|
+| Connection keeps failing | 3 × 10 s + 1.5 s ≈ **31.5 s** |
+| GitHub answers 502–504 just inside each timeout | 3 × (10 s + 20 s) + 1.5 s ≈ **91.5 s** (theoretical) |
+| Read timeout | Not retried: ≤ 30 s |
+
+**[TBD]** The MCP client's own tool-call timeout. If it is shorter than these bounds, the client gives up while the server keeps working (§13.4, F14).
+
+**Concurrency.** `SYNC` mode with blocking I/O. Requests sent without waiting for replies can lose replies (L20), so clients should send one call at a time. **[ASSUMPTION]** Spring AI 2.0.0 handles one STDIO request at a time in `SYNC` mode.
+
+---
 
 ---
 
@@ -589,6 +662,50 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
 4. **[Verified] Error text includes Java internals.** Tool errors reach the client prefixed with `Error invoking method: <javaMethodName>` and a Windows line ending (`\r\n`). This leaks implementation names. It does not leak secrets.
 5. **Input checks** with fixed character sets protect the endpoint paths from traversal and query injection. **[Verified]** The framework schema check also rejects wrong types and missing required arguments before project code runs.
 6. **Transport security:** HTTPS to GitHub through the JDK's default trust store. STDIO is local to the machine, so no network listener is exposed.
+
+### 10.4 Token lifecycle and secret handling
+
+| Stage | Current handling | Gap |
+|---|---|---|
+| Supply | Environment variable `GITHUB_TOKEN`, passed on by the MCP client (`.mcp.json` refers to `${GITHUB_TOKEN}`, so the file holds no secret) | [TBD] An OS secret store (Windows Credential Manager, macOS Keychain) instead of a shell profile |
+| Validation | Must not be blank at startup (§7.2). Its validity is checked only by the first call (401). | [TBD] Optional startup call to `GET /user`, which costs one request per start |
+| In memory | A `String` in `GitHubProperties` for the life of the process; it cannot be cleared | [Limitation] Visible in a heap dump. [ASSUMPTION] Also readable from the process environment by the same OS user. |
+| In transit | HTTPS only (base URL `@Pattern`, ARCH-25); JDK default trust store; sent only to `github.api.base-url` | [TBD] Corporate proxy and custom CA. [ASSUMPTION] The JDK `HttpClient` uses no proxy unless one is configured; none is. |
+| In output | Never in results, errors or project logs; tested with the stub token (T-SEC-01, T-SEC-02, T-CFG-05) | [ASSUMPTION] Spring Boot does not log bound property values at INFO. The JDK property `jdk.httpclient.HttpClient.log=headers` would log the `Authorization` header, so it must never be set in production. |
+| Rotation and expiry | Read once at startup. An expired or revoked token gives `GitHub authentication failed. Check your token.`; a restart picks up a new token. | [TBD] A rotation procedure and expiry reminders for fine-grained PATs |
+| Leak response | — | [TBD] Runbook: revoke the token on GitHub, rotate, check the GitHub security log |
+
+### 10.5 Token permissions per tool [ASSUMPTION]
+
+The permissions below follow GitHub's documentation. They were verified only with the author's token (A6).
+
+| Tool | Fine-grained PAT (read-only) | Classic PAT | Notes |
+|---|---|---|---|
+| `list_repositories` | Metadata | none for public; `repo` for private | Needs a **user** token (§10.1) |
+| `get_repository` | Metadata | as above | A repository the token cannot see gives 404 (`GitHub resource not found.`), not 403 |
+| `list_issues`, `get_issue` | Issues, Metadata | as above | Same 404 behaviour |
+
+- Organisations that enforce SAML SSO need the token to be authorised for the organisation; otherwise GitHub answers 403. **[TBD]** A distinct message for this case.
+- **[TBD]** GitHub Enterprise Server: `base-url` can be changed (for example `https://ghes.example/api/v3`), but this is untested.
+
+### 10.6 Threat model (STRIDE summary)
+
+Trust boundaries:
+- **MCP client ↔ server:** STDIO on the same machine, same OS user.
+- **Server ↔ GitHub:** HTTPS.
+- **GitHub content ↔ model:** text written by third parties.
+
+| Threat | Example | Mitigation | Residual risk |
+|---|---|---|---|
+| Spoofing | Another local process starts the JAR | Uses that process's own token; nothing listens on the network | Low: same-user trust is assumed |
+| Tampering (prompt injection) | An issue body tells the model to fetch or leak other data | Allow-listed fields; descriptions name the untrusted fields; all tools read-only | Medium: text reaches the model unchanged (L14) |
+| Repudiation | Who read which private repository? | GitHub's own audit and security log for the token | [TBD] No local audit log (ARCH-22) |
+| Information disclosure | Private repository data sent to the model provider | Intended under AD-01; token scopes limit reach (§10.5) | [TBD] Data-classification rule for which repositories may be read through AI clients |
+| Information disclosure | Token leak | §10.4 | Low in code; depends on how the operator stores the token |
+| Denial of service | A model loop uses up the quota | Rate limits reported, not retried; page size capped | [TBD] Per-session budget (§9.1) |
+| Elevation of privilege | Using the server to write to GitHub | No write tool; HTTP `GET` only; read-only token recommended | A future write tool (`create_issue`) needs its own design and approval |
+
+---
 
 ---
 
@@ -622,6 +739,31 @@ Other configuration:
 
 ### 11.1 [Verified] Logging and the STDIO channel
 Spring AI 2.0.0 does **not** move console output away from stdout in STDIO mode, and Spring Boot's own console appender has no output-target setting. `logback-spring.xml` (TASK-004) therefore sends console logging to stderr. **[Verified]** with the built JAR: every stdout line is JSON-RPC; log lines are on stderr and in the log file. `StdioProtocolChannelTest` checks this on every build by running the server as a separate process (§14.1).
+
+### 11.2 Observability
+
+**Current state [Implemented].**
+- **Logs:** framework logs only, INFO and above, to stderr and to the file of §11. The file uses Spring Boot's rolling appender (**[ASSUMPTION]** defaults: 10 MB per file, 7 days kept). Schema-validation failures are logged at WARN.
+- **Not present:**
+  - log lines from project code;
+  - metrics;
+  - traces;
+  - request or correlation IDs;
+  - an audit trail;
+  - a health check (none is possible over STDIO without a request).
+- **Diagnosing a failure today:** read the tool-result message (§13.2), then the log file for framework errors.
+
+**Target design [Proposed, ARCH-22; needs an approved design before any logger is added].**
+
+| Signal | Content | Destination | Rule |
+|---|---|---|---|
+| Tool-call event | Tool name, outcome (ok, validation error, GitHub status), attempts, duration in ms, items returned | Log file at INFO, stderr at WARN and above | Never the token; never untrusted text (titles, bodies). [TBD] Whether owner and repository names may be logged, since private repository names can be sensitive. |
+| Retry event | Attempt number, status or exception class, wait in ms | Log file at DEBUG | |
+| Quota | `X-RateLimit-Remaining` and reset time on every response | Log file at DEBUG | Early warning before a rate limit |
+| Correlation | MCP request id on every line | MDC | [TBD] Whether Spring AI exposes the JSON-RPC id to tool code |
+| Metrics | Calls, errors by kind, latency, retries | [TBD] Micrometer is not used; with no web server there is no endpoint to scrape | |
+
+---
 
 ---
 
@@ -680,6 +822,33 @@ Consequences:
 - **GitHub's own error message is thrown away.** The `message` and `documentation_url` fields in GitHub's error body are not included, so useful detail is lost. For example, GitHub explains a 403 caused by a fine-grained token missing a permission.
 - **Timeouts** show up as the generic "Unable to communicate" message. `HttpTimeoutException` is not told apart from other I/O failures.
 - **Response parsing (TASK-002):** `RepositoryMapper` throws `IllegalStateException("Unexpected response from GitHub API.")` if a 200 body is not a JSON array of objects. The same applies to `get_repository` (a JSON object, TASK-008) and the issue tools (`IssueMapper`, TASK-007). The parser's own message, which can quote the body, is not passed on.
+
+### 13.4 Failure-mode analysis
+
+"Message" refers to §13.2. "Verified" means observed at runtime or exercised by a test against a stub server.
+
+| # | Failure | Detection | Behaviour | Client sees | Recovery |
+|---|---|---|---|---|---|
+| F1 | `GITHUB_TOKEN` missing or blank | Startup validation | Exit code 1 before STDIO starts [Verified] | Server fails to start | Set the token |
+| F2 | Token invalid, expired or revoked | HTTP 401 | No retry [Verified, stub] | Authentication message | Rotate the token and restart (§10.4) |
+| F3 | Token lacks permission or SSO authorisation | HTTP 403 without rate-limit signals, or 404 for an invisible repository | No retry | Forbidden or not-found message | Fix the scopes (§10.5) |
+| F4 | Primary or secondary rate limit | 403 or 429 with rate-limit signals | No retry; wait hint [Verified, stub] | Rate-limit message with the time to wait | Wait |
+| F5 | GitHub 502, 503 or 504 | Status | Retried up to `max-attempts` [Verified, stub] | `HTTP status: 50x` if every attempt fails | Retry later |
+| F6 | GitHub 500 or another unexpected status | Status | No retry | `HTTP status: <code>` | Retry later |
+| F7 | Connection refused or connect timeout | `ConnectException`, `HttpConnectTimeoutException` | Retried [Verified, stub] | `Unable to communicate with GitHub API.` | Check the network |
+| F8 | DNS or TLS failure | `IOException` | **[ASSUMPTION]** Not retried unless the JDK reports it as `ConnectException` | `Unable to communicate…` | Check DNS, proxy and CA (§10.4) |
+| F9 | Read timeout | `HttpTimeoutException` | No retry [Verified, stub] | `Unable to communicate…` | Retry later |
+| F10 | Repository renamed (301) | Status | Not followed | `HTTP status: 301` | Use the new name (ARCH-14) |
+| F11 | 200 with an unexpected body | Mapper | No retry; the body is not quoted | `Unexpected response from GitHub API.` | Report it |
+| F12 | Very large response | — | The body is read whole into memory (`BodyHandlers.ofString`) with no size cap | Normal result, or `OutOfMemoryError` in an extreme case | [TBD] Body size cap. **[ASSUMPTION]** Bounded in practice by `per_page` ≤ 35 and GitHub's field limits. |
+| F13 | Several calls in flight | — | Replies lost (L20) [Verified] | The client waits for a reply that never comes | Send one call at a time |
+| F14 | Client cancels or times out | — | **[TBD]** Cancellation not handled; the call runs to completion | Nothing more | — |
+| F15 | Log directory not writable | Logback | **[ASSUMPTION]** Logback reports the error on stderr and the server keeps running without a file log | Nothing | Set `GITHUB_MCP_LOG_DIR` |
+| F16 | Client closes stdin | Transport | **[ASSUMPTION]** The process ends | — | — |
+| F17 | Interrupt during a retry wait | `InterruptedException` | Interrupt flag kept [Verified, test] | `GitHub API request interrupted.` | — |
+| F18 | JVM out of memory | JVM | **[TBD]** No `-Xmx` is set in `.mcp.json`, so the JVM default applies | Server process ends | Restart through the client |
+
+---
 
 ---
 
@@ -774,6 +943,35 @@ Open limitations only; a resolved limitation is removed (its number is not reuse
 Future work is listed only in the [architecture review roadmap](architecture-review.md#6-recommended-roadmap), with the limitation each item addresses.
 
 ---
+
+## 17. Design trade-offs
+
+| Area | Chosen | Alternatives considered | Why | Cost accepted |
+|---|---|---|---|---|
+| Transport | STDIO, one process per client | Streamable HTTP or SSE | No network listener; client-managed lifecycle; one token per user | No sharing or central control (L5, ARCH-20) |
+| Execution | `SYNC`, blocking JDK `HttpClient` | `ASYNC` with Reactor | Simple code and stack traces; one user | No parallel calls (L3, L20) |
+| HTTP client | JDK `java.net.http` | Spring `RestClient`, a GitHub SDK such as hub4j | No extra dependency; full control of headers and status mapping | Mapping and retry written by hand |
+| JSON | Jackson 3 tree with an allow-list | Data binding to classes; passing raw JSON through | Unknown GitHub fields cannot leak; tolerant of missing fields | Each field mapped by hand |
+| Page size | Maximum 35; reject larger values | Clamp silently; maximum 100 | The client knows exactly what it received; a full page under 100 KB (D-01) | More calls for large lists |
+| Retries | Only 502–504 and connection failures | Also rate limits and 500 | Never makes a rate limit worse; 500 is usually not temporary | The user waits and asks again |
+| Caching | None | ETag / `If-None-Match` | Always-current data; no stale results; simple | Repeated reads cost quota (L4) |
+| Errors | JDK unchecked exceptions; fixed messages | A typed `GitHubApiException` with codes | Small code; no input echoed in messages | No machine-readable codes (ARCH-09) |
+| Code layout | Package by feature with enforced rules | Package by layer | Features change independently; rules tested | Some duplication across features (ARCH-10) |
+| Identity | One token per process | OAuth per user | No auth server; works with a PAT | Token handling is the operator's job (§10.4) |
+| Result format | JSON text content | `structuredContent` with `outputSchema` | Works with every MCP client | Clients cannot validate results (§8.5) |
+
+## 18. Non-functional requirements
+
+| Attribute | Requirement | Status |
+|---|---|---|
+| Platform | Java 21; Windows (author, verified) and Linux (CI tests) | [Implemented] |
+| Startup | Fails fast on invalid configuration | [Verified] |
+| Latency | One GitHub request per call; worst case §9.1 | [TBD] p95 target |
+| Result size | Bounds of §8.5 | [Implemented], except `get_issue` |
+| Availability | Local process managed by the client; no SLO | [TBD] Not applicable unless deployed remotely |
+| Security | Read-only; token never output; HTTPS only | [Implemented] (§10) |
+| Supply chain | Dependencies from Spring Boot and Spring AI BOMs | [TBD] Dependency vulnerability scanning in CI and an SBOM |
+| Data protection | Private data reaches the model under AD-01 | [TBD] Data-classification policy (§10.6) |
 
 ## Appendix A: Assumptions and open questions
 
