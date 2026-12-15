@@ -13,18 +13,19 @@ flowchart LR
     end
 
     subgraph App["com.aditya.github.mcp"]
-        Main["GithubMcpServerApplication<br/>@SpringBootApplication<br/>@ConfigurationPropertiesScan"]
-        subgraph Tools["tools"]
-            RT["RepositoryTools<br/>@Component"]
+        Main["GitHubMcpServerApplication<br/>@SpringBootApplication<br/>@ConfigurationPropertiesScan"]
+        subgraph Issue["issue (TASK-005)"]
+            IT["IssueTools<br/>@Component"]
         end
-        subgraph Config["config"]
+        subgraph Config["github (was config)"]
             Client["GitHubApiClient<br/>@Component"]
             Props["GitHubProperties<br/>@ConfigurationProperties github.api"]
             Resp["GitHubResponse<br/>record"]
         end
-        subgraph Repo["repository (TASK-002)"]
+        subgraph Repo["repository"]
+            RT["RepositoryTools<br/>@Component"]
             Mapper["RepositoryMapper<br/>plain class, not a bean"]
-            RepoTypes["RepositoryVisibility, RepositorySummary,<br/>RepositoryPage"]
+            RepoTypes["RepositoryVisibility, RepositorySummary,<br/>RepositoryPage (package-private)"]
         end
         subgraph Pag["pagination (TASK-002)"]
             PagTypes["PageRequest, PageInfo, LinkHeader"]
@@ -37,9 +38,12 @@ flowchart LR
 
     Main -->|bootstraps| Framework
     Scanner -->|"finds @McpTool methods"| RT
+    Scanner -->|"finds @McpTool methods"| IT
     McpServer -->|"checks arguments"| Validator
     McpServer -->|"invokes tools, exceptions become isError results"| RT
     RT -->|constructor injection| Client
+    McpServer -->|"invokes tools"| IT
+    IT -->|constructor injection| Client
     RT -->|"creates (field), list_repositories only"| Mapper
     RT -->|"parses input, reads hasNextPage"| PagTypes
     RT -->|uses| RepoTypes
@@ -54,7 +58,7 @@ flowchart LR
 
 Only `list_repositories` uses the `repository` and `pagination` packages. The other three tools call `GitHubApiClient.get` and return GitHub's body unchanged.
 
-**[Verified]** The framework checks tool arguments against the generated JSON schema before calling `RepositoryTools`. It also turns exceptions thrown by the tools into tool results with `isError: true` (SDD §13.1). The tool input validator's WARN log lines are written to stdout (SDD §11.1).
+**[Verified]** The framework checks tool arguments against the generated JSON schema before calling `RepositoryTools` or `IssueTools`. It also turns exceptions thrown by the tools into tool results with `isError: true` (SDD §13.1). The tool input validator's WARN log lines go to stderr and the log file (TASK-004, SDD §11.1).
 
 ## 2. Class diagram
 
@@ -62,7 +66,7 @@ Only members that exist in the source are shown.
 
 ```mermaid
 classDiagram
-    class GithubMcpServerApplication {
+    class GitHubMcpServerApplication {
         +main(args)$ void
     }
 
@@ -72,6 +76,11 @@ classDiagram
         +RepositoryTools(GitHubApiClient)
         +listRepositories(String visibility, Integer page, Integer perPage) String
         +getRepository(String owner, String repo) String
+    }
+
+    class IssueTools {
+        -GitHubApiClient gitHubApiClient
+        +IssueTools(GitHubApiClient)
         +listIssues(String owner, String repo, String state) String
         +getIssue(String owner, String repo, int issueNumber) String
     }
@@ -166,6 +175,7 @@ classDiagram
     }
 
     RepositoryTools --> GitHubApiClient : uses
+    IssueTools --> GitHubApiClient : uses
     RepositoryTools --> RepositoryMapper : creates and uses
     RepositoryTools ..> RepositoryVisibility
     RepositoryTools ..> PageRequest
@@ -185,15 +195,23 @@ classDiagram
 
 ```mermaid
 flowchart LR
-    tools["package tools"] --> config["package config"]
-    tools --> repository["package repository"]
-    tools --> pagination["package pagination"]
+    subgraph Features["feature packages"]
+        repository["package repository"]
+        issue["package issue"]
+    end
+    subgraph Shared["shared packages"]
+        github["package github"]
+        pagination["package pagination"]
+    end
+    repository --> github
     repository --> pagination
+    issue --> github
     repository --> jackson["tools.jackson (Jackson 3)"]
-    pagination --> jdk
-    config --> jdk["java.net.http"]
-    tools --> springai["org.springframework.ai.mcp.annotation"]
-    config --> springboot["org.springframework.boot / stereotype"]
+    repository --> springai["org.springframework.ai.mcp.annotation"]
+    issue --> springai
+    pagination --> jdk["java.net.http"]
+    github --> jdk
+    github --> springboot["org.springframework.boot / stereotype"]
 ```
 
-Dependencies point one way: `tools` depends on `config`, `repository` and `pagination`; `repository` depends on `pagination`; `pagination` depends only on the JDK (`HttpHeaders`). There are no cycles. **[Implemented]**, checked by reading the imports in TASK-002 (feature SDD AC-19).
+**[Implemented] Package by feature (TASK-005).** A feature package (`repository`, `issue`) may use `github` and `pagination`, never another feature package. `github` and `pagination` use no other project package. There are no cycles. Checked on every build by `PackageDependencyTest` (TASK-005 T-ARCH-01), which also fails on an unknown package, so a new feature must add itself to the rules.

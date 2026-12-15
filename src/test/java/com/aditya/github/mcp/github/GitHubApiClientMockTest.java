@@ -1,5 +1,5 @@
 
-package com.aditya.github.mcp.config;
+package com.aditya.github.mcp.github;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;

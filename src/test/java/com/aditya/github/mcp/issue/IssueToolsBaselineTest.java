@@ -1,4 +1,4 @@
-package com.aditya.github.mcp.tools;
+package com.aditya.github.mcp.issue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import com.aditya.github.mcp.config.GitHubApiClient;
+import com.aditya.github.mcp.github.GitHubApiClient;
 
 /**
  * Baseline regression tests (TASK-002, implementation plan step 1A).
@@ -35,7 +35,7 @@ import com.aditya.github.mcp.config.GitHubApiClient;
  *
  * <p>{@code list_repositories} is not covered here: TASK-002 replaces it on purpose.
  */
-class RepositoryToolsBaselineTest {
+class IssueToolsBaselineTest {
 
     private static final String RESPONSE = "{\"marker\":\"baseline\"}";
 
@@ -50,13 +50,13 @@ class RepositoryToolsBaselineTest {
     private static final String MSG_ISSUE_NUMBER = "Issue number must be positive";
 
     private GitHubApiClient client;
-    private RepositoryTools tools;
+    private IssueTools tools;
 
     @BeforeEach
     void setUp() {
         client = mock(GitHubApiClient.class);
         when(client.get(anyString())).thenReturn(RESPONSE);
-        tools = new RepositoryTools(client);
+        tools = new IssueTools(client);
     }
 
     private void assertSingleCall(String expectedEndpoint) {
@@ -222,120 +222,6 @@ class RepositoryToolsBaselineTest {
                     () -> tools.listIssues("o", "r", null));
 
             assertSame(failure, thrown);
-        }
-    }
-
-    // =========================================================
-    // get_repository
-    // =========================================================
-
-    @Nested
-    @DisplayName("get_repository baseline")
-    class GetRepository {
-
-        @Test
-        @DisplayName("B-GR-01 endpoint /repos/{owner}/{repo}, response passed through")
-        void endpointAndPassThrough() {
-            String result = tools.getRepository("o", "r");
-
-            assertEquals(RESPONSE, result);
-            assertSingleCall("/repos/o/r");
-        }
-
-        @Test
-        @DisplayName("B-GR-02 owner and repo are trimmed")
-        void ownerAndRepoTrimmed() {
-            tools.getRepository(" o ", " r ");
-
-            assertSingleCall("/repos/o/r");
-        }
-
-        @ParameterizedTest
-        @NullAndEmptySource
-        @ValueSource(strings = {"   "})
-        @DisplayName("B-GR-03a missing owner is rejected")
-        void missingOwnerRejected(String owner) {
-            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                    () -> tools.getRepository(owner, "r"));
-
-            assertEquals(MSG_REQUIRED, ex.getMessage());
-            verifyNoInteractions(client);
-        }
-
-        @ParameterizedTest
-        @NullAndEmptySource
-        @ValueSource(strings = {"   "})
-        @DisplayName("B-GR-03b missing repo is rejected")
-        void missingRepoRejected(String repo) {
-            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                    () -> tools.getRepository("o", repo));
-
-            assertEquals(MSG_REQUIRED, ex.getMessage());
-            verifyNoInteractions(client);
-        }
-
-        @ParameterizedTest
-        @CsvSource({
-            "a/b, r",
-            "o, r?x",
-            "o, ../x"
-        })
-        @DisplayName("B-GR-04a owner or repo with disallowed characters is rejected")
-        void disallowedCharactersRejected(String owner, String repo) {
-            IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-                    () -> tools.getRepository(owner, repo));
-
-            assertEquals(MSG_INVALID, ex.getMessage());
-            verifyNoInteractions(client);
-        }
-
-        @Test
-        @DisplayName("B-GR-04b owner of 40 characters and repo of 101 characters are rejected")
-        void tooLongRejected() {
-            assertEquals(MSG_INVALID, assertThrows(IllegalArgumentException.class,
-                    () -> tools.getRepository(OWNER_40, "r")).getMessage());
-            assertEquals(MSG_INVALID, assertThrows(IllegalArgumentException.class,
-                    () -> tools.getRepository("o", REPO_101)).getMessage());
-            verifyNoInteractions(client);
-        }
-
-        @Test
-        @DisplayName("B-GR-05 boundary lengths and allowed repo characters are accepted")
-        void boundariesAccepted() {
-            tools.getRepository(OWNER_39, REPO_100);
-            tools.getRepository("o", "my.repo_name-1");
-
-            verify(client).get("/repos/" + OWNER_39 + "/" + REPO_100);
-            verify(client).get("/repos/o/my.repo_name-1");
-            verifyNoMoreInteractions(client);
-        }
-
-        @Test
-        @DisplayName("B-GR-06 owner '-bad-' is accepted (pins current behaviour, ARCH-10)")
-        void lenientOwnerRuleAccepted() {
-            tools.getRepository("-bad-", "r");
-
-            assertSingleCall("/repos/-bad-/r");
-        }
-
-        @Test
-        @DisplayName("B-GR-07 client exceptions propagate unchanged")
-        void clientExceptionPropagates() {
-            IllegalArgumentException failure = new IllegalArgumentException("GitHub resource not found.");
-            when(client.get(anyString())).thenThrow(failure);
-
-            IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class,
-                    () -> tools.getRepository("o", "r"));
-
-            assertSame(failure, thrown);
-        }
-
-        @Test
-        @DisplayName("B-GR-08 repo '..' is accepted (pins current behaviour; dot-only names, see plan step 1A)")
-        void dotOnlyRepoAccepted() {
-            tools.getRepository("o", "..");
-
-            assertSingleCall("/repos/o/..");
         }
     }
 
