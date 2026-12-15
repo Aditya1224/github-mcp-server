@@ -19,9 +19,10 @@ Update existing SDD documentation without unnecessarily redesigning or changing 
 
 Analyse the following where relevant:
 
-- Existing `sdd/SDD.md`
-- Existing `sdd/architecture-review.md`
-- Architecture diagrams under `sdd/architecture/`
+- `specs/standards/SDD-DOCUMENTATION-STANDARD.md` (mandatory, read first: templates and rules)
+- Existing `specs/architecture/SDD.md`
+- Existing `specs/reviews/architecture-review.md`
+- Architecture diagrams under `specs/architecture/diagrams/` and ADRs under `specs/architecture/adr/`
 - Actual Java source code
 - Maven configuration
 - Application configuration
@@ -30,21 +31,23 @@ Analyse the following where relevant:
 
 ## 4. EXECUTION WORKFLOW
 
-1. Inspect the existing SDD.
-2. Inspect the relevant source implementation.
-3. Read architecture review findings when available.
-4. Compare documentation with actual implementation.
-5. Identify missing, incorrect or outdated information.
-6. Classify information as:
+1. Read the SDD documentation standard and follow `.claude/rules/sdd-workflow.md` §11. If the standard is missing, stop and tell the user.
+2. Inspect the existing SDD.
+3. Inspect the relevant source implementation.
+4. Read architecture review findings when available.
+5. Compare documentation with actual implementation.
+6. Identify missing, incorrect or outdated information.
+7. Classify information as:
    - Implemented behavior
    - Source-code observation
    - Runtime-verified behavior
    - Known limitation
    - Proposed improvement
-7. Update only the relevant documentation sections.
-8. Validate technical accuracy.
-9. Validate Mermaid diagrams.
-10. Provide a summary of documentation changes.
+8. Update only the relevant documentation sections, keeping every mandatory heading of the template.
+9. Validate technical accuracy.
+10. Validate Mermaid diagrams.
+11. Run the compliance checklist of the standard §14 and report every failed or incomplete check.
+12. Provide a summary of documentation changes.
 
 ## 5. DOCUMENTATION RULES
 
@@ -59,7 +62,7 @@ Analyse the following where relevant:
 
 ## 6. PROJECT PROTECTION
 
-- Modify only files under `sdd/` for documentation-only tasks.
+- Modify only files under `specs/` for documentation-only tasks.
 - Never modify Java source files.
 - Never modify `pom.xml`.
 - Never modify `application.yml`.

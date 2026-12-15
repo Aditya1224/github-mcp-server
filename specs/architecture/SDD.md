@@ -352,7 +352,7 @@ github-mcp-server/
 ├── mvnw, mvnw.cmd, .mvn/wrapper/
 ├── .github/workflows/ci.yml          # CI: ./mvnw test on pull requests (TASK-003)
 ├── .mcp.json                         # Claude Code registration, relative JAR path
-├── sdd/                              # this documentation
+├── specs/                            # this documentation (SDD standard, ADRs, diagrams, feature SDDs, review)
 ├── src/main/java/com/aditya/github/mcp/
 │   ├── GitHubMcpServerApplication.java
 │   ├── github/                       # shared GitHub infrastructure (was config/, TASK-005)

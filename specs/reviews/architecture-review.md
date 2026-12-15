@@ -22,6 +22,7 @@ This document is the only place where a finding's status is written (`.claude/ru
 | 4 | 2026-12-15 | TASK-009: one current status per finding; resolved findings reduced to one row each (§4.2); the roadmap lists open work only; "Differences from SDD.md" removed (all rows were incorporated into SDD v1.1). Full earlier text is in git history. |
 | 5 | 2026-12-15 | TASK-010: enterprise review of the SDD; 4 new findings (ARCH-26 to ARCH-29); roadmap rows for its [TBD] items. |
 | 6 | 2026-12-16 | TASK-011: one ID per weakness. SDD limitations that duplicated findings were retired (SDD Appendix B.2); new finding ARCH-30 for the verified lost-replies defect; ARCH-10 now records the dot-only repository names; roadmap rows for the governance follow-ups. |
+| 7 | 2026-12-16 | TASK-012: documents moved from `sdd/` to `specs/`; SDD section references renumbered to the System SDD v4.0; decisions now ADR-001 and ADR-002 (formerly AD-01, AD-02); new finding ARCH-31. |
 
 ### Status markers
 
@@ -48,8 +49,8 @@ The three serious MCP-level problems of revision 1 (log lines on stdout, tools a
 | High | 0 | — |
 | Medium | 3 | ARCH-09, ARCH-10, ARCH-11 |
 | Low | 10 | ARCH-12 to ARCH-16, ARCH-22, ARCH-26 to ARCH-28, ARCH-30 |
-| Informational | 3 | ARCH-18, ARCH-20, ARCH-29 |
-| **Open total** | **16** | Resolved: 14 (§4.2) |
+| Informational | 4 | ARCH-18, ARCH-20, ARCH-29, ARCH-31 |
+| **Open total** | **17** | Resolved: 14 (§4.2) |
 
 ### 1.2 Open findings index
 
@@ -71,6 +72,7 @@ The three serious MCP-level problems of revision 1 (log lines on stdout, tools a
 | ARCH-28 | A call cancelled by the client keeps running | Low | Framework, `GitHubApiClient` | P3 | OPEN |
 | ARCH-29 | No versioning or deprecation rule for tool changes | Informational | Tool contract | P3 | OPEN |
 | ARCH-30 | Replies lost when several calls are in flight | Low | STDIO transport (mcp-core 2.0.0) | P3 | OPEN |
+| ARCH-31 | SDD template compliance is enforced only by instructions | Informational | Documentation process | P3 | OPEN |
 
 **Priority key.** P1: fix in the next iteration. P2: plan soon. P3: backlog.
 
@@ -398,6 +400,12 @@ After ARCH-01 has moved console output off stdout, add SLF4J logging in `GitHubA
 
 **Evidence:** **[Verified]** With several `tools/call` requests sent without waiting for each reply, only one reply arrived and the server logged `RuntimeException: Failed to enqueue message` (`StdioServerTransportProvider`, mcp-core 2.0.0); SDD §12.2 F13. **Impact:** a client that sends parallel tool calls may wait forever for the missing replies. Claude Code sends one call at a time, so the usual client is not affected. **Recommendation** *(investigation)*: find out whether the cause is the probe's client pattern, mcp-core 2.0.0 or configuration (SDD A12); fix it or document the one-call-at-a-time rule as a contract.
 
+### ARCH-31: SDD template compliance is enforced only by instructions
+
+**Status: OPEN.** First reported in revision 7 (TASK-012). Informational · Documentation process · P3.
+
+**Evidence:** **[Implemented]** The templates are defined once, in `specs/standards/SDD-DOCUMENTATION-STANDARD.md`, and `.claude/rules/sdd-workflow.md` §11 makes Claude Code read and apply them. Nothing checks the result automatically: CI runs only `./mvnw -B test`. **Impact:** a Feature SDD with a missing or renamed mandatory heading, or a broken link, is found only by review. **Recommendation** *(CI, needs approval)*: a CI step that lists the headings of every `specs/features/TASK-NNN/design.md` from TASK-012 on and of `specs/architecture/SDD.md` against the templates, and checks relative links and anchors.
+
 ---
 
 ### 4.2 Resolved findings
@@ -453,6 +461,7 @@ The only list of future work (`.claude/rules/sdd-workflow.md` §9). Every item n
 | 7 | ARCH-26, ARCH-29: output schemas, error codes (with ARCH-09), versioning and deprecation rule | Source, configuration, process | M |
 | 8 | ARCH-27, ARCH-28: body-size cap, `get_issue` body decision, cancellation | Investigation, source | S |
 | 9 | ARCH-30: find out whether the lost replies come from the client pattern, mcp-core 2.0.0 or configuration; fix or document | Investigation | S |
+| 10 | ARCH-31: CI check of SDD headings, links and anchors | CI | S |
 
 **Not tied to a finding** (kept here so the roadmap is the only list of future work):
 

@@ -1,12 +1,12 @@
 # Feature: Wiki management
 
-Feature overview. Each task of this feature has its own folder `TASK-nnn/` with one `SDD.md`, created from `sdd/templates/task-sdd-template.md` (folders up to TASK-011 also hold `implementation-plan.md` and `traceability.md`). A task edits only its own folder while in progress (see `.claude/rules/sdd-workflow.md` §7).
+Feature overview. Each task of this feature has its own Feature SDD `specs/features/TASK-NNN/design.md`, written to the [SDD documentation standard](../../standards/SDD-DOCUMENTATION-STANDARD.md) (legacy tasks up to TASK-011 also have `implementation-plan.md` and `traceability.md`). A task edits only its own folder while in progress (see `.claude/rules/sdd-workflow.md` §7).
 
 | Item | Value |
 |---|---|
 | Origin | [Issue #1](https://github.com/Aditya1224/github-mcp-server/issues/1), TASK-001 §2 and §3: `list_wiki_pages`, `read_wiki_page` |
 | MCP tools | `list_wiki_pages`, `read_wiki_page` (neither implemented) |
-| Stories | The `TASK-*` folders in this directory |
+| Stories | The Feature SDDs under `../TASK-*/` that name this feature |
 | Related | [SDD.md](../../architecture/SDD.md) · [Architecture decisions](../../architecture/SDD.md#17-architecture-decisions) |
 
 ## 1. Origin requirements and current state

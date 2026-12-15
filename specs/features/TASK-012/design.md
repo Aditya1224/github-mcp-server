@@ -149,6 +149,8 @@ No effect on the token, input handling or results. The standard and rules state 
 | 2026-12-16 | 3 | System SDD section references renumbered in the review, three diagrams and three overviews (task-SDD references left unchanged); 1 anchor link remapped | see step 4 row | Link check (59 files, 231 relative links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
 | 2026-12-16 | 3 | Commit of step 3 | `114dfd5` | — | — |
 | 2026-12-16 | 4 | Note, metadata block and section map (generated from each document's own headings) added to the ten legacy `design.md`; status and PRs taken from GitHub and `git log` (all ten merged into `develop`); standard §11.1 wording aligned (legacy marker in Document Type, not Status) | see step 5 row | `git diff --numstat`: 41 lines added, 0 removed per file; link check (278 links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
+| 2026-12-16 | 4 | Commit of step 4 | `639bafe` | — | — |
+| 2026-12-16 | 5 | Enforcement: `sdd-workflow.md` rewritten for `specs/` with new §11 (triggers, Feature SDD and Main System SDD workflows, rules, failure handling), §8 and §9 point to the standard; `CLAUDE.md` (standard pointer, new log locations, Git and Maven without tokens, no repository-changing Git outside a plan); `testing-standards.md` (test IDs `TASK-NNN TC-nnn`, evidence in §13); agent §6 template outline replaced by pointers; three skills read the standard first (a duplicated list number introduced while editing two skills was found and renumbered before the test run). Paths: README, learning guide (Part 3 keeps the v3.0 numbering, mapped by SDD Appendix A), eight overview introductions, SDD package tree, `RepositoryTools.java` comment (C5). Standard §3.1 and §13 aligned with the approved "move only" for overviews (no metadata block). ARCH-31 added to the review and roadmap. | see step 6 row | Search for `sdd/` (only a dated review-history row remains); link check (288 links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
 
 ## 13. Verification Evidence
 Not documented — completed in step 6.
@@ -169,4 +171,4 @@ Not documented — completed in step 6.
 - [Main System SDD](../../architecture/SDD.md)
 - [TASK-011](../TASK-011/design.md) (the governance task this one builds on)
 - Process: `.claude/rules/sdd-workflow.md`
-- Follow-up: a CI check of SDD headings, proposed as a finding in the [architecture review](../../reviews/architecture-review.md)
+- Follow-up: a CI check of SDD headings, links and anchors: ARCH-31 in the [architecture review](../../reviews/architecture-review.md)

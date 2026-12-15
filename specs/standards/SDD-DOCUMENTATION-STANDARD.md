@@ -19,7 +19,7 @@ This standard is the **only** definition of how Software Design Documents (SDDs)
 
 ## 1. Purpose and authority
 
-- Every SDD, ADR and feature overview under `specs/` follows this standard.
+- Every SDD, ADR and feature overview under `specs/` follows this standard; the architecture review follows its own layout (§2.1).
 - Claude Code reads this file before it creates or updates any SDD (`.claude/rules/sdd-workflow.md` §11). If the file is missing or unreadable, SDD work stops; no other template is used.
 - A change to this standard is itself a task (Tier 3) with an issue, a branch and owner approval.
 
@@ -73,13 +73,13 @@ Tiers are defined in `.claude/rules/sdd-workflow.md` §3. A tier sets the **dept
 ## 3. Metadata
 
 ### 3.1 Metadata block
-Every SDD, ADR and feature overview begins with its title (`# …`) and this table, fields in this order:
+Every SDD, ADR and standard begins with its title (`# …`) and this table, fields in this order (feature overviews: §13):
 
 | Field | Content |
 |---|---|
 | Document Title | The document's name |
-| Document Type | `System SDD`, `Feature SDD`, `ADR`, `Feature overview` or `Standard` |
-| Document ID | `SDD-SYSTEM`, `SDD-TASK-NNN`, `ADR-NNN`, `OVERVIEW-<feature>`, `STD-<name>` |
+| Document Type | `System SDD`, `Feature SDD`, `ADR` or `Standard` |
+| Document ID | `SDD-SYSTEM`, `SDD-TASK-NNN`, `ADR-NNN`, `STD-<name>` |
 | Version | §3.3 |
 | Status | §5.1 |
 | Created Date | Date of the first version (`YYYY-MM-DD`) |
@@ -512,7 +512,7 @@ An ADR's decision is never edited after acceptance; a changed decision is a new 
 
 ## 13. Feature overview
 
-Location `specs/features/overviews/<feature>.md`. A short page per feature area: metadata block (§3.1), purpose, MCP tools, origin requirements and open items shared by the feature's tasks. It does not list the tasks by hand; Feature SDDs name their feature in §15.
+Location `specs/features/overviews/<feature>.md`. A short page per feature area, not an SDD: an item/value table (purpose, MCP tools, origin, related documents), then origin requirements and open items shared by the feature's tasks. It needs no metadata block, because it holds no design and no approvals. It does not list the tasks by hand; Feature SDDs name their feature in §15.
 
 ## 14. Compliance validation
 

@@ -1,6 +1,6 @@
 # Feature: Repository listing
 
-Feature overview. Each task of this feature has its own folder `TASK-nnn/` with one `SDD.md`, created from `sdd/templates/task-sdd-template.md` (folders up to TASK-011 also hold `implementation-plan.md` and `traceability.md`). A task edits only its own folder while in progress (see `.claude/rules/sdd-workflow.md` §7).
+Feature overview. Each task of this feature has its own Feature SDD `specs/features/TASK-NNN/design.md`, written to the [SDD documentation standard](../../standards/SDD-DOCUMENTATION-STANDARD.md) (legacy tasks up to TASK-011 also have `implementation-plan.md` and `traceability.md`). A task edits only its own folder while in progress (see `.claude/rules/sdd-workflow.md` §7).
 
 | Item | Value |
 |---|---|
@@ -11,7 +11,7 @@ Feature overview. Each task of this feature has its own folder `TASK-nnn/` with 
 
 ## Stories
 
-The `TASK-*` folders in this directory are the list of stories. This overview does not keep its own list, so that two stories never edit the same line here.
+The Feature SDDs under `../TASK-*/` that name this feature are the list of stories. This overview does not keep its own list, so that two stories never edit the same line here.
 
 ## Feature-wide open items
 

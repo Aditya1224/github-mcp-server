@@ -1,13 +1,13 @@
 # Learning Guide: How to Read, Check and Write a Software Design Document (SDD)
 
-This guide teaches the SDD method using a real example: our **GitHub MCP Server**, a Java 21, Spring Boot 4.1 and Spring AI 2.0 application. Every idea is shown on our own [`sdd/SDD.md`](../specs/architecture/SDD.md) (version 3.0), so you can open the real document next to this guide and follow along.
+This guide teaches the SDD method using a real example: our **GitHub MCP Server**, a Java 21, Spring Boot 4.1 and Spring AI 2.0 application. Every idea is shown on our own [`specs/architecture/SDD.md`](../specs/architecture/SDD.md) (the walkthrough follows version 3.0; Appendix A of the SDD maps it to 4.0), so you can open the real document next to this guide and follow along.
 
 **How to use this guide**
 - New to SDDs? Read parts 1 and 2, then skim part 3.
 - Reviewing an SDD? Go straight to the checklist in part 4.
 - Writing an SDD? Use part 3 as a template and part 4 as your final check.
 
-This guide explains the SDD; it does not replace it. If the two ever differ, `sdd/SDD.md` is correct.
+This guide explains the SDD; it does not replace it. If the two ever differ, `specs/architecture/SDD.md` is correct.
 
 ---
 
@@ -47,7 +47,7 @@ flowchart LR
     StorySDD --> Approve{"Owner approves?"}
     Approve -->|yes| Code["Code + tests<br/>(one plan step at a time)"]
     Code --> Verify["CI, live checks,<br/>traceability"]
-    Verify --> SystemSDD["System SDD updated<br/>(sdd/SDD.md)"]
+    Verify --> SystemSDD["System SDD updated<br/>(specs/architecture/SDD.md)"]
     SystemSDD --> Review["Architecture review<br/>(findings ARCH-nn)"]
     Review -->|new work| Issue
 ```
@@ -56,8 +56,8 @@ Two kinds of SDD exist in our project:
 
 | Kind | File | Describes | Changes when |
 |---|---|---|---|
-| **System SDD** | `sdd/SDD.md` | The whole server *as it is today* | After every story is verified |
-| **Story SDD** | `sdd/features/<feature>/TASK-nnn/SDD.md` | One planned change | Before that change is built; frozen after merge |
+| **System SDD** | `specs/architecture/SDD.md` | The whole server *as it is today* | After every story is verified |
+| **Feature SDD** | `specs/features/TASK-NNN/design.md` | One planned change | Before that change is built; frozen after merge |
 
 This guide is about the **system SDD**.
 
@@ -71,23 +71,23 @@ This guide is about the **system SDD**.
 
 ## Part 2. The supporting files around an SDD
 
-An SDD rarely stands alone. Here is what usually surrounds it, and where each file lives in *our* project. Many enterprises keep these under `docs/`; we keep design files under `sdd/` and assistant settings under `.claude/`.
+An SDD rarely stands alone. Here is what usually surrounds it, and where each file lives in *our* project. Many enterprises keep these under `docs/`; we keep design files under `specs/` and assistant settings under `.claude/`. How every design document is written is set by one standard, `specs/standards/SDD-DOCUMENTATION-STANDARD.md`.
 
 | File (our location) | What it is | Its exact job | Who reads it |
 |---|---|---|---|
-| `sdd/SDD.md` | The system design document | The single source of truth for how the server works | Everyone |
-| `sdd/architecture-review.md` | Architecture review | The list of findings (`ARCH-nn`), each with its **only** status (open, resolved…), and the roadmap of future work | Architects, the board |
-| `sdd/architecture/architecture-decisions.md` | Decision register (ADRs) | The only full record of each decision (`AD-nn`): context, decision, rationale, consequences | Anyone asking "why is it like this?" |
-| `sdd/architecture/system-architecture.md`, `component-architecture.md`, `sequence-diagrams.md` | Mermaid diagrams | Pictures of context, components and message flows, kept as text so they can be reviewed like code | Developers, reviewers |
+| `specs/standards/SDD-DOCUMENTATION-STANDARD.md` | Documentation standard | The only templates (system SDD, feature SDD, ADR) and the rules for metadata, IDs, traceability and compliance | Anyone writing a design document |
+| `specs/architecture/SDD.md` | The system design document | The single source of truth for how the server works | Everyone |
+| `specs/reviews/architecture-review.md` | Architecture review | The list of findings (`ARCH-nn`), each with its **only** status (open, resolved…), and the roadmap of future work | Architects, the board |
+| `specs/architecture/adr/ADR-NNN-*.md` | Architecture decision records | One file per decision, the only full record of it (`ADR-NNN`, formerly `AD-nn`): context, decision, alternatives, consequences | Anyone asking "why is it like this?" |
+| `specs/architecture/diagrams/system-architecture.md`, `component-architecture.md`, `sequence-diagrams.md` | Mermaid diagrams | Pictures of context, components and message flows, kept as text so they can be reviewed like code | Developers, reviewers |
 | `src/test/resources/contract/tools-list.json` | MCP schema snapshot | The exact tool list that clients see (names, parameters, annotations). A test fails if any of it changes by accident | Developers, client teams |
-| `sdd/features/<feature>/TASK-nnn/SDD.md` | Task SDD | The one document per task: design, plan, progress log, approvals log, scope changes, deviations and evidence. Folders up to TASK-011 split this into `SDD.md`, `implementation-plan.md` and `traceability.md` | The owner and reviewers of that task |
-| `sdd/templates/task-sdd-template.md` | Template | Starting point for a task SDD, with sections marked by tier | Anyone starting a task |
+| `specs/features/TASK-NNN/design.md` | Feature SDD | The one document per task, in the 15 sections of the standard: design, plan, progress log, approvals log, scope changes, deviations and evidence. Tasks up to TASK-011 are legacy records with a section map, plus `implementation-plan.md` and `traceability.md` | The owner and reviewers of that task |
 | `CLAUDE.md` | Session instructions for Claude Code | The session-start procedure, where each kind of information lives, and the approval gates. Holds no system facts; it points to `SDD.md` and the rules | Claude Code at the start of every session; the owner |
 | `.claude/rules/*.md` | Working rules | How we code, test and write SDDs (`coding-standards.md`, `testing-standards.md`, `sdd-workflow.md`) | Everyone writing code or documents |
 | `README.md` | Front door | How to build, configure and run; short tool list | First-time users |
 | `docs/SDD-Learning-Guide.md` | This guide | Teaches how to read the SDD | Learners |
 
-**A useful way to remember it:** the SDD says *how*, the decision register says *why*, the review says *what is wrong and what is next*, the diagrams say it *in pictures*, the schema snapshot says it *in machine form*, and traceability says *how we know*.
+**A useful way to remember it:** the SDD says *how*, the ADRs say *why*, the review says *what is wrong and what is next*, the diagrams say it *in pictures*, the schema snapshot says it *in machine form*, and traceability says *how we know*.
 
 ---
 
@@ -98,7 +98,7 @@ Each section below follows the same pattern:
 - **(b) Why architects care.**
 - **(c) Our server**: what our `SDD.md` actually says.
 
-Section numbers match [`sdd/SDD.md`](../specs/architecture/SDD.md) v3.0.
+Section numbers in this part follow version 3.0 of the system SDD. Version 4.0 ([`specs/architecture/SDD.md`](../specs/architecture/SDD.md)) uses the 19-section template of the documentation standard; its Appendix A maps every 3.x section to its 4.0 place.
 
 ### 3.0 Document control (the top of the document)
 

@@ -15,10 +15,10 @@ For a given change (a task SDD and its plan step, a diff or a branch), identify 
 
 ## 3. Inputs
 
-- The change: task SDD (`sdd/features/<feature>/TASK-nnn/SDD.md`) and plan step, or `git diff <base>...HEAD`
-- `sdd/SDD.md` (§7 class responsibilities, §8 tool specifications)
-- `sdd/architecture/component-architecture.md`
-- The task SDD's requirements table (up to TASK-011, the story's `traceability.md`)
+- The change: Feature SDD (`specs/features/TASK-NNN/design.md`) and plan step, or `git diff <base>...HEAD`
+- `specs/architecture/SDD.md` (§8.6 class responsibilities, §9.5 tool specifications)
+- `specs/architecture/diagrams/component-architecture.md`
+- The Feature SDD's requirements and test tables (up to TASK-011, the story's `traceability.md`)
 - Existing tests under `src/test`
 
 ## 4. Steps
