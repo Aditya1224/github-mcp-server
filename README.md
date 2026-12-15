@@ -165,7 +165,7 @@ src/main/java/com/aditya/github/mcp/
 ├── pagination/                       # Shared: page request, page info, Link header parsing
 ├── repository/                       # Feature: list_repositories, get_repository, DTOs, JSON mapping
 └── issue/                            # Feature: list_issues, get_issue, DTOs, JSON mapping
-sdd/                                  # Software Design Document, architecture review, diagrams
+specs/                                # SDD standard, system SDD, ADRs, diagrams, feature SDDs, review
 .claude/                              # Claude Code agent and skills for this project
 ```
 
@@ -175,7 +175,7 @@ The code is packaged by feature. A feature package (`repository`, `issue`) holds
 
 - `list_issues` removes pull requests after GitHub has paged the results, so a page can hold fewer than `perPage` issues, or none, while `hasNextPage` is still true.
 - `list_repositories` lists only your own repositories (no organisations, no other users).
-- Send tool calls one at a time: with several calls in flight, replies have been lost (ARCH-30 in `sdd/architecture-review.md`).
+- Send tool calls one at a time: with several calls in flight, replies have been lost (ARCH-30 in `specs/reviews/architecture-review.md`).
 - A missing token is caught at startup, but an invalid or expired one shows up only on the first call.
 
-See [`sdd/SDD.md`](sdd/SDD.md) for the full design and [`sdd/architecture-review.md`](sdd/architecture-review.md) for the review findings and planned improvements.
+See [`specs/architecture/SDD.md`](specs/architecture/SDD.md) for the full design, [`specs/reviews/architecture-review.md`](specs/reviews/architecture-review.md) for the review findings and planned improvements, and [`specs/standards/SDD-DOCUMENTATION-STANDARD.md`](specs/standards/SDD-DOCUMENTATION-STANDARD.md) for how the design documents are written.

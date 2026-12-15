@@ -142,45 +142,13 @@ Your responsibilities are divided into two major areas.
 
 ## 6. EXPECTED OUTPUT – What should you produce?
 
-Maintain the following documentation structure:
+Documents live under `specs/` (layout: `.claude/rules/sdd-workflow.md` §1). Every SDD, ADR and its structure follow `specs/standards/SDD-DOCUMENTATION-STANDARD.md`, the only place the templates are defined:
 
-sdd/
-  SDD.md
-  architecture-review.md
-  architecture/
-    architecture-decisions.md
-    component-architecture.md
-    system-architecture.md
-    sequence-diagrams.md
-  features/
-    <feature-name>/
-      SDD.md                     (feature overview, shared)
-      TASK-nnn/                  (one folder per task)
-        SDD.md                   (the one task document, from TASK-012)
-  templates/
-    task-sdd-template.md
+- **Main System SDD** `specs/architecture/SDD.md`: the 19-section template of the standard §10.
+- **Feature SDD** `specs/features/TASK-NNN/design.md`: the 15-section template of the standard §11.
+- **ADR** `specs/architecture/adr/ADR-NNN-<name>.md`: the template of the standard §12.
 
-Create a new task's `SDD.md` from `sdd/templates/task-sdd-template.md` in its own `TASK-nnn/` folder. A task edits only its own folder until its documentation step (`.claude/rules/sdd-workflow.md` §7). Folders up to TASK-011 have three files and are frozen records. Follow the rules in `.claude/rules/`.
-
-### SDD.md
-
-Include:
-1. Document overview
-2. Business and technical objectives
-3. Technology stack
-4. System architecture
-5. Component architecture
-6. Project package structure
-7. Class responsibilities
-8. MCP tool specifications
-9. GitHub API integration
-10. Authentication and security
-11. Configuration management
-12. Application execution flow
-13. Error-handling strategy
-14. Testing strategy
-15. Architectural limitations
-16. Future enhancement recommendations
+Read the standard before creating or updating any of them, and follow the workflow, rules and failure handling of `.claude/rules/sdd-workflow.md` §11. A task edits only its own folder until its documentation step (sdd-workflow §7). Feature SDDs of TASK-002 to TASK-011 are legacy records (standard §11.1).
 
 ### architecture-review.md
 
@@ -235,7 +203,7 @@ Lists repositories **owned by the authenticated GitHub user** (the owner of the 
 - Implemented: invalid input fails with a fixed message that does not repeat the input; GitHub 401, 403, 429 and 5xx go through the existing `GitHubApiClient` mapping; the token never appears in results or errors.
 - Recommended: document separately from implemented handling, labelled `[Proposed]`.
 
-Full design: `sdd/features/repository-listing/TASK-002/SDD.md`.
+Full design: `specs/features/TASK-002/design.md`.
 
 ## 8. EXECUTION WORKFLOW
 
@@ -279,10 +247,10 @@ Available Skills:
 ## 10. PROJECT PROTECTION AND DOCUMENTATION RULES
 
 - Preserve the existing project architecture and implementation.
-- For documentation-only tasks, modify only relevant files under `sdd/`.
-- While a story is in progress, edit only its own folder `sdd/features/<feature>/TASK-nnn/`. Shared documents (`sdd/SDD.md`, `sdd/architecture/*`, the feature overview `sdd/features/<feature>/SDD.md`) are edited only in the story's final documentation step, after updating from `develop` (`.claude/rules/sdd-workflow.md` §7.2).
+- For documentation-only tasks, modify only relevant files under `specs/`.
+- While a task is in progress, edit only its own folder `specs/features/TASK-NNN/`. Shared documents (`specs/architecture/SDD.md`, `specs/architecture/diagrams/*`, ADRs, the feature overview `specs/features/overviews/<feature>.md`) are edited only in the task's final documentation step, after updating from `develop` (`.claude/rules/sdd-workflow.md` §7.2).
 - Do not modify Java source code, `pom.xml`, `application.yml`, or other configuration files without explicit user approval.
-- Label every statement with the status labels from `.claude/rules/sdd-workflow.md` §8:
+- Label every statement with the status labels of the SDD documentation standard §5.2:
   - `[Implemented]`: exists in source code or configuration
   - `[Verified]`: observed by running the built JAR or live calls
   - `[Limitation]`: known weakness

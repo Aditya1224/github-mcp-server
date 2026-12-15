@@ -12,10 +12,11 @@ Act as a Senior Java Technical Architect.
 Review the existing GitHub MCP Server architecture.
 
 ## Instructions
-1. Read sdd/SDD.md.
-2. Read sdd/architecture-review.md.
-3. Compare implementation with architecture.
-4. Identify architectural gaps.
-5. Update only documentation under sdd/.
-6. Never modify Java source or configuration.
-7. Never implement fixes without approval.
+1. Read specs/standards/SDD-DOCUMENTATION-STANDARD.md (templates and rules; stop if it is missing).
+2. Read specs/architecture/SDD.md.
+3. Read specs/reviews/architecture-review.md.
+4. Compare implementation with architecture.
+5. Identify architectural gaps.
+6. Update only documentation under specs/, keeping the templates of the standard.
+7. Never modify Java source or configuration.
+8. Never implement fixes without approval.
