@@ -1,6 +1,6 @@
 # Learning Guide: How to Read, Check and Write a Software Design Document (SDD)
 
-This guide teaches the SDD method using a real example: our **GitHub MCP Server**, a Java 21, Spring Boot 4.1 and Spring AI 2.0 application. Every idea is shown on our own [`sdd/SDD.md`](../sdd/SDD.md) (version 3.0), so you can open the real document next to this guide and follow along.
+This guide teaches the SDD method using a real example: our **GitHub MCP Server**, a Java 21, Spring Boot 4.1 and Spring AI 2.0 application. Every idea is shown on our own [`sdd/SDD.md`](../specs/architecture/SDD.md) (version 3.0), so you can open the real document next to this guide and follow along.
 
 **How to use this guide**
 - New to SDDs? Read parts 1 and 2, then skim part 3.
@@ -98,7 +98,7 @@ Each section below follows the same pattern:
 - **(b) Why architects care.**
 - **(c) Our server**: what our `SDD.md` actually says.
 
-Section numbers match [`sdd/SDD.md`](../sdd/SDD.md) v3.0.
+Section numbers match [`sdd/SDD.md`](../specs/architecture/SDD.md) v3.0.
 
 ### 3.0 Document control (the top of the document)
 

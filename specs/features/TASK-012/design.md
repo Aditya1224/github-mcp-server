@@ -141,6 +141,8 @@ No effect on the token, input handling or results. The standard and rules state 
 |---|---|---|---|---|---|
 | 2026-12-16 | 0 | Issue #36 created; branch created from `develop` at `478751c` | — | — | Done |
 | 2026-12-16 | 1 | Standard and this document created | see step 2 row | `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0; the known Surefire fork-exit notice only) |
+| 2026-12-16 | 1 | Commit of step 1 | `e4fe3a0` | — | — |
+| 2026-12-16 | 2 | 45 files moved with `git mv` to `specs/` (register → ADR-001; ADR-002 new); template deleted; 145 relative links rewritten by script, none unresolved. Anchors into the System SDD are remapped in step 3. | see step 3 row | `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
 
 ## 13. Verification Evidence
 Not documented — completed in step 6.

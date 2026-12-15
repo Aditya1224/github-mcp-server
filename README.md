@@ -178,4 +178,4 @@ The code is packaged by feature. A feature package (`repository`, `issue`) holds
 - Send tool calls one at a time: with several calls in flight, replies have been lost (ARCH-30 in `sdd/architecture-review.md`).
 - A missing token is caught at startup, but an invalid or expired one shows up only on the first call.
 
-See [`sdd/SDD.md`](sdd/SDD.md) for the full design and [`sdd/architecture-review.md`](sdd/architecture-review.md) for the review findings and planned improvements.
+See [`sdd/SDD.md`](specs/architecture/SDD.md) for the full design and [`sdd/architecture-review.md`](specs/reviews/architecture-review.md) for the review findings and planned improvements.
