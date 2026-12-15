@@ -27,7 +27,7 @@
 | **CHANGED** | Still valid; evidence, severity or recommendation changed (the finding says what changed) |
 | **UNCHANGED** | Re-verified against current code; still valid as written in revision 1 |
 | **PARTLY RESOLVED** | Fixed for some tools or parts; the finding says which remain (rev. 3) |
-| **RESOLVED** | No longer present (ARCH-19, TASK-003) |
+| **RESOLVED** | No longer present (ARCH-19 in TASK-003; ARCH-01, -06, -23, -25 in TASK-004) |
 
 ### Evidence types
 
@@ -63,12 +63,12 @@ Since revision 1 nothing has been fixed. Revision 2 adds smaller observations on
 
 | ID | Title | Severity | Component | Priority | Status (rev. 2) | Status (rev. 3) |
 |---|---|---|---|---|---|---|
-| ARCH-01 | Log output is written to the STDIO protocol channel | High | `application.yml` / logging | P1 | UNCHANGED | UNCHANGED |
+| ARCH-01 | Log output is written to the STDIO protocol channel | High | `application.yml` / logging | P1 | UNCHANGED | RESOLVED (TASK-004) |
 | ARCH-02 | Read-only tools advertised as destructive | Medium | `RepositoryTools` | P1 | UNCHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
 | ARCH-03 | List results silently cut off at 100 | High | `RepositoryTools` | P1 | CHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
 | ARCH-04 | Raw, unbounded GitHub payloads returned to the model | High | `RepositoryTools`, `GitHubApiClient` | P1 | UNCHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
 | ARCH-05 | Untrusted GitHub content passed to the model unchanged (prompt injection) | Medium | `RepositoryTools` | P2 | UNCHANGED | PARTLY RESOLVED (`list_repositories` warns; other tools open) |
-| ARCH-06 | Missing token not detected at startup | Medium | `GitHubProperties` | P1 | UNCHANGED | UNCHANGED |
+| ARCH-06 | Missing token not detected at startup | Medium | `GitHubProperties` | P1 | UNCHANGED | RESOLVED (TASK-004) |
 | ARCH-07 | Tool descriptions say "public"; behaviour does not match decision AD-01 | Medium | `RepositoryTools` | P2 | CHANGED | PARTLY RESOLVED (fixed for `list_repositories`) |
 | ARCH-08 | `list_issues` returns pull requests as issues | Medium | `RepositoryTools.listIssues` | P2 | UNCHANGED | UNCHANGED |
 | ARCH-09 | Error contract loses GitHub detail and exposes Java internals | Medium | `GitHubApiClient`, framework | P2 | UNCHANGED | UNCHANGED |
@@ -85,9 +85,9 @@ Since revision 1 nothing has been fixed. Revision 2 adds smaller observations on
 | ARCH-20 | Synchronous, single-client design | Informational | Architecture | — | UNCHANGED | UNCHANGED |
 | ARCH-21 | No retry or backoff for transient failures | Low | `GitHubApiClient` | P3 | NEW | UNCHANGED |
 | ARCH-22 | No application-level logging or diagnostics | Low | All `src/main` classes | P2 | NEW | UNCHANGED |
-| ARCH-23 | Log file path depends on the launching process's working directory | Low | `application.yml`, `.mcp.json` | P3 | NEW | UNCHANGED |
+| ARCH-23 | Log file path depends on the launching process's working directory | Low | `application.yml`, `.mcp.json` | P3 | NEW | RESOLVED (TASK-004) |
 | ARCH-24 | `Retry-After` assumed to be in seconds | Informational | `GitHubApiClient.createRateLimitException` | P3 | NEW | UNCHANGED |
-| ARCH-25 | Token sent to any configured base URL, including plain HTTP | Low | `GitHubApiClient`, `GitHubProperties` | P3 | NEW | UNCHANGED |
+| ARCH-25 | Token sent to any configured base URL, including plain HTTP | Low | `GitHubApiClient`, `GitHubProperties` | P3 | NEW | RESOLVED (TASK-004) |
 
 **Priority key.** P1: fix in the next iteration. P2: plan soon. P3: backlog.
 
@@ -135,6 +135,8 @@ Since revision 1 nothing has been fixed. Revision 2 adds smaller observations on
 ### ARCH-01: Log output is written to the STDIO protocol channel
 
 **Status: UNCHANGED** (re-verified: `application.yml` lines 27–29 unchanged; no `logback-spring.xml` in `src/main/resources`)
+
+**Status (TASK-004): RESOLVED.** `logback-spring.xml` sends console logging to stderr; the file log is kept. Built JAR: stdout 3 lines, all JSON-RPC; the 14 log lines on stderr and in the log file. `StdioProtocolChannelTest` checks stdout purity on every build by running the server as a process.
 
 | Field | Detail |
 |---|---|
@@ -263,6 +265,8 @@ Return structured records (ARCH-04); mark free-text fields as untrusted in tool 
 ### ARCH-06: Missing token not detected at startup
 
 **Status: UNCHANGED**
+
+**Status (TASK-004): RESOLVED.** `GitHubProperties` is `@Validated`: blank or missing token stops startup (`token: ${GITHUB_TOKEN:}` makes an undefined variable blank). Built JAR without `GITHUB_TOKEN`: exit 1, stderr `Property: github.api.token, Reason: must be set (GITHUB_TOKEN)`.
 
 | Field | Detail |
 |---|---|
@@ -670,6 +674,8 @@ After ARCH-01 has moved console output off stdout, add SLF4J logging in `GitHubA
 
 **Status: NEW**
 
+**Status (TASK-004): RESOLVED.** `logging.file.name` is `${GITHUB_MCP_LOG_DIR:${user.home}/.github-mcp-server/logs}/github-mcp-server.log`, independent of the working directory (T-LOG-01).
+
 | Field | Detail |
 |---|---|
 | Severity | **Low** |
@@ -714,6 +720,8 @@ Parse the value as a long; if that fails, try an HTTP date; otherwise fall back 
 
 **Status: NEW**
 
+**Status (TASK-004): RESOLVED.** `base-url` must match `^https://\S+$`; anything else stops startup (T-CFG-03). Stub tests that use `http://localhost` build `GitHubProperties` directly and bypass validation on purpose.
+
 | Field | Detail |
 |---|---|
 | Severity | **Low** |
@@ -755,9 +763,9 @@ All items need developer approval before any change to source, configuration or 
 | Step | Items | Type of change | Effort |
 |---|---|---|---|
 | 1 | ARCH-19: commit current work, ignore `settings.local.json`, README. **Done** (rev. 3 and TASK-003) | Git + documentation | XS |
-| 2 | ARCH-01, ARCH-23: logging off stdout, stable log location, stdout-is-JSON test | Configuration + test | S |
+| 2 | ARCH-01, ARCH-23: logging off stdout, stable log location, stdout-is-JSON test. **Done** (TASK-004) | Configuration + test | S |
 | 3 | ARCH-02: tool annotations and titles | Source (annotations) | XS |
-| 4 | ARCH-06, ARCH-25: `@Validated` properties incl. token and base URL | Source | XS |
+| 4 | ARCH-06, ARCH-25: `@Validated` properties incl. token and base URL. **Done** (TASK-004) | Source | XS |
 | 5 | ARCH-11: tool and contract tests, client branch tests; ARCH-12, ARCH-13 test fixes | Tests | S |
 | 6 | ARCH-04 + ARCH-08: summary records, filter pull requests | Source | M |
 | 7 | ARCH-03: pagination per AD-02 | Source | M |

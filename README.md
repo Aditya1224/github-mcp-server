@@ -85,14 +85,16 @@ Stop the MCP server in your client first (in Claude Code, disable it in `/mcp`).
 
 Settings live in `src/main/resources/application.yml`:
 
-| Property | Default | Description |
-|---|---|---|
-| `github.api.base-url` | `https://api.github.com` | GitHub REST API base URL |
-| `github.api.token` | `${GITHUB_TOKEN}` | Token, read from the `GITHUB_TOKEN` environment variable |
-| `github.api.connect-timeout` | `10s` | HTTP connect timeout |
-| `github.api.read-timeout` | `20s` | HTTP read timeout |
+| Property | Default | Description | Checked at startup |
+|---|---|---|---|
+| `github.api.base-url` | `https://api.github.com` | GitHub REST API base URL | Required, must start with `https://` |
+| `github.api.token` | `${GITHUB_TOKEN:}` | Token, read from the `GITHUB_TOKEN` environment variable | Required |
+| `github.api.connect-timeout` | `10s` | HTTP connect timeout | Must be positive |
+| `github.api.read-timeout` | `20s` | HTTP read timeout | Must be positive |
 
-Logs are written to `logs/github-mcp-server.log`.
+The server checks these settings when it starts and **refuses to start** if one is invalid. The reason appears on standard error and in the log, for example `Property: github.api.token, Reason: must be set (GITHUB_TOKEN)`. The token itself is never printed.
+
+**Logs.** Standard output carries only MCP messages. Log lines go to standard error, which MCP clients show in their server logs, and to the file `~/.github-mcp-server/logs/github-mcp-server.log`. Set `GITHUB_MCP_LOG_DIR` to use another folder.
 
 Never commit your token. Set it in the environment:
 
@@ -138,8 +140,10 @@ $env:GITHUB_TOKEN = "<your-token>"      # PowerShell
 | `RepositoryToolsTest` | `list_repositories`: endpoint, paging, validation, result format; also end to end against a stub server |
 | `RepositoryToolsBaselineTest` | Endpoints and validation of `get_repository`, `list_issues` and `get_issue` |
 | `PageRequestTest`, `LinkHeaderTest`, `RepositoryMapperTest`, `RepositoryVisibilityTest` | Paging rules, `Link` header parsing, JSON mapping, visibility parsing |
+| `StdioProtocolChannelTest` | Starts the server as a separate process and checks that standard output carries only JSON-RPC, logs go to standard error, and the log file location |
+| `GitHubPropertiesValidationTest` | Startup checks of `github.api.*`; the token never appears in a failure |
 
-The tests use Mockito and a local stub server; only `GitHubApiClientIntegrationTest` calls GitHub.
+The tests use Mockito, a local stub server and a local server process; only `GitHubApiClientIntegrationTest` calls GitHub. Tests do not need `GITHUB_TOKEN`: `src/test/resources/config/application.yml` provides a test token and keeps test logs in `target/test-logs/`. CI runs the suite on every pull request.
 
 ## Project structure
 
@@ -165,6 +169,6 @@ sdd/                                  # Software Design Document, architecture r
 - `list_repositories` lists only your own repositories (no organisations, no other users).
 - `list_issues` includes pull requests, as the GitHub issues endpoint does.
 - Send tool calls one at a time: with several calls in flight, replies have been lost (see the SDD, L20).
-- The server starts without a token; a missing or invalid token shows up on the first call.
+- A missing token is caught at startup, but an invalid or expired one shows up only on the first call.
 
 See [`sdd/SDD.md`](sdd/SDD.md) for the full design and [`sdd/architecture-review.md`](sdd/architecture-review.md) for the review findings and planned improvements.
