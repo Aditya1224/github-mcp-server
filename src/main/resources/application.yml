@@ -26,4 +26,6 @@ github:
 
 logging:
   file:
-    name: logs/github-mcp-server.log
+    # Independent of the folder the MCP client starts the server in (TASK-004, ARCH-23).
+    # Console output goes to stderr, never stdout (logback-spring.xml, ARCH-01).
+    name: ${GITHUB_MCP_LOG_DIR:${user.home}/.github-mcp-server/logs}/github-mcp-server.log
