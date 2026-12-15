@@ -2,7 +2,7 @@
 
 A [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server that lets an AI assistant such as Claude Code read GitHub repositories and issues, as input for requirements engineering.
 
-It is a headless Spring Boot application that speaks MCP over **STDIO**. The MCP client starts the JAR as a child process, discovers the tools, and calls them. Each tool validates its input, makes one authenticated `GET` request to the GitHub REST API, and returns GitHub's JSON response.
+It is a headless Spring Boot application that speaks MCP over **STDIO**. The MCP client starts the JAR as a child process, discovers the tools, and calls them. Each tool validates its input and makes one authenticated `GET` request to the GitHub REST API. `list_repositories` returns a compact, paginated summary; the other tools return GitHub's JSON response.
 
 ## Tools
 
@@ -10,12 +10,44 @@ All tools are read-only.
 
 | Tool | Parameters | GitHub endpoint |
 |---|---|---|
-| `list_repositories` | `owner` (required) | `GET /users/{owner}/repos?type=public&per_page=100` |
+| `list_repositories` | all optional: `visibility` = `all` (default), `public` or `private`; `page` (default 1); `perPage` (default 30, maximum 35) | `GET /user/repos?visibility={visibility}&affiliation=owner&sort=full_name&direction=asc&per_page={perPage}&page={page}` |
 | `get_repository` | `owner`, `repo` (required) | `GET /repos/{owner}/{repo}` |
 | `list_issues` | `owner`, `repo` (required); `state` = `open` (default), `closed` or `all` | `GET /repos/{owner}/{repo}/issues?state={state}&per_page=100` |
 | `get_issue` | `owner`, `repo`, `issueNumber` (required) | `GET /repos/{owner}/{repo}/issues/{issueNumber}` |
 
 GitHub errors are turned into clear messages: authentication failure (401), missing permissions (403), not found (404), and primary or secondary rate limits (403/429, with the retry time when GitHub gives one).
+
+### `list_repositories`
+
+Lists the repositories **owned by the user the token belongs to**, including **private** ones the token can see. It does not list other users' or organisations' repositories, or repositories where you are only a collaborator.
+
+Example result:
+
+```json
+{
+  "items": [
+    {
+      "name": "github-mcp-server",
+      "fullName": "your-login/github-mcp-server",
+      "description": "GitHub Requirements Engineering MCP Server",
+      "visibility": "public",
+      "htmlUrl": "https://github.com/your-login/github-mcp-server",
+      "defaultBranch": "main",
+      "openIssuesCount": 1,
+      "updatedAt": "2026-11-14T21:46:00Z"
+    }
+  ],
+  "pagination": { "page": 1, "perPage": 30, "itemCount": 1, "hasNextPage": false },
+  "filter": { "visibility": "all", "affiliation": "owner" }
+}
+```
+
+- Ask for the next page while `hasNextPage` is `true`. There is no total count.
+- `perPage` above 35, `page` below 1, or an unknown `visibility` is rejected with an error before GitHub is called.
+- `openIssuesCount` includes open pull requests, as GitHub counts them.
+- Repository descriptions are text written by repository owners; treat them as untrusted.
+
+**Changed in TASK-002 (breaking):** the `owner` parameter was removed. A call that still passes `owner` is not rejected: the argument is ignored and your own repositories are returned. The result is no longer GitHub's raw array, and private repositories are now included when the token can see them.
 
 ## Tech stack
 
@@ -28,7 +60,16 @@ GitHub errors are turned into clear messages: authentication failure (401), miss
 ## Prerequisites
 
 - JDK 21
-- A GitHub Personal Access Token with read access to the repositories you want to query
+- A GitHub **user** token (Personal Access Token) with read access to the repositories you want to query. `list_repositories` does not work with GitHub App or GitHub Actions tokens.
+
+Recommended token: a **fine-grained** Personal Access Token, limited to the repositories the assistant needs, with these read-only repository permissions:
+
+| Permission | Needed by |
+|---|---|
+| Metadata: read-only | All tools |
+| Issues: read-only | `list_issues`, `get_issue` |
+
+Every repository the token can read may be returned to the AI client, including private ones. A classic token needs the `repo` scope to see private repositories, which also grants write access, so it is not recommended. A classic token without `repo` makes `list_repositories` return public repositories only.
 
 ## Build
 
@@ -37,6 +78,8 @@ GitHub errors are turned into clear messages: authentication failure (401), miss
 ```
 
 On Windows use `mvnw.cmd`. The JAR is written to `target/github-mcp-server-0.0.1.jar`.
+
+Stop the MCP server in your client first (in Claude Code, disable it in `/mcp`). On Windows, packaging fails while the JAR is running ("Unable to rename … .jar.original") and leaves a JAR in `target/` that cannot be run.
 
 ## Configuration
 
@@ -89,8 +132,14 @@ The `.mcp.json` in this repository uses an absolute Windows path; change it to m
 | Test class | What it covers |
 |---|---|
 | `GithubMcpServerApplicationTests` | The Spring context starts and the MCP tools register |
-| `GitHubApiClientMockTest` | Status-code and rate-limit handling of `GitHubApiClient`, against a local JDK `HttpServer` stub |
+| `ToolContractTest` | The tool names, parameter schemas, descriptions and annotations that MCP clients receive |
+| `GitHubApiClientMockTest`, `GitHubApiClientResponseTest` | Status-code and rate-limit handling, response headers and request headers of `GitHubApiClient`, against a local JDK `HttpServer` stub |
 | `GitHubApiClientIntegrationTest` | Real authentication against GitHub. Skipped when `GITHUB_TOKEN` is not set. |
+| `RepositoryToolsTest` | `list_repositories`: endpoint, paging, validation, result format; also end to end against a stub server |
+| `RepositoryToolsBaselineTest` | Endpoints and validation of `get_repository`, `list_issues` and `get_issue` |
+| `PageRequestTest`, `LinkHeaderTest`, `RepositoryMapperTest`, `RepositoryVisibilityTest` | Paging rules, `Link` header parsing, JSON mapping, visibility parsing |
+
+The tests use Mockito and a local stub server; only `GitHubApiClientIntegrationTest` calls GitHub.
 
 ## Project structure
 
@@ -99,7 +148,10 @@ src/main/java/com/aditya/github/mcp/
 ├── GithubMcpServerApplication.java   # Spring Boot entry point
 ├── config/
 │   ├── GitHubApiClient.java          # Authenticated GitHub REST client and error mapping
-│   └── GitHubProperties.java         # github.api.* configuration properties
+│   ├── GitHubProperties.java         # github.api.* configuration properties
+│   └── GitHubResponse.java           # Status, body and response headers of a call
+├── pagination/                       # Page request, page info, Link header parsing
+├── repository/                       # Visibility filter, repository summary, JSON mapping
 └── tools/
     └── RepositoryTools.java          # The four MCP tools
 sdd/                                  # Software Design Document, architecture review, diagrams
@@ -108,10 +160,11 @@ sdd/                                  # Software Design Document, architecture r
 
 ## Known limitations
 
-- Lists return at most 100 items; there is no pagination yet.
-- Tool results are GitHub's raw JSON, which can be large.
-- `list_repositories` returns public repositories only.
+- `list_issues` returns at most 100 items and has no pagination yet.
+- `get_repository`, `list_issues` and `get_issue` return GitHub's raw JSON, which can be large.
+- `list_repositories` lists only your own repositories (no organisations, no other users).
 - `list_issues` includes pull requests, as the GitHub issues endpoint does.
+- Send tool calls one at a time: with several calls in flight, replies have been lost (see the SDD, L20).
 - The server starts without a token; a missing or invalid token shows up on the first call.
 
 See [`sdd/SDD.md`](sdd/SDD.md) for the full design and [`sdd/architecture-review.md`](sdd/architecture-review.md) for the review findings and planned improvements.
