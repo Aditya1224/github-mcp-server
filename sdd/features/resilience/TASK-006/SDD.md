@@ -233,3 +233,19 @@ All HTTP tests use a JDK `HttpServer` stub that returns a scripted sequence of s
 | Tool contract | — | None | `ToolSnapshotTest` |
 
 Risk to watch: existing client tests build `GitHubProperties` by hand and get the default `retry-backoff` of 500 ms; since they only use statuses that are not retried, they do not wait.
+
+### 17.2 Deviations
+None. Refinement RF-1 (connect-timeout check before the timeout check) is recorded in §17.1. The status mapping was moved unchanged into a private method `toResult`, and the request building into `send`; the mapping text is identical (diff ignoring indentation).
+
+### 17.3 Verification evidence (2026-12-15)
+| Test or check | Result |
+|---|---|
+| T-BASE-01, T-BASE-02 | 11 tests, written in step 1 against the unchanged client, pass unchanged after steps 3 and 4 |
+| T-CFG-01 | 11 tests pass: defaults 3 / 500 ms; limits 1–5 and 0–5 s; fixed messages; token absent |
+| T-RETRY-01 – 06 | 16 tests pass: 502/503/504 then 200 returns the result after 2 requests; 503 throughout makes exactly `max-attempts` requests (1, 3, 5) with the existing message; 503 then 404 or 429 is mapped, not retried; refused connection retried (two waits ≥ 300 ms) and ends with "Unable to communicate with GitHub API."; read timeout sent once; wait limits 250–500, 500–1000, 1000–2000, 1000–2000 ms for a 500 ms backoff; interrupt during a wait stops after 1 request and keeps the flag |
+| T-RA-01 – 03 | 15 tests pass: seconds unchanged (`007` → 7), RFC 1123 dates as ISO instants, 8 malformed or hostile values give the default text and are never copied |
+| T-REG-01 | Full suite without `GITHUB_TOKEN` after every step: 270, 281, 297, **312** tests, 0 failures, 1 skipped. Existing tests unchanged. CI on the pull request: 312, 0 failures, 1 skipped |
+| Built JAR | Built in a separate clone. Same STDIO session as TASK-005 T-REG-03, synthetic token: all 4 tools and 6 invalid-input results **identical** to the TASK-005 JAR; 8 of 8 stdout lines JSON-RPC. With `--github.api.max-attempts=0`: exit 1, stdout empty, stderr `Property: github.api.maxAttempts … Reason: must be between 1 and 5`, token absent. No GitHub request. |
+| Retry against GitHub | Not checked live: GitHub cannot be made to return a 503 on demand. Covered by the stub tests above. |
+
+**Regression impact on the full diff:** safe. Production changes: `GitHubApiClient` (retry loop, `Retry-After` text), `GitHubProperties` (two validated settings), `application.yml` (two values). No change to tools, `pagination`, `repository`, `issue` or `pom.xml`. All four tools get the retry through the client; their contracts and validation are unchanged (`ToolSnapshotTest`, built-JAR comparison).
