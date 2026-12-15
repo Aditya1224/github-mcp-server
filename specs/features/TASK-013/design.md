@@ -29,6 +29,7 @@
 |---|---|---|---|
 | 2026-12-16 | Start of task | Changing the standard so release approvals can be logged in the task's own Feature SDD. Owner's words: "yes" (to: change the standard to allow one release row after merge). This starts the task (issue #39, branch, this document); it is not design approval (gate A). | Aditya1224 |
 | 2026-12-16 | A: design | This document with Q1 = Option A (release-record branch) and Q2 = yes; implementation of plan steps 1–3 with local commits. Owner's words (selected): "Release branch (Recommended)", "Yes (Recommended)", "Approve". Not approved: push, pull request, merge. | Aditya1224 |
+| 2026-12-16 | Outward-facing | Push of this branch to `origin` and a pull request to `develop` ("Closes #39"). Owner's words: "yes" (to: push the branch and open the pull request to `develop`). Not approved: merge. | Aditya1224 |
 
 ## 2. Objective
 Every approval of a task is in its Feature SDD's Approvals log (sdd-workflow §5) except two: release to `main` (gate C) and deletion of the task branch, which happen after the task's merge into `develop`. The standard §5.3 then forbids editing the Feature SDD, so TASK-012's gate C approval exists only as a PR comment on #38.
