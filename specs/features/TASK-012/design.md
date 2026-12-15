@@ -5,8 +5,8 @@
 | Document Title | TASK-012: SDD documentation standard, templates and Claude Code enforcement |
 | Document Type | Feature SDD |
 | Document ID | SDD-TASK-012 |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Implemented |
 | Created Date | 2026-12-16 |
 | Last Updated | 2026-12-16 |
 | Author/Owner | Aditya1224 |
@@ -151,9 +151,33 @@ No effect on the token, input handling or results. The standard and rules state 
 | 2026-12-16 | 4 | Note, metadata block and section map (generated from each document's own headings) added to the ten legacy `design.md`; status and PRs taken from GitHub and `git log` (all ten merged into `develop`); standard §11.1 wording aligned (legacy marker in Document Type, not Status) | see step 5 row | `git diff --numstat`: 41 lines added, 0 removed per file; link check (278 links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
 | 2026-12-16 | 4 | Commit of step 4 | `639bafe` | — | — |
 | 2026-12-16 | 5 | Enforcement: `sdd-workflow.md` rewritten for `specs/` with new §11 (triggers, Feature SDD and Main System SDD workflows, rules, failure handling), §8 and §9 point to the standard; `CLAUDE.md` (standard pointer, new log locations, Git and Maven without tokens, no repository-changing Git outside a plan); `testing-standards.md` (test IDs `TASK-NNN TC-nnn`, evidence in §13); agent §6 template outline replaced by pointers; three skills read the standard first (a duplicated list number introduced while editing two skills was found and renumbered before the test run). Paths: README, learning guide (Part 3 keeps the v3.0 numbering, mapped by SDD Appendix A), eight overview introductions, SDD package tree, `RepositoryTools.java` comment (C5). Standard §3.1 and §13 aligned with the approved "move only" for overviews (no metadata block). ARCH-31 added to the review and roadmap. | see step 6 row | Search for `sdd/` (only a dated review-history row remains); link check (288 links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
+| 2026-12-16 | 5 | Commit of step 5 | `330dcd3` | — | — |
+| 2026-12-16 | 6 | Verification evidence and compliance results (§13); status Implemented, version 1.1 | see the commit of this row (listed by `git log`) | Heading comparison, link check, legacy diff check, `git diff develop --stat`; `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
 
 ## 13. Verification Evidence
-Not documented — completed in step 6.
+All checks were run on 2026-12-16 on branch `feature/task012-sdd-documentation-standard` after step 5 (`330dcd3`).
+
+| Date | AC / TC | Result | Evidence |
+|---|---|---|---|
+| 2026-12-16 | AC-001, TC-003 | Pass | Skeleton headings (`## 1. Document Control and Metadata`, `## 12. Implementation Record`, `### 9.4 Input and Output Contracts`) occur only in the standard and in the two documents written from it (System SDD, this document). `task-sdd-template` is named only in legacy records. The agent's 16-item outline is removed. |
+| 2026-12-16 | AC-002, TC-001 | Pass | Scripted comparison with the standard's skeleton: System SDD has all 53 template headings in order, top-level sections 1–19 sequential; 157 `§` references in the body resolve; Appendix A maps every 3.1 subsection |
+| 2026-12-16 | AC-003 | Pass | `specs/` holds `standards/`, `architecture/{adr,diagrams}/`, `features/{overviews,TASK-002…012}/`, `reviews/`; `sdd/` does not exist; 43 moves recorded as renames, `git log --follow` reaches pre-move history. Exception: the decision register is recorded as deleted and ADR-001 as created, because its text was restructured. |
+| 2026-12-16 | AC-004 | Pass | `git diff develop` per legacy `design.md`: 41 lines added; the 2–3 removed lines per file differ from their replacements only in link targets |
+| 2026-12-16 | AC-005 | Pass | `.claude/rules/sdd-workflow.md` §11.1–§11.5 (triggers, workflows, rules, failure handling); `CLAUDE.md` line 5 points to the standard and §11 |
+| 2026-12-16 | AC-006, TC-002 | Pass | Link check of all tracked Markdown files: 59 files, 288 relative links and anchors, 0 broken |
+| 2026-12-16 | AC-007, TC-004 | Pass | `git diff develop --stat` over `src`, `pom.xml`, `src/main/resources`, `.github`, Maven wrapper: one line in `RepositoryTools.java` (comment, C5) |
+| 2026-12-16 | NFR-001, TC-005 | Pass | `./mvnw test` without `GITHUB_TOKEN` after every step (§12.2) |
+
+Not verified: that a **new** Claude Code session applies `sdd-workflow` §11 without a reminder. The rule is loaded automatically, but its effect can only be observed in a later session; ARCH-31 proposes an automatic check.
+
+**Compliance (standard §14)**
+
+| Document | 1 Type | 2 Metadata | 3 Headings | 4 Order | 5 Formatting | 6 Terminology | 7 IDs | 8 Traceability | 9 Diagrams | 10 Evidence | 11 Preservation | 12 Consistency |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| System SDD | Pass | Pass | Pass | Pass | Partial: spot-checked | Partial: spot-checked | Not applicable (legacy `Lnn`, `Fnn`, `Ann` kept) | Pass (links) | Pass (titled by headings, unchanged) | Pass (no new claims) | Pass (line comparison) | Pass |
+| This document | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Pass | Not applicable | Pass | Not applicable | Pass |
+| ADR-001, ADR-002 | Pass | Pass | Pass | Pass | Pass | Pass | Pass (formerly AD-nn) | Pass | Not applicable | Pass | Pass (text copied word for word) | Pass |
+| Legacy TASK-002 to TASK-011 | Pass | Pass (header block) | **Fail** by design: legacy layouts, mapped | **Fail** by design | Pass | Pass | Legacy IDs | Pass (links) | Unchanged | Pass | Pass | Pass |
 
 ## 14. Deviations
 
