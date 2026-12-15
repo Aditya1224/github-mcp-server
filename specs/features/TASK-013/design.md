@@ -5,8 +5,8 @@
 | Document Title | TASK-013: Record release and branch-deletion approvals in the Feature SDD |
 | Document Type | Feature SDD |
 | Document ID | SDD-TASK-013 |
-| Version | 1.0 |
-| Status | Approved |
+| Version | 1.1 |
+| Status | Implemented |
 | Created Date | 2026-12-16 |
 | Last Updated | 2026-12-16 |
 | Author/Owner | Aditya1224 |
@@ -123,9 +123,22 @@ No effect on the token, inputs or results. `RISK-001`: the new exception could b
 | 2026-12-16 | 1 | Gate A recorded (§1.1, §1.2; version 1.0, status Approved). Standard §5.3 (second exception, pointing to sdd-workflow §2 step 10) and §11 Approvals-log row; standard version 1.1. sdd-workflow §2 step 10 (release-record branch `release/<YYYY-MM-DD>`, its PR to `develop`, then the release PR), step 11, §4 gate C and "Always" evidence | see step 2 row | Link check (60 files, 290 links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
 | 2026-12-16 | 1 | Commit of step 1 | `2b8f6cd` | — | — |
 | 2026-12-16 | 2 | TASK-012 §1.2: gate C row (release #38, owner's selection, link to the PR #38 comment) and branch-deletion row appended | see step 3 row | `git diff develop --numstat` (2 added, 0 removed, both in §1.2); link check (290 links, 0 broken); `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
+| 2026-12-16 | 2 | Commit of step 2 | `594f808` | — | — |
+| 2026-12-16 | 3 | Verification evidence (§13); status Implemented, version 1.1 | listed by `git log` | AC checks (grep, `git diff develop`), link check; `./mvnw test` without `GITHUB_TOKEN` | Pass (exit 0) |
 
 ## 13. Verification Evidence
-Not documented — completed in step 3. Compliance of this document at presentation (standard §14):
+All checks run on 2026-12-16 on branch `feature/task013-release-approval-record` after step 2 (`594f808`).
+
+| Date | AC / TC | Result | Evidence |
+|---|---|---|---|
+| 2026-12-16 | AC-001, TC-001 | Pass | Standard §5.3 names two exceptions (link fixes; gate C and branch-deletion rows) and points to sdd-workflow §2 step 10; §11 Approvals-log row refers to §5.3. The route is written only in sdd-workflow. |
+| 2026-12-16 | AC-002, TC-001 | Pass | sdd-workflow §2 step 10.1–10.3 (release-record branch, its PR to `develop`, release PR), step 11, §4 gate C and "Always" rows |
+| 2026-12-16 | AC-003, TC-002 | Pass | `git diff develop` of TASK-012: 2 lines added in §1.2, 0 removed |
+| 2026-12-16 | AC-004, TC-003, TC-004 | Pass | Link check: 60 files, 290 links, 0 broken. `git diff develop --stat`: only `.claude/rules/sdd-workflow.md`, `specs/standards/`, `specs/features/TASK-012/`, `specs/features/TASK-013/`. `./mvnw test` without `GITHUB_TOKEN` after every step (§12.2). |
+
+Not yet observed: a release carried out by the new route; the first one will be the release of this task.
+
+Compliance of this document (standard §14), checked at presentation and again after implementation:
 
 | # | Check | Result | Note |
 |---|---|---|---|
@@ -138,7 +151,7 @@ Not documented — completed in step 3. Compliance of this document at presentat
 | 7 | Requirements | Pass | FR-001…, AC-001…, TC-001…, RISK-001 |
 | 8 | Traceability | Pass | Issue → FR → AC → design → TC; PR to be added |
 | 9 | Diagrams | Not applicable | No diagram needed |
-| 10 | Evidence | Pass | No implementation or test claims yet |
+| 10 | Evidence | Pass | Every claim in §12–§13 comes from a run or a commit of this task |
 | 11 | Preservation | Not applicable | New document |
 | 12 | Consistency | Pass | Changes only process documents |
 
