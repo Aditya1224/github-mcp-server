@@ -39,14 +39,14 @@ The code is packaged **by feature** (TASK-005).
 - The description says which returned fields are untrusted text written by GitHub users (ARCH-05).
 - List tools follow AD-02: optional `page` and `perPage`, server maximum enforced by rejection, `hasNextPage` from the `Link` header.
 - Tools return compact DTOs, not raw GitHub JSON (ARCH-04).
-- One GitHub request per tool call. No automatic fetching of further pages.
+- One GitHub request per tool call. No automatic fetching of further pages. The only repeats are the bounded retries of temporary failures inside `GitHubApiClient` (TASK-006); tools never retry on their own.
 
 ## 5. Validation and errors
 
 - Validate all input **before** any network call.
 - Reject invalid input with `IllegalArgumentException` and a **fixed message that does not repeat the input**.
 - Use `Locale.ROOT` for every case conversion (ARCH-17).
-- GitHub HTTP errors go through the existing `GitHubApiClient` status mapping. Do not add a second mapping.
+- GitHub HTTP errors go through the existing `GitHubApiClient` status mapping. Do not add a second mapping. Do not add retries for rate limits, 4xx or 500; the retry rules are in `GitHubApiClient` (TASK-006 feature SDD §6.1).
 
 ## 6. STDIO safety and security
 
