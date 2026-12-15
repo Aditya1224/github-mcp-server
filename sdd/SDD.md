@@ -544,7 +544,7 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
 
 ### 8.5 Tool contract and compatibility policy
 
-**Result transport [Verified].** Every tool returns its result as one MCP `text` content item holding a JSON document. No tool publishes an `outputSchema` (`null` for all four in `tools-list.json`) or returns `structuredContent`, so the field contracts in this section are documentation, not machine-checked by clients. **[TBD]** Whether to publish output schemas; **[ASSUMPTION]** Spring AI 2.0.0 can generate them from a return type, which needs checking.
+**Result transport [Verified].** Every tool returns its result as one MCP `text` content item holding a JSON document. No tool publishes an `outputSchema` (`null` for all four in `tools-list.json`) or returns `structuredContent`, so the field contracts in this section are documentation, not machine-checked by clients. **[TBD]** Whether to publish output schemas (ARCH-26); **[ASSUMPTION]** Spring AI 2.0.0 can generate them from a return type, which needs checking.
 
 **Field contract [Implemented].**
 - The fields of each result are exactly those listed in the tool sections, in a fixed order. Nothing else from GitHub is passed on (allow-list).
@@ -558,9 +558,9 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
 | `list_repositories` | Full page of 35 under 100 KB | [Implemented] by design (D-01), checked by `RepositoryMapperTest` |
 | `list_issues` | Full page of 35 under 30 KB | [Implemented], checked by `IssueMapperTest` |
 | `get_repository` | Worst case under 4 KB | [Implemented], checked by `RepositoryDetailMapperTest` |
-| `get_issue` | Not bounded by the server: `body` is passed on whole | [ASSUMPTION] GitHub caps an issue body at 65,536 characters. [TBD] Whether to truncate. |
+| `get_issue` | Not bounded by the server: `body` is passed on whole | [ASSUMPTION] GitHub caps an issue body at 65,536 characters. [TBD] Whether to truncate (ARCH-27). |
 
-**Error contract [Verified].** A failure is a successful JSON-RPC response with `isError: true`. Its text is `Error invoking method: <javaMethod>\r\n<message>`, or the framework's schema-validation text. The messages are the fixed strings of §8 and §13.2. There is no machine-readable error code, so a client can only match text. **[TBD]** A stable error code per condition (ARCH-09).
+**Error contract [Verified].** A failure is a successful JSON-RPC response with `isError: true`. Its text is `Error invoking method: <javaMethod>\r\n<message>`, or the framework's schema-validation text. The messages are the fixed strings of §8 and §13.2. There is no machine-readable error code, so a client can only match text. **[TBD]** A stable error code per condition (ARCH-09, ARCH-26).
 
 **Semantics.** All tools are read-only and idempotent (§8.3). The same call can still return different data later, because GitHub data changes. Pages are not snapshots: an item can be repeated or skipped between pages.
 
@@ -578,7 +578,7 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
   - a new result field;
   - looser validation.
 - Precedent: TASK-002 made a breaking change (it removed `owner` from `list_repositories`) and documented it in `README.md`.
-- **[TBD]** Versioning: the server reports `0.0.1` in `initialize`, and that version is not changed by tool changes. A semantic-versioning rule (major version for a breaking change) and a deprecation period are not decided.
+- **[TBD]** Versioning: the server reports `0.0.1` in `initialize`, and that version is not changed by tool changes. A semantic-versioning rule (major version for a breaking change) and a deprecation period are not decided (ARCH-29).
 
 ---
 
@@ -627,7 +627,7 @@ The unused capabilities are turned on by the Spring AI auto-configuration defaul
 | GitHub answers 502–504 just inside each timeout | 3 × (10 s + 20 s) + 1.5 s ≈ **91.5 s** (theoretical) |
 | Read timeout | Not retried: ≤ 30 s |
 
-**[TBD]** The MCP client's own tool-call timeout. If it is shorter than these bounds, the client gives up while the server keeps working (§13.4, F14).
+**[TBD]** The MCP client's own tool-call timeout. If it is shorter than these bounds, the client gives up while the server keeps working (§13.4, F14; ARCH-28).
 
 **Concurrency.** `SYNC` mode with blocking I/O. Requests sent without waiting for replies can lose replies (L20), so clients should send one call at a time. **[ASSUMPTION]** Spring AI 2.0.0 handles one STDIO request at a time in `SYNC` mode.
 
@@ -840,9 +840,9 @@ Consequences:
 | F9 | Read timeout | `HttpTimeoutException` | No retry [Verified, stub] | `Unable to communicate…` | Retry later |
 | F10 | Repository renamed (301) | Status | Not followed | `HTTP status: 301` | Use the new name (ARCH-14) |
 | F11 | 200 with an unexpected body | Mapper | No retry; the body is not quoted | `Unexpected response from GitHub API.` | Report it |
-| F12 | Very large response | — | The body is read whole into memory (`BodyHandlers.ofString`) with no size cap | Normal result, or `OutOfMemoryError` in an extreme case | [TBD] Body size cap. **[ASSUMPTION]** Bounded in practice by `per_page` ≤ 35 and GitHub's field limits. |
+| F12 | Very large response | — | The body is read whole into memory (`BodyHandlers.ofString`) with no size cap | Normal result, or `OutOfMemoryError` in an extreme case | [TBD] Body size cap (ARCH-27). **[ASSUMPTION]** Bounded in practice by `per_page` ≤ 35 and GitHub's field limits. |
 | F13 | Several calls in flight | — | Replies lost (L20) [Verified] | The client waits for a reply that never comes | Send one call at a time |
-| F14 | Client cancels or times out | — | **[TBD]** Cancellation not handled; the call runs to completion | Nothing more | — |
+| F14 | Client cancels or times out | — | **[TBD]** Cancellation not handled; the call runs to completion (ARCH-28) | Nothing more | — |
 | F15 | Log directory not writable | Logback | **[ASSUMPTION]** Logback reports the error on stderr and the server keeps running without a file log | Nothing | Set `GITHUB_MCP_LOG_DIR` |
 | F16 | Client closes stdin | Transport | **[ASSUMPTION]** The process ends | — | — |
 | F17 | Interrupt during a retry wait | `InterruptedException` | Interrupt flag kept [Verified, test] | `GitHub API request interrupted.` | — |

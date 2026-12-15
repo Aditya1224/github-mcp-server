@@ -40,6 +40,7 @@
 
 | ID | Summary | Approved |
 |---|---|---|
+| D-010-01 | NFR-01: the `architecture-review.md` limit is raised from 450 to 500 lines. The four new findings ARCH-26 to ARCH-29, written as compact paragraphs, bring the review to 466 lines. | Owner, 2026-12-15 |
 
 ## 6. Gaps and follow-ups
 

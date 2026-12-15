@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Project | `github-mcp-server` 0.0.1 |
-| Review revision | 4 |
+| Review revision | 5 |
 | Review date | 2026-12-15 (revision 1: 2026-12-13) |
 | Companion document | [SDD.md](SDD.md) |
 | Reviewer role | `github-mcp-architect` agent |
@@ -20,6 +20,7 @@ This document is the only place where a finding's status is written (`.claude/ru
 | 2 | 2026-12-15 | Re-verified against the source; 5 new findings (ARCH-21 to ARCH-25). |
 | 3 | 2026-12-15 | Re-checked against TASK-002; statuses then updated by TASK-003 to TASK-008 as each story was merged. |
 | 4 | 2026-12-15 | TASK-009: one current status per finding; resolved findings reduced to one row each (§4.2); the roadmap lists open work only; "Differences from SDD.md" removed (all rows were incorporated into SDD v1.1). Full earlier text is in git history. |
+| 5 | 2026-12-15 | TASK-010: enterprise review of the SDD; 4 new findings (ARCH-26 to ARCH-29); roadmap rows for its [TBD] items. |
 
 ### Status markers
 
@@ -28,7 +29,7 @@ This document is the only place where a finding's status is written (`.claude/ru
 | **OPEN** | Still present |
 | **PARTLY RESOLVED** | Fixed in part; the status line says what remains |
 | **RESOLVED** | No longer present; listed in §4.2 with the story that resolved it |
-| **PROPOSED** | Number reserved by a story (sdd-workflow §6.5); the story writes the full finding |
+| **PROPOSED** | Number reserved by a story (sdd-workflow §6.5) until the story writes the full finding |
 
 ---
 
@@ -36,7 +37,7 @@ This document is the only place where a finding's status is written (`.claude/ru
 
 The server is small, readable and layered by feature: tool classes → shared client and paging → configuration. The token is kept out of code, results and logs, inputs are checked before any network call, and every tool returns a compact, allow-listed result with read-only annotations and a description that states its scope and its untrusted fields.
 
-The three serious MCP-level problems of revision 1 (log lines on stdout, tools advertised as destructive, silently truncated raw payloads) are resolved, as are 11 further findings (§4.2). What remains is smaller: error detail and redirects (ARCH-09, ARCH-14), duplicated input checks (ARCH-10), some test and build hygiene (ARCH-11, -12, -13, -16), unused capabilities (ARCH-18), diagnostics (ARCH-22) and the client abstraction (ARCH-15). None needs a redesign.
+The three serious MCP-level problems of revision 1 (log lines on stdout, tools advertised as destructive, silently truncated raw payloads) are resolved, as are 11 further findings (§4.2). What remains is smaller: error detail and redirects (ARCH-09, ARCH-14), duplicated input checks (ARCH-10), some test and build hygiene (ARCH-11, -12, -13, -16), unused capabilities (ARCH-18), diagnostics (ARCH-22) and the client abstraction (ARCH-15). Revision 5 added four contract and robustness gaps (ARCH-26 to ARCH-29). None needs a redesign.
 
 ### 1.1 Open findings by severity
 
@@ -45,9 +46,9 @@ The three serious MCP-level problems of revision 1 (log lines on stdout, tools a
 | Critical | 0 | — |
 | High | 0 | — |
 | Medium | 3 | ARCH-09, ARCH-10, ARCH-11 |
-| Low | 6 | ARCH-12 to ARCH-16, ARCH-22 |
-| Informational | 2 | ARCH-18, ARCH-20 |
-| **Open total** | **11** | Resolved: 14 (§4.2) |
+| Low | 9 | ARCH-12 to ARCH-16, ARCH-22, ARCH-26 to ARCH-28 |
+| Informational | 3 | ARCH-18, ARCH-20, ARCH-29 |
+| **Open total** | **15** | Resolved: 14 (§4.2) |
 
 ### 1.2 Open findings index
 
@@ -64,10 +65,10 @@ The three serious MCP-level problems of revision 1 (log lines on stdout, tools a
 | ARCH-18 | Server advertises capabilities it does not provide | Informational | MCP auto-configuration | P3 | OPEN |
 | ARCH-20 | Synchronous, single-client design | Informational | Architecture | — | OPEN |
 | ARCH-22 | No application-level logging or diagnostics | Low | All `src/main` classes | P2 | OPEN |
-| ARCH-26 | No output schema or error codes in tool results | — | MCP tools | — | PROPOSED (TASK-010) |
-| ARCH-27 | Response bodies read whole with no size cap; `get_issue` body unbounded | — | `GitHubApiClient`, `get_issue` | — | PROPOSED (TASK-010) |
-| ARCH-28 | A call cancelled by the client keeps running | — | Framework, `GitHubApiClient` | — | PROPOSED (TASK-010) |
-| ARCH-29 | No versioning or deprecation rule for tool changes | — | Tool contract | — | PROPOSED (TASK-010) |
+| ARCH-26 | No output schema or error codes in tool results | Low | MCP tools | P3 | OPEN |
+| ARCH-27 | Response bodies read whole with no size cap; `get_issue` body unbounded | Low | `GitHubApiClient`, `get_issue` | P3 | OPEN |
+| ARCH-28 | A call cancelled by the client keeps running | Low | Framework, `GitHubApiClient` | P3 | OPEN |
+| ARCH-29 | No versioning or deprecation rule for tool changes | Informational | Tool contract | P3 | OPEN |
 
 **Priority key.** P1: fix in the next iteration. P2: plan soon. P3: backlog.
 
@@ -81,6 +82,7 @@ The three serious MCP-level problems of revision 1 (log lines on stdout, tools a
 | 2 (2026-12-15) | Read every source, test, build and configuration file and `sdd/`; re-checked line references; searched for loggers (none) and for token patterns in the workspace (none). No build or runtime probe. |
 | 3 (2026-12-15) | Re-checked against the TASK-002 source and suite. Later statuses come from each story's verification (their `traceability.md` or implementation records). |
 | 4 (2026-12-15) | Restructure only (TASK-009); no new evidence. |
+| 5 (2026-12-15) | Enterprise review of `SDD.md` against the source and configuration (TASK-010); no runtime probe. |
 
 Evidence inside a finding was recorded in the revision it names; line numbers refer to the code at that time.
 
@@ -364,6 +366,32 @@ After ARCH-01 has moved console output off stdout, add SLF4J logging in `GitHubA
 
 ---
 
+### ARCH-26: No output schema or error codes in tool results
+
+**Status: OPEN.** First reported in revision 5. Low · MCP tools · P3.
+
+**Evidence:** `outputSchema` is `null` for all four tools in `src/test/resources/contract/tools-list.json`; results are a JSON document in one `text` item; errors are text only (SDD §8.5). **Impact:** clients cannot validate results or tell error kinds apart except by matching message text. **Recommendation** *(source change: needs approval)*: check whether Spring AI 2.0.0 can publish output schemas and `structuredContent`; add a stable error code per condition together with ARCH-09.
+
+### ARCH-27: Response bodies read whole with no size cap
+
+**Status: OPEN.** First reported in revision 5. Low · `GitHubApiClient`, `get_issue` · P3.
+
+**Evidence:** `GitHubApiClient` reads every body with `HttpResponse.BodyHandlers.ofString()`; `get_issue` passes `body` on whole (SDD §8.5, §13.4 F12). **Impact:** memory use and result size depend on GitHub's limits, not the server's; a long issue body fills model context. **Recommendation** *(source change: needs approval)*: a body-size cap in the client with a fixed error, and a decision on truncating `body`.
+
+### ARCH-28: A call cancelled by the client keeps running
+
+**Status: OPEN.** First reported in revision 5. Low · framework, `GitHubApiClient` · P3.
+
+**Evidence:** No project code handles MCP cancellation; with retries a call can take up to about 90 s (SDD §9.1, §13.4 F14). **Impact:** after a client timeout the server keeps the request, and in `SYNC` mode it may delay the next call. **Recommendation:** find out how Spring AI 2.0.0 reports `notifications/cancelled` to tool code, and the MCP client's tool timeout; then decide on cancellation or a shorter retry budget.
+
+### ARCH-29: No versioning or deprecation rule for tool changes
+
+**Status: OPEN.** First reported in revision 5. Informational · tool contract · P3.
+
+**Evidence:** The server always reports version `0.0.1`; TASK-002 changed `list_repositories` incompatibly without a version change (SDD §8.5). **Impact:** clients cannot tell when a tool contract changed. **Recommendation** *(process and configuration: needs approval)*: adopt the breaking and additive rules of SDD §8.5, a semantic version in `spring.ai.mcp.server.version`, and a deprecation period.
+
+---
+
 ### 4.2 Resolved findings
 
 One row per finding. The finding's full text, evidence and recommendation are in git history and in the resolving story's SDD.
@@ -414,8 +442,10 @@ The only list of future work (`.claude/rules/sdd-workflow.md` §7). Every item n
 | 4 | ARCH-11 remainder, ARCH-12, ARCH-13: coverage tool (needs `pom.xml` approval), duplicate 403 test, account-independent integration test, faster test JVM exit | Tests, build | S |
 | 5 | ARCH-15 interface part, ARCH-16, ARCH-18: housekeeping | Source, `pom.xml`, configuration | S |
 | 6 | ARCH-20: concurrent use and remote deployment, only if the scope changes | Architecture | L |
+| 7 | ARCH-26, ARCH-29: output schemas, error codes (with ARCH-09), versioning and deprecation rule | Source, configuration, process | M |
+| 8 | ARCH-27, ARCH-28: body-size cap, `get_issue` body decision, cancellation | Investigation, source | S |
 
-**Not tied to a finding** (from SDD v1.9 §16, kept here so the roadmap is the only list of future work):
+**Not tied to a finding** (kept here so the roadmap is the only list of future work):
 
 | Item | Addresses | Type of change | Effort |
 |---|---|---|---|
@@ -423,6 +453,7 @@ The only list of future work (`.claude/rules/sdd-workflow.md` §7). Every item n
 | Optional ETag / `If-None-Match` caching to save rate-limit quota | SDD L4 | Source | M |
 | Mark untrusted fields in tool output, beyond the descriptions, and document the risk for client users | SDD L14 | Source, docs | M |
 | New requirements-engineering tools: issue comments, labels, milestones, search, pull request details | Project purpose | New features | M each |
+| Enterprise operations (SDD v2.1 [TBD] items): per-session call budget (§9.1), token rotation and leak runbook (§10.4), proxy and custom CA support (§10.4), data-classification policy for AI access (§10.6), dependency scanning and SBOM in CI (§18) | SDD §9.1, §10.4, §10.6, §18 | Process, source, CI | M |
 
 ---
 
