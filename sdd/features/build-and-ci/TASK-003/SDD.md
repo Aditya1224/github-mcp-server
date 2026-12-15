@@ -205,4 +205,14 @@ See [Traceability](traceability.md).
 |---|---|---|---|
 
 ### 17.3 Verification evidence
-*Filled in from plan step 3.*
+
+| Test | Result | Evidence |
+|---|---|---|
+| T-REG-01 | Pass | `./mvnw -B test` locally after steps 1 and 2: 234 tests, 0 failures. No change under `src/` or in `pom.xml` compared with `develop`. |
+| T-MCP-01 | Pass | Fresh clone of the branch, `./mvnw package`, then `java -jar target/github-mcp-server-0.0.1.jar` (the `.mcp.json` arguments) from the clone's folder: `initialize` answered, `tools/list` returned the 4 tools. |
+| T-CI-01 | Pass, **[Verified]** | Pull request #14: the `test` job passed in about 22 s, `Tests run: 234, Failures: 0, Errors: 0, Skipped: 1`, `BUILD SUCCESS`. |
+| T-CI-02 | Pass, **[Verified]** | Throw-away draft pull request #15 with a deliberately failing test: the `test` job failed (`Tests run: 235, Failures: 1`), and the `surefire-reports` artifact (about 47 KB) was uploaded. The pull request was closed and its branch deleted without merging. |
+| T-CI-03 | Pass, **[Verified]** | Same run as T-CI-01: `GitHubApiClientIntegrationTest` reported `Skipped: 1`; no token in CI. |
+
+### 17.4 Other observations
+- The whole CI job took about 22 s, so the 30-second test JVM wait of ARCH-13 did not occur on the Linux runner. ARCH-13 may be specific to Windows; recheck it in the story that addresses it.
