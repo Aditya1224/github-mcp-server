@@ -27,7 +27,7 @@
 | **CHANGED** | Still valid; evidence, severity or recommendation changed (the finding says what changed) |
 | **UNCHANGED** | Re-verified against current code; still valid as written in revision 1 |
 | **PARTLY RESOLVED** | Fixed for some tools or parts; the finding says which remain (rev. 3; ARCH-15 in TASK-005) |
-| **RESOLVED** | No longer present (ARCH-19 in TASK-003; ARCH-01, -06, -23, -25 in TASK-004; ARCH-21, -24 in TASK-006; ARCH-03, -08, -17 in TASK-007) |
+| **RESOLVED** | No longer present (ARCH-19 in TASK-003; ARCH-01, -06, -23, -25 in TASK-004; ARCH-21, -24 in TASK-006; ARCH-03, -08, -17 in TASK-007; ARCH-02, -04, -05, -07 in TASK-008) |
 
 ### Evidence types
 
@@ -64,12 +64,12 @@ Since revision 1 nothing has been fixed. Revision 2 adds smaller observations on
 | ID | Title | Severity | Component | Priority | Status (rev. 2) | Status (rev. 3) |
 |---|---|---|---|---|---|---|
 | ARCH-01 | Log output is written to the STDIO protocol channel | High | `application.yml` / logging | P1 | UNCHANGED | RESOLVED (TASK-004) |
-| ARCH-02 | Read-only tools advertised as destructive | Medium | `RepositoryTools` | P1 | UNCHANGED | PARTLY RESOLVED (fixed for `list_repositories`, `list_issues`, `get_issue`; TASK-007) |
+| ARCH-02 | Read-only tools advertised as destructive | Medium | `RepositoryTools` | P1 | UNCHANGED | RESOLVED (TASK-008) |
 | ARCH-03 | List results silently cut off at 100 | High | `RepositoryTools` | P1 | CHANGED | RESOLVED (TASK-007) |
-| ARCH-04 | Raw, unbounded GitHub payloads returned to the model | High | `RepositoryTools`, `GitHubApiClient` | P1 | UNCHANGED | PARTLY RESOLVED (`get_repository` remains; TASK-007) |
-| ARCH-05 | Untrusted GitHub content passed to the model unchanged (prompt injection) | Medium | `RepositoryTools` | P2 | UNCHANGED | PARTLY RESOLVED (`list_repositories` and the issue tools warn; `get_repository` open) |
+| ARCH-04 | Raw, unbounded GitHub payloads returned to the model | High | `RepositoryTools`, `GitHubApiClient` | P1 | UNCHANGED | RESOLVED (TASK-008) |
+| ARCH-05 | Untrusted GitHub content passed to the model unchanged (prompt injection) | Medium | `RepositoryTools` | P2 | UNCHANGED | RESOLVED (TASK-008; residual risk L14) |
 | ARCH-06 | Missing token not detected at startup | Medium | `GitHubProperties` | P1 | UNCHANGED | RESOLVED (TASK-004) |
-| ARCH-07 | Tool descriptions say "public"; behaviour does not match decision AD-01 | Medium | `RepositoryTools` | P2 | CHANGED | PARTLY RESOLVED (`get_repository` remains; TASK-007) |
+| ARCH-07 | Tool descriptions say "public"; behaviour does not match decision AD-01 | Medium | `RepositoryTools` | P2 | CHANGED | RESOLVED (TASK-008) |
 | ARCH-08 | `list_issues` returns pull requests as issues | Medium | `RepositoryTools.listIssues` | P2 | UNCHANGED | RESOLVED (TASK-007) |
 | ARCH-09 | Error contract loses GitHub detail and exposes Java internals | Medium | `GitHubApiClient`, framework | P2 | UNCHANGED | UNCHANGED |
 | ARCH-10 | Input validation duplicated, with different rules | Medium | `RepositoryTools` | P2 | UNCHANGED | UNCHANGED |
@@ -170,6 +170,8 @@ Send console logging to stderr, or turn it off and keep the file appender: for e
 
 **Status (TASK-007): PARTLY RESOLVED.** `list_issues` and `get_issue` declare the same four hints and the titles "List issues" and "Get issue" (T-CON-02b, snapshot). Only `get_repository` remains (TASK-008).
 
+**Status (TASK-008): RESOLVED.** `get_repository` declares the four hints and the title "Get repository" (T-CON-03, snapshot, JAR probe). All four tools now publish `readOnlyHint: true`, `destructiveHint: false`.
+
 | Field | Detail |
 |---|---|
 | Severity | **Medium** |
@@ -227,6 +229,8 @@ Per AD-02: add optional `page` and `perPage` parameters to `list_repositories` a
 
 **Status (TASK-007): PARTLY RESOLVED.** `list_issues` returns 9 fields per issue and `get_issue` 14 (`IssueMapper`); live, 9 issues gave 3,044 bytes, while one raw issue is 3–12 KB. Only `get_repository` remains (TASK-008).
 
+**Status (TASK-008): RESOLVED.** `get_repository` returns a 19-field `RepositoryDetail`; live, 465 bytes instead of 6,026, without `permissions`, `parent`, `source` or `*_url` fields (TASK-008 feature SDD §17.3). No tool returns raw GitHub JSON.
+
 | Field | Detail |
 |---|---|
 | Severity | **High** |
@@ -252,6 +256,8 @@ Map responses to compact records, for example `RepositorySummary(name, fullName,
 **Status (rev. 3): PARTLY RESOLVED.** `list_repositories` returns one free-text field (`description`), and its tool description says that descriptions are untrusted. The other three tools still pass issue bodies and descriptions through without a warning.
 
 **Status (TASK-007): PARTLY RESOLVED.** `list_issues` names titles, labels and author names as untrusted; `get_issue` also the body and user names. List results carry no `body`. `get_repository` remains.
+
+**Status (TASK-008): RESOLVED.** `get_repository` names its description, topics and homepage as untrusted. Every tool now returns structured, allow-listed records, names its untrusted fields in its description, and `body` is returned only by `get_issue`; `README.md` documents the risk. The text itself still reaches the model unchanged by design; that residual risk stays recorded as SDD limitation L14.
 
 | Field | Detail |
 |---|---|
@@ -302,6 +308,8 @@ Add `@Validated` to `GitHubProperties` with `@NotBlank` on `token` and `baseUrl`
 **Status (rev. 3): PARTLY RESOLVED.** The `list_repositories` description states its real scope (the token owner's own public and private repositories). `get_repository` still says "public" (`RepositoryTools.java` line 101); `list_issues` and `get_issue` do not state their scope.
 
 **Status (TASK-007): PARTLY RESOLVED.** `list_issues` and `get_issue` say "that the configured token can read, public or private". Only `get_repository` remains (TASK-008).
+
+**Status (TASK-008): RESOLVED.** `get_repository` says "that the configured token can read, public or private". All four descriptions now match AD-01.
 
 | Field | Detail |
 |---|---|

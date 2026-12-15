@@ -5,8 +5,8 @@
 | Task | TASK-008 |
 | GitHub issue | [#12](https://github.com/Aditya1224/github-mcp-server/issues/12) |
 | Branch | `feature/task008-get-repository` |
-| Status | **Approved** (project owner, 2026-12-15) |
-| Document version | 0.2 |
+| Status | **Implemented and verified** (plan steps 0–4 done, 2026-12-15) |
+| Document version | 0.3 |
 | Document date | 2026-12-15 |
 | Parent documents | [SDD.md](../../../SDD.md) · [Architecture review](../../../architecture-review.md) · [Architecture decisions](../../../architecture/architecture-decisions.md) (AD-01) |
 | Related | [Implementation plan](implementation-plan.md) · [Traceability](traceability.md) · [Feature overview](../SDD.md) · [TASK-002](../TASK-002/SDD.md) (the standard to match) · [TASK-007](../../issue-management/TASK-007/SDD.md) (the same change for the issue tools) |
@@ -16,9 +16,10 @@
 |---|---|---|
 | 0.1 | 2026-12-15 | First draft |
 | 0.2 | 2026-12-15 | Approved. OQ-01 to OQ-05 decided as proposed, including the test changes of §14.2 and read-only live calls in steps 0 and 4. |
+| 0.3 | 2026-12-15 | Implementation record (§17.2–17.4); statuses updated. |
 
 ### How to read this document
-Status labels: **[Implemented]**, **[Verified]**, **[Limitation]**, **[Proposed]** (see `.claude/rules/sdd-workflow.md`). Everything in this document is **[Proposed]** until implemented.
+Status labels: **[Implemented]**, **[Verified]**, **[Limitation]**, **[Proposed]** (see `.claude/rules/sdd-workflow.md`). Since version 0.3, §1.2 S1–S4 and FR-01 to FR-06 are **[Implemented]** (commits in §17.2); FR-01, FR-02 and FR-05 are also **[Verified]** by the built JAR and live calls (§17.3).
 
 The issue names the feature "Repository details". The story lives in the `repository-listing` feature, because that overview already owns `get_repository` and lists the gaps this story closes.
 
@@ -221,3 +222,40 @@ Live, read-only calls to `api.github.com` with the owner's token, 2 requests, fi
 | Shared code | — | None changed (`GitHubApiClient`, `pagination`, `issue`) | Client and issue tests unchanged |
 
 `RepositoryMapper` is used only by `RepositoryTools` (a Javadoc mention in `IssueMapper` is not a dependency).
+
+### 17.2 Plan steps 1–3 (2026-12-15)
+| Step | Commit | Change | Suite |
+|---|---|---|---|
+| 0 | `512221b`, `7050e0b` | SDD, plan, traceability; step 0 findings (§17.1) | 368 |
+| 1 | `2118d98` | `RepositoryDetail`; `RepositoryMapper.toDetail`, `toJson(RepositoryDetail)` and helpers `nestedText`, `bool` (81 lines added, none changed); fixture `repo-detail.json`; T-DET-01 – 04 | 386 |
+| 2 | `d317cc2` | `get_repository` returns the compact result; baseline stub and B-GR-01 changed per §14.2; T-GR-01 – 04 | 391 |
+| 3 | `5a69b2d` | Title, annotations and description of §5.1; `ToolContractTest.otherToolsUnchanged` → `getRepositoryContract` (T-CON-03) per §14.2; snapshot regenerated (only `title`, `description`, `annotations` of `get_repository`) | 391 |
+
+Suite = `./mvnw test` testcases without `GITHUB_TOKEN`, 0 failures, 1 skipped (`GitHubApiClientIntegrationTest`). `GitHubApiClient`, `pagination`, `issue`, `pom.xml` and `application.yml` are unchanged (R-3); `RepositoryMapperTest` and `RepositoryToolsTest` unchanged and passing.
+
+**Notes**
+- T-GR-04 also checks that `permissions` is absent from the result.
+- In step 2 one local run reported an error in `StdioProtocolChannelTest` after its 5 tests had passed: JUnit could not delete its temporary log folder because the child server process still held the log file (Windows file lock). Unrelated to this story (that test does not call `get_repository`); the re-run passed. Recorded here in case it recurs; a fix would be a separate change.
+
+### 17.3 Plan step 4: verification (2026-12-15)
+| Check | Result |
+|---|---|
+| CI | PR [#25](https://github.com/Aditya1224/github-mcp-server/pull/25): `test` passed |
+| Built JAR, STDIO probe | JAR built from `5a69b2d` in a separate clone; synthetic token, no GitHub request. Compared with the TASK-007 JAR: `list_repositories`, `list_issues`, `get_issue` identical; `get_repository` changed as intended; all 8 invalid-input errors identical; every stdout line JSON-RPC. |
+| L20 during the probe | The first probe run, with calls 1 s apart, lost replies 3, 8, 9 and 10 and the server logged `Failed to enqueue message` (known limitation L20). With calls 3 s apart all 10 replies arrived. Not caused by this story; L20 stays open. |
+| T-LIVE-01 | Built JAR with the owner's token, 2 read-only calls, counts only; output and logs deleted afterwards. |
+
+| Call | Result |
+|---|---|
+| `get_repository` on this repository | 19 fields, 465 bytes (raw object: 6,026 bytes, §17.1), no `permissions` |
+| `get_repository` on a missing repository | "GitHub resource not found." |
+| Token | Absent from stdout, stderr and log file; stdout held only JSON-RPC lines |
+
+### 17.4 Acceptance
+| AC | Result | Evidence |
+|---|---|---|
+| AC-01 | Met | T-DET-01, T-DET-04, T-GR-01, T-LIVE-01 |
+| AC-02 | Met | T-CON-03, snapshot, JAR probe |
+| AC-03 | Met | T-CON-03 |
+| AC-04 | Met | §14.2, OQ-04; changes applied exactly as listed (steps 2, 3) |
+| AC-05 | Met | Snapshot diff touches only `get_repository`; JAR probe; the other tools' tests unchanged |

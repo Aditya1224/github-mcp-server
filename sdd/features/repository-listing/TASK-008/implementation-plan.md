@@ -5,8 +5,8 @@
 | Task | TASK-008 |
 | GitHub issue | [#12](https://github.com/Aditya1224/github-mcp-server/issues/12) |
 | Branch | `feature/task008-get-repository` |
-| Status | **Approved** (project owner, 2026-12-15) |
-| Plan version | 0.2 |
+| Status | **Done** (steps 0–5, 2026-12-15) |
+| Plan version | 0.3 |
 | Parent documents | [Feature SDD](SDD.md) · [SDD.md](../../../SDD.md) · [Traceability](traceability.md) |
 
 ### Change history
@@ -14,6 +14,7 @@
 |---|---|---|
 | 0.1 | 2026-12-15 | First draft |
 | 0.2 | 2026-12-15 | Approved |
+| 0.3 | 2026-12-15 | Steps 0–5 done; commits in feature SDD §17.2 |
 
 ## Rules for every step
 - **R-1** `./mvnw test` passes after every step, without `GITHUB_TOKEN`.
