@@ -213,6 +213,16 @@ See [Traceability](traceability.md).
 | T-CI-01 | Pass, **[Verified]** | Pull request #14: the `test` job passed in about 22 s, `Tests run: 234, Failures: 0, Errors: 0, Skipped: 1`, `BUILD SUCCESS`. |
 | T-CI-02 | Pass, **[Verified]** | Throw-away draft pull request #15 with a deliberately failing test: the `test` job failed (`Tests run: 235, Failures: 1`), and the `surefire-reports` artifact (about 47 KB) was uploaded. The pull request was closed and its branch deleted without merging. |
 | T-CI-03 | Pass, **[Verified]** | Same run as T-CI-01: `GitHubApiClientIntegrationTest` reported `Skipped: 1`; no token in CI. |
+| T-PROT-01 | Pass, **[Verified]** | Protection read back from the API for `develop` and `main`: required check `test`, `strict: false` (OQ-03), 1 approving review, `enforce_admins: false` (OQ-02). Pull request #14 then reported `mergeStateStatus: BLOCKED`, `reviewDecision: REVIEW_REQUIRED`. A real merge attempt was not made, so that a failed protection could not merge #14 by accident. |
+
+**Branch protection applied (plan step 4, 2026-12-15)**, identical on `develop` and `main`:
+
+| Setting | Value |
+|---|---|
+| Required status check | `test` (job of `.github/workflows/ci.yml`) |
+| Require branches to be up to date | No (OQ-03) |
+| Required approving reviews | 1 |
+| Include administrators | No (OQ-02): the owner merges with `gh pr merge --admin`, only when `test` is green |
 
 ### 17.4 Other observations
 - The whole CI job took about 22 s, so the 30-second test JVM wait of ARCH-13 did not occur on the Linux runner. ARCH-13 may be specific to Windows; recheck it in the story that addresses it.
