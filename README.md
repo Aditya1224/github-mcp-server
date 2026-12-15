@@ -175,7 +175,7 @@ The code is packaged by feature. A feature package (`repository`, `issue`) holds
 
 - `list_issues` removes pull requests after GitHub has paged the results, so a page can hold fewer than `perPage` issues, or none, while `hasNextPage` is still true.
 - `list_repositories` lists only your own repositories (no organisations, no other users).
-- Send tool calls one at a time: with several calls in flight, replies have been lost (see the SDD, L20).
+- Send tool calls one at a time: with several calls in flight, replies have been lost (ARCH-30 in `sdd/architecture-review.md`).
 - A missing token is caught at startup, but an invalid or expired one shows up only on the first call.
 
 See [`sdd/SDD.md`](sdd/SDD.md) for the full design and [`sdd/architecture-review.md`](sdd/architecture-review.md) for the review findings and planned improvements.

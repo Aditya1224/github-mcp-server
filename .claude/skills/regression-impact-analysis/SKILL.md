@@ -11,14 +11,14 @@ Act as a Senior Java Technical Lead responsible for release safety.
 
 ## 2. Objective
 
-For a given change (a feature SDD, an implementation-plan step, a diff or a branch), identify everything that can break, and state how each risk is covered by tests. Do not change code.
+For a given change (a task SDD and its plan step, a diff or a branch), identify everything that can break, and state how each risk is covered by tests. Do not change code.
 
 ## 3. Inputs
 
-- The change: feature SDD and plan step, or `git diff <base>...HEAD`
+- The change: task SDD (`sdd/features/<feature>/TASK-nnn/SDD.md`) and plan step, or `git diff <base>...HEAD`
 - `sdd/SDD.md` (§7 class responsibilities, §8 tool specifications)
 - `sdd/architecture/component-architecture.md`
-- The story's `traceability.md` (`sdd/features/<feature>/TASK-nnn/`)
+- The task SDD's requirements table (up to TASK-011, the story's `traceability.md`)
 - Existing tests under `src/test`
 
 ## 4. Steps
@@ -32,7 +32,7 @@ For a given change (a feature SDD, an implementation-plan step, a diff or a bran
 5. **Check output compatibility.** For each affected tool, say whether its result format changes. A tool not in scope must return byte-for-byte the same output.
 6. **Check cross-cutting rules.** STDIO safety (no stdout), token never in output, validation before network, `pagination` imports nothing feature-specific.
 7. **Map coverage.** For each risk, name the existing test that protects it (for example `RepositoryToolsBaselineTest`, `ToolContractTest`, `GitHubApiClientMockTest`). Where none exists, recommend a baseline test to add **before** the change.
-8. **Documents.** List the SDD sections, diagrams and traceability rows that must be updated.
+8. **Documents.** List the SDD sections, diagrams and task-SDD requirement rows that must be updated. The output goes into the task SDD, section "Impact and regression analysis".
 
 ## 5. Output
 

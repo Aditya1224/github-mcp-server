@@ -155,16 +155,12 @@ sdd/
   features/
     <feature-name>/
       SDD.md                     (feature overview, shared)
-      TASK-nnn/                  (one folder per user story)
-        SDD.md
-        implementation-plan.md
-        traceability.md
+      TASK-nnn/                  (one folder per task)
+        SDD.md                   (the one task document, from TASK-012)
   templates/
-    feature-sdd-template.md
-    implementation-plan-template.md
-    traceability-template.md
+    task-sdd-template.md
 
-Create a new story's documents from `sdd/templates/` in its own `TASK-nnn/` folder. A story edits only its own folder until its documentation step (`.claude/rules/sdd-workflow.md` §6). Follow the rules in `.claude/rules/`.
+Create a new task's `SDD.md` from `sdd/templates/task-sdd-template.md` in its own `TASK-nnn/` folder. A task edits only its own folder until its documentation step (`.claude/rules/sdd-workflow.md` §7). Folders up to TASK-011 have three files and are frozen records. Follow the rules in `.claude/rules/`.
 
 ### SDD.md
 
@@ -284,9 +280,9 @@ Available Skills:
 
 - Preserve the existing project architecture and implementation.
 - For documentation-only tasks, modify only relevant files under `sdd/`.
-- While a story is in progress, edit only its own folder `sdd/features/<feature>/TASK-nnn/`. Shared documents (`sdd/SDD.md`, `sdd/architecture/*`, the feature overview `sdd/features/<feature>/SDD.md`) are edited only in the story's final documentation step, after updating from `develop` (`.claude/rules/sdd-workflow.md` §6.2).
+- While a story is in progress, edit only its own folder `sdd/features/<feature>/TASK-nnn/`. Shared documents (`sdd/SDD.md`, `sdd/architecture/*`, the feature overview `sdd/features/<feature>/SDD.md`) are edited only in the story's final documentation step, after updating from `develop` (`.claude/rules/sdd-workflow.md` §7.2).
 - Do not modify Java source code, `pom.xml`, `application.yml`, or other configuration files without explicit user approval.
-- Label every statement with the status labels from `.claude/rules/sdd-workflow.md` §3:
+- Label every statement with the status labels from `.claude/rules/sdd-workflow.md` §8:
   - `[Implemented]`: exists in source code or configuration
   - `[Verified]`: observed by running the built JAR or live calls
   - `[Limitation]`: known weakness

@@ -153,7 +153,7 @@ flowchart TD
 
 ## 5. Client-controlled pagination (AD-02), general form
 
-**Implemented for `list_repositories`** (diagram 2, TASK-002), with `page` default 1, `perPage` default 30 and maximum 35, larger values rejected (SDD §8.3). **Implemented for `list_issues`** (TASK-007), the instance shown below; it reuses the `pagination` package unchanged and removes pull requests after the page arrives.
+**Implemented for `list_repositories`** (diagram 2, TASK-002), with `page` default 1, `perPage` default 30 and maximum 35, larger values rejected (AD-02 in the [decision register](architecture-decisions.md#ad-02-client-controlled-pagination-with-a-server-enforced-maximum)). **Implemented for `list_issues`** (TASK-007), the instance shown below; it reuses the `pagination` package unchanged and removes pull requests after the page arrives.
 
 ```mermaid
 sequenceDiagram

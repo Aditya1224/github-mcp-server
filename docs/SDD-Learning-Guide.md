@@ -35,7 +35,7 @@ You would not let builders start without plans, and you would not approve plans 
 | **Decide before you build** | Mistakes are cheapest to fix on paper | No production code is written before its design is approved (project rule) |
 | **Shared understanding** | Everyone, not only the author, can understand the system | §1.1 says the goal: "a senior developer can understand, run, change and extend it without a walkthrough" |
 | **Reviewable risk** | Security, cost and failure risks are visible before release | §5 (threat model), §6.5 (failure modes), §9.1 (risk register) |
-| **Traceability** | Every requirement can be followed to design, code and tests | Each story has a `traceability.md` linking issue → requirements → code → tests |
+| **Traceability** | Every requirement can be followed to design, code and tests | Each task SDD links issue → requirements → tests → commits in its requirements table and logs (stories up to TASK-011: `traceability.md`) |
 | **Long life** | People leave; the document stays | Decisions (AD-01, AD-02) keep their reasons, not only their outcome |
 | **Governance** | A board can approve or reject a design in one meeting | §1.4 "ARB assessment" is written for exactly that meeting |
 
@@ -65,7 +65,7 @@ This guide is about the **system SDD**.
 
 1. **It describes the system as it is.** Not plans, not history. Future work lives in the roadmap.
 2. **Every fact lives in one place.** If something is written twice, one copy will become wrong. Link instead.
-3. **It never copies state that changes on its own:** branch names, "PR is open", test counts. Git and CI already show those. (Project rule: `sdd-workflow.md` §7.)
+3. **It never copies state that changes on its own:** branch names, "PR is open", test counts. Git and CI already show those. (Project rule: `sdd-workflow.md` §9.)
 
 ---
 
@@ -77,12 +77,12 @@ An SDD rarely stands alone. Here is what usually surrounds it, and where each fi
 |---|---|---|---|
 | `sdd/SDD.md` | The system design document | The single source of truth for how the server works | Everyone |
 | `sdd/architecture-review.md` | Architecture review | The list of findings (`ARCH-nn`), each with its **only** status (open, resolved…), and the roadmap of future work | Architects, the board |
-| `sdd/architecture/architecture-decisions.md` | Decision register (ADRs) | One line per decision (`AD-nn`) with a link to the full record in `SDD.md` §8 | Anyone asking "why is it like this?" |
+| `sdd/architecture/architecture-decisions.md` | Decision register (ADRs) | The only full record of each decision (`AD-nn`): context, decision, rationale, consequences | Anyone asking "why is it like this?" |
 | `sdd/architecture/system-architecture.md`, `component-architecture.md`, `sequence-diagrams.md` | Mermaid diagrams | Pictures of context, components and message flows, kept as text so they can be reviewed like code | Developers, reviewers |
 | `src/test/resources/contract/tools-list.json` | MCP schema snapshot | The exact tool list that clients see (names, parameters, annotations). A test fails if any of it changes by accident | Developers, client teams |
-| `sdd/features/<feature>/TASK-nnn/` | Story folder | `SDD.md` (design of one change), `implementation-plan.md` (ordered steps), `traceability.md` (issue → code → tests, evidence, deviations) | The story's author and reviewer |
-| `sdd/templates/` | Templates | Starting points for the three story files | Anyone starting a story |
-| `.claude/arch-snapshot.md` | Architecture snapshot | A one-page digest of structural facts (packages, tools, configuration), derived from `SDD.md` for quick orientation. `SDD.md` wins if they differ | New team members, AI assistants |
+| `sdd/features/<feature>/TASK-nnn/SDD.md` | Task SDD | The one document per task: design, plan, progress log, approvals log, scope changes, deviations and evidence. Folders up to TASK-011 split this into `SDD.md`, `implementation-plan.md` and `traceability.md` | The owner and reviewers of that task |
+| `sdd/templates/task-sdd-template.md` | Template | Starting point for a task SDD, with sections marked by tier | Anyone starting a task |
+| `CLAUDE.md` | Session instructions for Claude Code | The session-start procedure, where each kind of information lives, and the approval gates. Holds no system facts; it points to `SDD.md` and the rules | Claude Code at the start of every session; the owner |
 | `.claude/rules/*.md` | Working rules | How we code, test and write SDDs (`coding-standards.md`, `testing-standards.md`, `sdd-workflow.md`) | Everyone writing code or documents |
 | `README.md` | Front door | How to build, configure and run; short tool list | First-time users |
 | `docs/SDD-Learning-Guide.md` | This guide | Teaches how to read the SDD | Learners |
@@ -176,10 +176,10 @@ The **contract** is the promise the server makes to its clients. Breaking it bre
 |---|---|---|---|
 | 4.1 Common behaviour | Rules shared by all tools: output format, two-stage checks, common errors | Write once, not four times | JSON string output; the framework checks types first, then the tool checks values; one shared error table |
 | 4.2 Tool specifications | A full spec per tool (fields below) | Clients build against this | `list_repositories`, `get_repository`, `list_issues`, `get_issue` |
-| 4.3 Validation consistency | Whether all tools check inputs the same way | Inconsistent rules confuse users and hide bugs | Same owner and repository regex in three tools; the repository regex accepts `.` and `..` (L21) |
+| 4.3 Validation consistency | Whether all tools check inputs the same way | Inconsistent rules confuse users and hide bugs | Same owner and repository regex in three tools; the repository regex accepts `.` and `..` (ARCH-10) |
 | 4.4 Tool schemas | The JSON Schema clients receive | The machine-readable contract | Generated from method signatures; pinned by the snapshot test |
 | 4.5 Tool annotations | Safety hints sent with each tool | Clients use them to decide whether to ask the user for confirmation | All four: `readOnlyHint: true`, `destructiveHint: false` |
-| 4.6 Server capabilities | What the server says it can do at handshake | Advertising features you do not have misleads clients | Advertises tools, resources, prompts, completions, logging; only tools are real (L16) |
+| 4.6 Server capabilities | What the server says it can do at handshake | Advertising features you do not have misleads clients | Advertises tools, resources, prompts, completions, logging; only tools are real (ARCH-18) |
 | 4.7 Contract and compatibility policy | Result rules, size limits, error format, what counts as a breaking change | Lets clients upgrade safely | Size limits per tool; errors are text with no codes; versioning rule is [TBD] (ARCH-29) |
 | 4.8 GitHub REST API integration | How we call the outside API | External APIs are a major source of failures and cost | `GET` only, API version `2022-11-28`, only HTTP 200 is success, redirects not followed |
 
@@ -244,11 +244,10 @@ An **ADR** records one important decision with its reasons, so nobody has to gue
 
 | Subsection | (a) What it means | (b) Why architects care | (c) Our server |
 |---|---|---|---|
-| 8.1 ADR index | A list of all decisions with status and date | Quick overview of what is settled | AD-01, AD-02, both Accepted on 2026-12-13 |
-| 8.2, 8.3 Each ADR | The full record | Keeps the *why*, not only the *what* | AD-01: tools may read public and private repositories the token can see. AD-02: client-controlled pages, max 35, larger requests rejected |
-| 8.4 Design trade-offs | Choices not (yet) registered as ADRs, with alternatives and costs | Shows the options that were rejected | STDIO vs HTTP, `SYNC` vs async, JDK client vs SDK, no caching, and more |
+| 8.1 ADR index | One line per decision, with status, findings addressed and a link to its full record in the decision register | Quick overview of what is settled; the full record exists once | AD-01: tools may read public and private repositories the token can see. AD-02: client-controlled pages, max 35, larger requests rejected. Both Accepted on 2026-12-13 |
+| 8.2 Design trade-offs | Choices not (yet) registered as ADRs, with alternatives and costs | Shows the options that were rejected | STDIO vs HTTP, `SYNC` vs async, JDK client vs SDK, no caching, and more |
 
-**The fields of an ADR:**
+**The fields of an ADR** (in the decision register):
 
 | Field | Plain meaning | AD-02 example |
 |---|---|---|
@@ -264,8 +263,8 @@ Answers: *what could still go wrong, and what are we not sure about?*
 
 | Subsection | (a) What it means | (b) Why architects care | (c) Our server |
 |---|---|---|---|
-| 9.1 Risk register | Risks with a rating, the mitigation in place and the source | The board decides which risks to accept | R-01 prompt injection (Medium), R-04 quota used up by a model loop ([TBD]), R-05 lost replies |
-| 9.2 Limitations | Known weaknesses (`L`-numbers), each linked to a finding | Users and reviewers see the real boundaries | L3 synchronous, L8 duplicated validation, L20 lost replies, L22 owned repositories only |
+| 9.1 Risk register | Risks with a rating and the mitigation in place, each identified by its source (a finding, a limitation or a section) | The board decides which risks to accept; one ID per weakness avoids the same risk under three numbers | L14 prompt injection (Medium), §6.1 quota used up by a model loop ([TBD]), ARCH-30 lost replies |
+| 9.2 Accepted limitations | Weaknesses accepted by design (`L`-numbers); anything to fix is a finding (`ARCH-nn`) instead | Users and reviewers see the real boundaries, without duplicate IDs | L4 no caching, L14 third-party text reaches the model, L22 owned repositories only |
 | 9.3 Assumptions and open questions | Things believed but unproven, and unanswered questions | Hidden assumptions cause surprises | A6 token scopes unknown; A12 cause of lost replies |
 | 9.4 Future enhancements | A pointer to the roadmap | Keeps future work in one place | Roadmap in `architecture-review.md` §6 |
 
@@ -277,7 +276,7 @@ Answers: *what could still go wrong, and what are we not sure about?*
 |---|---|---|---|
 | A.1 Test inventory | Each test class, its type and what it covers | Shows how the design is protected | Tool, contract, snapshot, client, retry, process and package-rule tests |
 | A.2 Test run notes | Where test results are shown | Results change every run, so they are not copied | Results are on each pull request's CI check |
-| A.3 Runtime verification | Manual checks of the built JAR and live calls | Proof behind every [Verified] label | Evidence recorded in each story's `traceability.md` |
+| A.3 Runtime verification | Manual checks of the built JAR and live calls | Proof behind every [Verified] label | Evidence recorded, dated, in each task SDD (stories up to TASK-011: `traceability.md`) |
 | A.4 Mocking strategy | How external systems are faked in tests | Realistic but fast and safe tests | JDK `HttpServer` stub for HTTP; Mockito for tool tests |
 | A.5 Coverage gaps | What is not tested | Honest view of test risk | Concurrent requests over STDIO; no coverage tool |
 | A.6 Continuous integration | The automatic build and test on every pull request | A green check is required to merge | `./mvnw -B test` on Java 21; branch protection with one review |
